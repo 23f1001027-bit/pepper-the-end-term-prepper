@@ -105,7 +105,7 @@ const SHIFTED: Record<string, string> = {
 };
 
 /** Mouse-only QWERTY keyboard + numpad, the way exam-centre on-screen keyboards work. */
-export function OnScreenKeyboard({ ops }: { ops: RefObject<KeyOps | null> }) {
+export function OnScreenKeyboard({ ops, hint = "mouse/touch only · physical keys disabled · toolbar still works" }: { ops: RefObject<KeyOps | null>; hint?: string }) {
   const [shift, setShift] = useState(false);
   const [caps, setCaps] = useState(false);
   const o = () => ops.current;
@@ -134,7 +134,7 @@ export function OnScreenKeyboard({ ops }: { ops: RefObject<KeyOps | null> }) {
     <div className="osk" role="group" aria-label="On-screen keyboard">
       <div className="osk-bar">
         <span className="pixel">ON-SCREEN KEYBOARD</span>
-        <span className="faint mono">mouse/touch only · physical keys disabled · toolbar still works</span>
+        <span className="faint mono">{hint}</span>
       </div>
       <div className="osk-body">
         <div className="osk-main">

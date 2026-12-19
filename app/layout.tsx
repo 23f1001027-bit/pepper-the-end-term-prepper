@@ -7,6 +7,7 @@ import "./styles/visuals.css";
 import { auth } from "@/auth";
 import { getUser } from "@/lib/store";
 import { TopBar } from "@/components/TopBar";
+import { WelcomeStrip } from "@/components/HomeStats";
 import { Footer } from "@/components/Footer";
 import { PepperProvider } from "@/components/PepperProvider";
 import { ReportButton } from "@/components/ReportIssue";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only">Skip to content</a>
         <PepperProvider signedIn={!!email}>
           <TopBar signedIn={!!email} name={name} />
+          <WelcomeStrip />
           <main id="main">{children}</main>
           <Footer />
           <ReportButton />

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { usePepper } from "./PepperProvider";
 import { computeAchievements, LEVELS } from "@/lib/progress";
 import { CONTENT } from "@/content/registry";
@@ -21,32 +22,42 @@ export function HeatMeter({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function HomeStats() {
-  const { signedIn, loaded, progress, notes, user } = usePepper();
+/** Slim "welcome back" strip that sits just under the top bar on every page. */
+export function WelcomeStrip() {
+  const { signedIn, loaded, progress, notes, user, xp, level } = usePepper();
+  const path = usePathname();
+  if (path === "/signin") return null;
   const ach = computeAchievements(progress, notes, Object.values(CONTENT));
-  const got = ach.filter((a) => a.unlocked);
+  const got = ach.filter((a) => a.unlocked).length;
+  const first = user?.name?.split(" ")[0] ?? "there";
   return (
-    <section className="wrap home-stats rise d2" aria-label="Your progress">
-      <div className="card hard home-stats-grid">
-        <div>
-          <div className="eyebrow">{signedIn ? "Welcome back" : "Playing as a guest"}</div>
-          <div className="hand" style={{ fontSize: "2rem", lineHeight: 1.1 }}>{!loaded ? "loading…" : signedIn ? `hey ${user?.name?.split(" ")[0] ?? "there"} 👋` : "hey there 👋"}</div>
+    <div className="wstrip" aria-label="Your progress">
+      <div className="wrap wstrip-inner">
+        <span className="wstrip-hi">
+          <span className="eyebrow">{signedIn ? "Welcome back" : "Guest"}</span>
+          <span className="hand wstrip-name">{!loaded ? "…" : `hey ${signedIn ? first : "there"} 👋`}</span>
+        </span>
+        <Link href="/achievements" className="wstrip-heat" title={level.next ? `${level.next.xp - xp} XP to ${level.next.name}` : "Maximum heat"}>
+          <span className="mono wstrip-lvl">LV {level.index + 1}/{LEVELS.length}</span>
+          <strong className="wstrip-lname">{level.name}</strong>
+          <span className="hud-bar sm wstrip-bar" style={{ ["--p" as string]: `${Math.round(level.pct * 100)}%`, ["--c" as string]: "var(--red)" }} />
+          <span className="mono wstrip-xp">{xp} XP</span>
+        </Link>
+        <span className="wstrip-meta mono">
           {signedIn ? (
-            <p className="muted" style={{ margin: "6px 0 0", fontSize: ".9rem" }}>{Object.keys(notes).length} notes · {got.length}/{ach.length} achievements</p>
+            <>
+              <Link href="/notes">{Object.keys(notes).length} notes</Link>
+              <span aria-hidden> · </span>
+              <Link href="/achievements">★ {got}/{ach.length}</Link>
+            </>
           ) : (
-            <p className="muted" style={{ margin: "6px 0 0", fontSize: ".9rem" }}>
-              Your progress is kept in this browser only. <Link href="/signin">Sign in</Link> to write notes, see classmates’ tips and keep progress across devices.
-            </p>
+            <>
+              <span className="wstrip-guest">progress stays in this browser · </span>
+              <Link href="/signin">sign in for notes</Link>
+            </>
           )}
-        </div>
-        <HeatMeter />
-        <div className="badges-mini">
-          {ach.slice(0, 8).map((a) => (
-            <span key={a.id} className={`badge-mini ${a.unlocked ? "on" : ""}`} title={`${a.title} — ${a.desc}`}>{a.icon}</span>
-          ))}
-          <Link href="/achievements" className="linkbtn" style={{ gridColumn: "1 / -1" }}>All achievements →</Link>
-        </div>
+        </span>
       </div>
-    </section>
+    </div>
   );
 }

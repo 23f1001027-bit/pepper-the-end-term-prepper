@@ -8,6 +8,8 @@ export function WeekProgress({ slug }: { slug: string }) {
   const wc = CONTENT[slug];
   if (!wc) return null;
   const s = weekStats(wc, progress);
+  const kind = shelfItem(slug)?.kind;
+  const gaSoon = kind === "ga" && s.gaTotal === 0 && s.learnTotal > 0;
   const rows = [
     { label: "Explainer", v: s.learnDone, t: s.learnTotal, c: "var(--yellow)" },
     { label: "Mini-quizzes", v: s.quizAnswered, t: s.quizTotal, c: "var(--pink)" },
@@ -24,7 +26,7 @@ export function WeekProgress({ slug }: { slug: string }) {
         <div key={r.label} className="wkprog-row">
           <span className="mono">{r.label}</span>
           <div className="hud-bar sm" style={{ ["--p" as string]: `${r.t ? (r.v / r.t) * 100 : 0}%`, ["--c" as string]: r.c }} />
-          <span className="mono faint">{r.v}/{r.t}</span>
+          <span className="mono faint">{gaSoon && r.label === "GA questions" ? "soon" : `${r.v}/${r.t}`}</span>
         </div>
       ))}
       {s.paper?.submittedAt && (

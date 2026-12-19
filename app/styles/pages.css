@@ -621,3 +621,56 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .shutdown-note-icon { color: var(--red); font-weight: 700; font-size: 1.1rem; }
 .footer-shutdown { font-size: .72rem; color: var(--red); margin-top: 6px; }
 .gaq-official { font-size: .85rem; margin: 10px 0 0; }
+.ga-soon { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; } .ga-soon p { margin: 0; }
+
+/* welcome strip under the top bar */
+.wstrip { border-bottom: 1.5px dashed var(--line-2); background: var(--paper-2); }
+.wstrip-inner { display: flex; align-items: center; gap: 22px; min-height: 44px; padding-top: 4px; padding-bottom: 4px; flex-wrap: wrap; }
+.wstrip-hi { display: inline-flex; align-items: baseline; gap: 10px; }
+.wstrip-hi .eyebrow { font-size: .62rem; }
+.wstrip-name { font-size: 1.35rem; line-height: 1; }
+.wstrip-heat { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; flex: 1 1 260px; max-width: 460px; }
+.wstrip-lvl { font-size: .66rem; color: var(--ink-3); white-space: nowrap; }
+.wstrip-lname { color: var(--red); font-size: .9rem; white-space: nowrap; }
+.wstrip-bar { flex: 1; min-width: 60px; }
+.wstrip-xp { font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.wstrip-meta { margin-left: auto; font-size: .72rem; white-space: nowrap; }
+.wstrip-meta a { text-decoration: none; font-weight: 700; }
+.wstrip-meta a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .wstrip-inner { gap: 6px 14px; }
+  .wstrip-hi .eyebrow, .wstrip-guest, .wstrip-lvl { display: none; }
+  .wstrip-heat { flex-basis: 100%; max-width: none; order: 3; }
+  .wstrip-name { font-size: 1.15rem; }
+}
+
+/* freestyle keyboard practice */
+.kbf-controls { gap: 10px; align-items: center; margin-bottom: 14px; }
+.kbf-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.kbf-stat { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; background: var(--paper); display: grid; gap: 2px; }
+.kbf-stat strong { font-size: 1.8rem; line-height: 1.1; }
+.kbf-stat .faint { font-size: .66rem; }
+@media (max-width: 640px) { .kbf-stats { grid-template-columns: repeat(2, 1fr); } .kbf-stat strong { font-size: 1.4rem; } }
+.kbf-target { position: relative; overflow: hidden; padding-top: 22px; }
+.kbf-bar { position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--line); }
+.kbf-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--green); transition: width .2s; }
+.kbf-line { font-family: var(--f-mono); font-size: 1.25rem; line-height: 1.7; margin: 6px 0 0; word-break: break-word; }
+.kbf-line span { border-radius: 2px; }
+.kbf-line .ok { color: var(--good); }
+.kbf-line .bad { color: #fff; background: var(--bad); }
+.kbf-line .cur { background: var(--yellow); color: #161513; box-shadow: 0 2px 0 #161513; }
+.kbf-target.done .kbf-line .ok { color: var(--good); }
+@media (max-width: 640px) { .kbf-line { font-size: 1.02rem; } }
+.kbf-typed { min-height: 2.2em; margin-top: 6px; padding: 8px 10px; border: 1.5px dashed var(--line-2); border-radius: 8px; background: var(--paper-2); white-space: pre-wrap; word-break: break-word; font-size: .95rem; }
+.kbf-caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: text-bottom; background: var(--ink); margin: 0 1px; animation: blink 1s steps(2) infinite; }
+.kbf-nudge { margin-top: 10px; font-size: .75rem; color: var(--bad); font-weight: 700; }
+.kbf-result { margin-top: 14px; }
+.kbf-chart { display: flex; align-items: flex-end; gap: 6px; height: 130px; margin-top: 10px; border-bottom: 2px solid var(--ink); }
+.kbf-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+.kbf-col span { font-size: .66rem; }
+.kbf-col i { display: block; width: 100%; max-width: 34px; background: var(--pink); border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.kbf-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+.kbf-summary > div { display: grid; gap: 2px; }
+.kbf-summary strong { font-size: 1.4rem; }
+.kbf-summary .linkbtn { grid-column: 1 / -1; justify-self: start; }
+.kbf-tabs button[aria-pressed="true"] { background: var(--ink); } .kbf-tabs button[aria-pressed="true"] span { color: var(--paper); }

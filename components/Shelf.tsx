@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SHELF, CONTENT } from "@/content/registry";
 import type { ShelfItem } from "@/content/types";
 import { CoverFront } from "./Covers";
@@ -8,6 +8,7 @@ import { usePepper } from "./PepperProvider";
 import { weekStats } from "@/lib/progress";
 
 type Filter = "all" | "ga" | "project" | "exam";
+const GROUP: Record<ShelfItem["kind"], string> = { ga: "Weeks", project: "Projects", exam: "Exams" };
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "ga", label: "Weeks" },
@@ -74,9 +75,15 @@ export function Shelf() {
           {items.map((it, i) => {
             const isActive = i === active;
             const st = CONTENT[it.slug] ? weekStats(CONTENT[it.slug], progress) : null;
+            const divider = i > 0 && items[i - 1].kind !== it.kind;
             return (
+              <Fragment key={it.slug}>
+              {divider && (
+                <div className="shelf-divider" aria-hidden>
+                  <span className="mono">{GROUP[it.kind]}</span>
+                </div>
+              )}
               <button
-                key={it.slug}
                 id={`case-${it.slug}`}
                 ref={(el) => { caseRefs.current[i] = el; }}
                 className={`case ${isActive ? "active" : ""} ${it.status}`}
@@ -98,6 +105,7 @@ export function Shelf() {
                   <CoverFront item={it} />
                 </span>
               </button>
+              </Fragment>
             );
           })}
           <div className="track-pad" />

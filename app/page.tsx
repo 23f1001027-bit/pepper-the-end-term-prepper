@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Shelf } from "@/components/Shelf";
-import { HomeStats } from "@/components/HomeStats";
 import { BigCountdown } from "@/components/Countdown";
 import { auth } from "@/auth";
 import { ShutdownBanner } from "@/components/Shutdown";
@@ -59,10 +58,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         </figure>
       </section>
 
-      <ShutdownBanner />
-
-      <HomeStats />
-
       <section className="wrap section" id="shelf">
         <div className="section-title">
           <h2>The shelf</h2>
@@ -111,6 +106,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </div>
       </section>
+
+      <ShutdownBanner />
     </>
   );
 }

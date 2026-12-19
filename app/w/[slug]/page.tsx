@@ -31,6 +31,8 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
   const warm = wc.practice.filter((q) => q.section === "warm-up").length;
   // Projects and the ROE: just their questions and a notes space, no explainer or paper.
   const qOnly = wc.concepts.length === 0 && wc.practice.length === 0;
+  // A week whose learning content is in but whose GA questions aren't written up yet.
+  const gaSoon = item.kind === "ga" && !qOnly && wc.gaQuestions.length === 0;
   const name = item.kind === "ga" ? `Week ${item.spineNumber}` : item.title;
 
   return (
@@ -118,7 +120,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
               <span className="path-n pixel">4</span>
               <span className="path-body">
                 <strong>Look back at the GA questions</strong>
-                <span className="muted">jot down what you took away from each — whenever you like</span>
+                <span className="muted">{gaSoon ? "coming soon — the questions get added once the GA is done" : "jot down what you took away from each — whenever you like"}</span>
               </span>
             </Link>
           </li>
@@ -155,7 +157,17 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
         </section>
       )}
 
-      {!qOnly && (
+      {gaSoon && (
+        <section className="section" id="ga">
+          <div className="section-title"><h2>② Every GA question</h2><span className="boxed-title">coming soon</span></div>
+          <div className="card ga-soon">
+            <span className="tag yellow">COMING SOON</span>
+            <p className="muted">This week’s GA questions will land here once the GA is done. The explainer and practice paper are ready now.</p>
+          </div>
+        </section>
+      )}
+
+      {!qOnly && wc.practice.length > 0 && (
       <section className="section" id="practice">
         <div className="section-title"><h2>③ Practice paper</h2></div>
         <Link href={`/w/${slug}/practice`} className="paper-card">
