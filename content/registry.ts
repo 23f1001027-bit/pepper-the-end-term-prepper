@@ -1,5 +1,6 @@
 import type { ShelfItem, WeekContent } from "./types";
 import { ga0 } from "./ga0";
+import { ga1 } from "./ga1";
 
 /** Every case on the shelf. "soon" = not stocked in Pepper yet (we add them week by week). */
 export const SHELF: ShelfItem[] = [
@@ -19,9 +20,9 @@ export const SHELF: ShelfItem[] = [
     tagline: "VS Code, uv, Bash, Git, SQLite, HTTP clients, data formats.",
     art: "toolkit",
     colors: { bg: "#f4c22b", fg: "#161513", accent: "#2f5bea", spine: "#f4c22b", spineText: "#161513" },
-    status: "soon", schedule: "Released 07 Oct · Due 18 Oct 2026",
+    status: "available", schedule: "Released 30 Sep · Due 18 Oct 2026",
     officialUrl: "https://exam.sanand.workers.dev/tds-2026-09-ga1",
-    topics: ["VS Code", "uv", "Bash", "SQLite", "Data formats", "GitHub Pages"],
+    topics: ["VS Code", "uv", "Bash", "Git", "Data formats", "SQLite", "HTTP clients", "GitHub Pages", "LaTeX"],
   },
   {
     slug: "ga2", kind: "ga", spineLabel: "WEEK", spineNumber: "02",
@@ -132,7 +133,7 @@ export const SHELF: ShelfItem[] = [
   },
 ];
 
-export const CONTENT: Record<string, WeekContent> = { ga0 };
+export const CONTENT: Record<string, WeekContent> = { ga0, ga1 };
 
 export function shelfItem(slug: string) {
   return SHELF.find((s) => s.slug === slug);

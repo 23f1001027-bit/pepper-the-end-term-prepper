@@ -8,6 +8,10 @@ import { DataVisual } from "./Data";
 import { LlmVisual } from "./Llm";
 import { ChartsVisual } from "./Charts";
 import { TestingVisual } from "./Testing";
+import {
+  BashPipeVisual, CurlVisual, FormatsVisual, GitHistoryVisual, LatexVisual,
+  PagesVisual, ProxyVisual, SqliteVisual, UvFilesVisual, VscodeVisual,
+} from "./w1";
 
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
@@ -21,6 +25,17 @@ const MAP: Record<string, () => React.JSX.Element> = {
   llm: LlmVisual,
   charts: ChartsVisual,
   testing: TestingVisual,
+  // Week 1
+  vscode: VscodeVisual,
+  "uv-files": UvFilesVisual,
+  "bash-pipe": BashPipeVisual,
+  formats: FormatsVisual,
+  "git-history": GitHistoryVisual,
+  curl: CurlVisual,
+  sqlite: SqliteVisual,
+  pages: PagesVisual,
+  proxy: ProxyVisual,
+  latex: LatexVisual,
 };
 
 export function Visual({ id }: { id: string }) {
