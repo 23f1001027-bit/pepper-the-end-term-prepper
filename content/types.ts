@@ -36,46 +36,50 @@ export type Concept = {
   title: string;
   kicker: string;
   color: "yellow" | "blue" | "pink" | "green" | "orange" | "lilac" | "teal" | "red";
-  visual: string;
-  baby: Rich[];
-  tech: Rich[];
+  visual?: string;
+  /** "must" = core idea worth knowing for the exam; "good" = helpful background. */
+  tier: "must" | "good";
+  /** Rough reading time. */
+  minutes: number;
+  /** The plain-words explanation. Keep it short and jargon-free. */
+  simple: Rich[];
+  /** "If you remember nothing else" — 2–3 lines. */
+  remember: Rich[];
   terms: KeyTerm[];
-  code?: { label: string; text: string };
+  /** Optional, folded away by default. */
+  deeper?: Rich[];
   quiz: MiniQuiz[];
 };
 
 export type Outcome = { title: string; detail: Rich };
 
+/** Just the question. Students write their own takeaways in the notes box. */
 export type GAQuestion = {
   id: string; // slug used in URL
   title: string;
   marks: number;
-  concepts: string[]; // concept ids
   ask: Rich[];
-  tests: Rich;
-  approach: Rich[];
-  gotchas: Rich[];
-  etAngle: Rich;
-  code?: { label: string; text: string };
 };
 
 export type Option = { id: string; text: Rich };
 
 type PQBase = {
-  id: string; // stable key, e.g. "p01"
+  id: string; // stable key, e.g. "w01"
+  /** warm-up = easy recall of basics; exam = short scenario, end-term style. */
+  section: "warm-up" | "exam";
   marks: number;
   topic: string;
   concepts: string[];
   stem: Rich[];
-  code?: { label: string; text: string };
+  options: Option[];
   explanation: Rich[];
   relatedGA?: string[];
 };
-export type MCQ = PQBase & { type: "mcq"; options: Option[]; answer: [string] };
-export type MSQ = PQBase & { type: "msq"; options: Option[]; answer: string[] };
-export type NumericQ = PQBase & { type: "numeric"; answer: number; tolerance: number; unit?: string };
-export type SubjectiveQ = PQBase & { type: "subjective"; modelAnswer: Rich[]; rubric: string[] };
-export type PracticeQuestion = MCQ | MSQ | NumericQ | SubjectiveQ;
+/** One correct option. */
+export type MCQ = PQBase & { type: "mcq"; answer: [string] };
+/** One or more correct options; marks only for the exact set. */
+export type MSQ = PQBase & { type: "msq"; answer: string[] };
+export type PracticeQuestion = MCQ | MSQ;
 
 export type LinkGroup = { group: string; items: { label: string; url: string; note?: string }[] };
 

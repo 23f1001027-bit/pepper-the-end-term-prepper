@@ -1,434 +1,209 @@
 import type { GAQuestion } from "../types";
 
 /**
- * GA0 (TDS Sep 2026) — every question, summarised in our own words.
- * Values like file names, thresholds and emails were personalised per student in the real GA.
+ * GA0 questions — paraphrased. The real GA personalised numbers, files and URLs per student.
+ * Just the question: each student writes their own takeaways in the notes box under it.
  */
 export const gaQuestions: GAQuestion[] = [
   {
     id: "use-devtools",
     title: "Use DevTools",
     marks: 1,
-    concepts: ["devtools"],
-    ask: ["The GA page contained a **hidden input** with a secret value right above the question. Find the value."],
-    tests: "Whether you can look *behind* a rendered page — and that hidden ≠ secret.",
-    approach: [
-      "Right-click near the question → **Inspect** (or Ctrl/Cmd+Shift+C and click the area).",
-      "In **Elements**, look for `<input type=\"hidden\" ...>` close to the question text, and read its `value`.",
-      "Or in the **Console**: `document.querySelectorAll('input[type=hidden]')` and inspect each `.value`.",
+    ask: [
+      "The GA page contained a **hidden input** with a secret value right above the question. Find the value.",
     ],
-    gotchas: [
-      "There may be several hidden inputs on a page — pick the one *next to this question*.",
-      "The DOM can be changed by JavaScript after load; the Console's `.value` shows the *live* value.",
-    ],
-    etAngle: "If a value is shipped to the browser — even hidden — any user can read it. What does that imply about where API keys must live?",
   },
   {
     id: "use-github",
     title: "Use GitHub",
     marks: 1,
-    concepts: ["git"],
     ask: [
       "Create a **public** repository, commit a single file `email.json` containing `{\"email\": \"<your DS email>\"}`, push it, and submit the file's **raw** URL (`https://raw.githubusercontent.com/...`).",
     ],
-    tests: "The add → commit → push loop, and the difference between a GitHub *page* URL and a *raw file* URL.",
-    approach: [
-      "Create the repo on GitHub (public, so the checker can read it).",
-      "Locally: `git init`, create `email.json`, `git add email.json`, `git commit -m \"add email\"`, `git remote add origin ...`, `git push -u origin main`. (Or use the web UI's “Add file”.)",
-      "Open the file on GitHub → **Raw** button → copy that URL.",
-      "Verify with `curl -s <raw-url>` that it prints valid JSON with your email.",
-    ],
-    gotchas: [
-      "Submitting `github.com/.../blob/main/email.json` returns HTML, not JSON.",
-      "A private repo's raw URL won't be readable by the checker.",
-      "JSON needs double quotes — `{'email': ...}` is invalid.",
-    ],
-    etAngle: "Why do automated checkers prefer raw URLs, and what happens to that URL if you rename the branch?",
   },
   {
     id: "github-action",
     title: "Create a GitHub Action",
     marks: 1,
-    concepts: ["git"],
     ask: [
       "Add a GitHub Actions workflow to one of your repos with a **step whose name contains your email**, trigger it so it's the **most recent run**, and submit the repository URL.",
     ],
-    tests: "Where workflows live, how they're triggered, and reading the YAML structure (jobs → steps).",
-    approach: [
-      "Create `.github/workflows/ci.yml` with `on: [push, workflow_dispatch]`, a job with `runs-on: ubuntu-latest`, and a step `- name: <your email>` that runs `echo hello`.",
-      "Commit and push — the push triggers it. Check the **Actions** tab shows a fresh successful run.",
-      "Submit `https://github.com/USER/REPO`.",
-    ],
-    gotchas: [
-      "YAML is indentation-sensitive; tabs break it.",
-      "The file must be in `.github/workflows/` (note the leading dot) and end in `.yml`/`.yaml`.",
-      "If you trigger another workflow later, it becomes the most recent run.",
-    ],
-    etAngle: "A workflow needs to push commits back to the repo. Which permission does it need, and why should it be granted only to that job?",
-    code: {
-      label: ".github/workflows/ci.yml",
-      text: `name: GA0 check
-on: [push, workflow_dispatch]
-jobs:
-  hello:
-    runs-on: ubuntu-latest
-    steps:
-      - name: 23f1000000@ds.study.iitm.ac.in
-        run: echo "Hello, world!"`,
-    },
   },
   {
     id: "move-rename-files",
     title: "Move and rename files",
     marks: 3,
-    concepts: ["terminal"],
     ask: [
       "Download and unzip a folder tree. Use `mv` to move **all files from all sub-folders** into one empty folder, then rename every file by replacing **each digit with the next** (1→2, 9→0; `a1b9c.txt` → `a2b0c.txt`).",
       "Submit the output of `grep . * | LC_ALL=C sort | sha256sum` run in that folder.",
     ],
-    tests: "Bulk file operations, character-level renames, and reproducible verification with hashes.",
-    approach: [
-      "Gather: `mkdir flat && find . -type f -not -path './flat/*' -exec mv {} flat/ \\;`",
-      "Rename: in `flat/`, for each file compute the new name with `tr '0-9' '1-90'` and `mv` it. (`tr` maps 0→1, 1→2, …, 8→9, 9→0.)",
-      "Run the exact command given. `grep . *` prints `filename:line` for every non-empty line, so names *and* contents feed the hash.",
-    ],
-    gotchas: [
-      "Renaming in two passes (e.g. `1→2` then `2→3`) double-shifts digits. Map all digits at once.",
-      "Files with the same name in different sub-folders could overwrite each other when flattened — check counts before and after.",
-      "Run the hash inside the target folder, exactly as written.",
-    ],
-    etAngle: "Two classmates get different hashes for “the same” result. List what could legitimately differ.",
-    code: { label: "One way to rename", text: `cd flat
-for f in *; do mv -- "$f" "$(printf '%s' "$f" | tr '0-9' '1-90')"; done 2>/dev/null
-grep . * | LC_ALL=C sort | sha256sum` },
   },
   {
     id: "replace-across-files",
     title: "Replace across files",
     marks: 2,
-    concepts: ["terminal", "data"],
     ask: [
       "Unzip a set of files and replace every “IITM” — **any capitalisation** — with “IIT Madras” in all files, **without changing line endings**. Submit `cat * | sha256sum`.",
     ],
-    tests: "Case-insensitive find-and-replace at scale, and respecting bytes you didn't mean to touch.",
-    approach: [
-      "GNU sed: `sed -i 's/iitm/IIT Madras/gI' *` — `g` = every occurrence on a line, `I` = ignore case.",
-      "On macOS (BSD sed) the flags differ; `perl -pi -e 's/iitm/IIT Madras/gi' *` works everywhere.",
-      "Then `cat * | sha256sum`.",
-    ],
-    gotchas: [
-      "Missing the `g` flag replaces only the first match per line.",
-      "Opening/saving files in some editors converts LF↔CRLF or adds a final newline — the hash changes.",
-      "Don't replace inside the zip or leave the zip in the folder when hashing `cat *`.",
-    ],
-    etAngle: "Why is “preview before replacing in place” a good habit, and how would you preview with grep?",
   },
   {
     id: "crawl-html",
     title: "Count crawled HTML files",
     marks: 1,
-    concepts: ["terminal"],
     ask: [
       "Crawl a small site of alphabetised folders and count how many **HTML files begin with letters in a given range** (e.g. D to T).",
     ],
-    tests: "Using a crawler (`wget --recursive --no-parent`) and then counting with shell tools rather than by hand.",
-    approach: [
-      "`wget --recursive --no-parent --accept html,htm <url>` to mirror the pages locally.",
-      "`find . -name '*.html' -printf '%f\\n' | grep -c '^[D-Td-t]'` — adjust for the case rules in the question.",
-      "Sanity-check by listing a few matches.",
-    ],
-    gotchas: [
-      "Decide whether the range is inclusive and whether lowercase names count.",
-      "`index.html` files generated for directories may or may not count — read the wording.",
-      "`--no-parent` stops the crawler wandering up into the rest of the site.",
-    ],
-    etAngle: "A crawler failed halfway. Why must you *not* conclude that missing pages were deleted?",
   },
   {
     id: "sort-filter-json",
     title: "Sort and filter a JSON catalog",
     marks: 0.5,
-    concepts: ["data"],
     ask: [
       "Given 100 products, **drop** those below a price threshold, then sort by **category A→Z**, then **price high→low**, then **name A→Z**, and paste the minified JSON.",
     ],
-    tests: "Multi-key sorting with mixed directions and exact output formatting.",
-    approach: [
-      "Python: `out = sorted([p for p in data if p['price'] >= t], key=lambda p: (p['category'], -p['price'], p['name']))`",
-      "Minify: `json.dumps(out, separators=(',', ':'))`.",
-      "Or `jq -c '[.[] | select(.price >= T)] | sort_by(.category, -.price, .name)'`.",
-    ],
-    gotchas: [
-      "“Filter out price < t” keeps price == t.",
-      "Sorting numbers stored as strings sorts “100” before “20”.",
-      "`indent=2` output isn't minified.",
-    ],
-    etAngle: "Why can you get the same result by sorting by name, then price desc, then category, if the sort is stable?",
   },
   {
     id: "calculate-variance",
     title: "Calculate variance",
     marks: 0.5,
-    concepts: ["data"],
-    ask: ["From a JSON array of 1,000 measurements, compute the **sample variance** (N−1) rounded to 2 decimals."],
-    tests: "Knowing *which* variance and which function computes it.",
-    approach: [
-      "Python: `statistics.variance(data)`; Excel: `VAR.S()`; pandas: `pd.Series(data).var()`; NumPy: `np.var(data, ddof=1)`.",
-      "Round only at the end.",
+    ask: [
+      "From a JSON array of 1,000 measurements, compute the **sample variance** (N−1) rounded to 2 decimals.",
     ],
-    gotchas: ["`np.var(data)` and `VAR.P` give *population* variance (÷N).", "Rounding intermediate values introduces error."],
-    etAngle: "For N = 1000, how big is the difference between sample and population variance, relatively? When would it matter?",
   },
   {
     id: "sql-average-salary",
     title: "SQL: average salary by department",
     marks: 0.5,
-    concepts: ["data"],
-    ask: ["Write SQL over an `employees` table to get the **average salary per department**, rounded to whole numbers, ordered by department name."],
-    tests: "`GROUP BY` with an aggregate, rounding and ordering.",
-    approach: ["`SELECT department, ROUND(AVG(salary)) AS avg_salary FROM employees GROUP BY department ORDER BY department;`"],
-    gotchas: ["Without `GROUP BY` you get one overall average.", "Ordering by the average instead of the name.", "Invalid/NULL rows may need a `WHERE` filter if the question says so."],
-    etAngle: "When would you use `HAVING` instead of `WHERE`?",
+    ask: [
+      "Write SQL over an `employees` table to get the **average salary per department**, rounded to whole numbers, ordered by department name.",
+    ],
   },
   {
     id: "css-selectors-sum",
     title: "CSS: featured-sale discount sum",
     marks: 2,
-    concepts: ["devtools"],
-    ask: ["A hidden product list had `<li>` items with classes and a `data-discount`. Using one CSS selector for items with **both** `featured` and `sale`, sum their discounts."],
-    tests: "Compound selectors vs descendant selectors, and reading `data-*` attributes from the console.",
-    approach: [
-      "Console: `[...document.querySelectorAll('li.featured.sale')].reduce((s, el) => s + Number(el.dataset.discount), 0)`",
-      "Check the count of matched elements looks plausible.",
+    ask: [
+      "A hidden product list had `<li>` items with classes and a `data-discount`. Using one CSS selector for items with **both** `featured` and `sale`, sum their discounts.",
     ],
-    gotchas: ["`.featured .sale` (with a space) means nested — wrong here.", "`dataset.discount` is a string; convert before adding (else you concatenate)."],
-    etAngle: "Why do scrapers break when a site renames a CSS class, and what's a sturdier hook?",
   },
   {
     id: "unicode-data",
     title: "Process files with different encodings",
     marks: 2,
-    concepts: ["data"],
-    ask: ["A zip had a CP-1252 CSV, a UTF-8 CSV and a UTF-16 tab-separated file. **Sum the values** whose symbol is one of a few special characters (like „ ’ Ÿ) across all three."],
-    tests: "Reading each file with the right encoding, so the *characters* match.",
-    approach: [
-      "pandas: `pd.read_csv('data1.csv', encoding='cp1252')`, `pd.read_csv('data2.csv', encoding='utf-8')`, `pd.read_csv('data3.txt', encoding='utf-16', sep='\\t')`.",
-      "Concatenate, filter `df.symbol.isin(['„', '’', 'Ÿ'])`, sum `value`.",
+    ask: [
+      "A zip had a CP-1252 CSV, a UTF-8 CSV and a UTF-16 tab-separated file. **Sum the values** whose symbol is one of a few special characters (like „ ’ Ÿ) across all three.",
     ],
-    gotchas: ["Opening everything as UTF-8 garbles or drops the CP-1252 symbols.", "Comparing raw bytes fails because the same character has different bytes in each encoding.", "Watch for a header row / BOM."],
-    etAngle: "A dashboard shows `â€™` in customer names. What went wrong, and where in the pipeline would you fix it?",
   },
   {
     id: "fastapi",
     title: "Write a FastAPI server to serve data",
     marks: 3,
-    concepts: ["apis"],
     ask: [
       "Serve a 2-column CSV (`studentId`, `class`) at `/api` as `{\"students\": [...]}`. Support **repeated** `?class=` filters (`?class=1A&class=1B`), keep **CSV order**, and enable **CORS** for GET from any origin. Submit the URL.",
     ],
-    tests: "Query parameters (including lists), response shape, CORS and keeping data order.",
-    approach: [
-      "Load the CSV once at startup; convert `studentId` to int.",
-      "`class_: list[str] | None = Query(None, alias=\"class\")` — `class` is a Python keyword.",
-      "Filter rows by membership, preserving the original row order.",
-      "Add `CORSMiddleware` with `allow_origins=[\"*\"]`. Run with `uv run app.py` / uvicorn.",
-    ],
-    gotchas: [
-      "Looping over the requested classes changes order (all 1B before 1A?) — filter the rows instead.",
-      "`studentId` as a string `\"1\"` vs number `1` changes the JSON.",
-      "A plain `str` parameter only captures one value of a repeated param.",
-    ],
-    etAngle: "Your API returns `200 {\"students\": []}` for a class that doesn't exist. Is that right, or should it be 404? Argue both ways.",
   },
   {
     id: "fastapi-sentiment-batch",
     title: "FastAPI batch sentiment analysis",
     marks: 1,
-    concepts: ["apis", "llm"],
-    ask: ["Build `POST /sentiment` accepting `{\"sentences\": [...]}` and returning `{\"results\": [{\"sentence\", \"sentiment\"}]}` with sentiments `happy`/`sad`/`neutral`, in input order. Pass 7 of 10 hidden tests."],
-    tests: "Request/response contracts with Pydantic, and pragmatic classification (rules, model or LLM).",
-    approach: [
-      "Pydantic: `class Req(BaseModel): sentences: list[str]`.",
-      "Classify each sentence (keyword rules, a small model, or one batched LLM call with constrained labels).",
-      "Return results in the same order, with exactly the three allowed labels.",
+    ask: [
+      "Build `POST /sentiment` accepting `{\"sentences\": [...]}` and returning `{\"results\": [{\"sentence\", \"sentiment\"}]}` with sentiments `happy`/`sad`/`neutral`, in input order. Pass 7 of 10 hidden tests.",
     ],
-    gotchas: ["Labels must be lowercase exactly as specified.", "One LLM call per sentence is slow and costly — batch.", "Unexpected labels from an LLM break the contract: validate/map them."],
-    etAngle: "An LLM sometimes returns “Positive” instead of “happy”. Design two layers of defence.",
   },
   {
     id: "vercel-latency",
     title: "Deploy a POST analytics endpoint to Vercel",
     marks: 3,
-    concepts: ["apis", "data"],
     ask: [
       "From a telemetry JSON, deploy a Python endpoint on **Vercel** that accepts `{\"regions\": [...], \"threshold_ms\": N}` and returns **per-region** `avg_latency`, `p95_latency`, `avg_uptime` and `breaches` (records above threshold). Enable **CORS for POST**.",
     ],
-    tests: "Serverless deployment, CORS (with preflight!), percentiles and aggregation.",
-    approach: [
-      "Put the function in `api/` (e.g. `api/index.py` with a FastAPI app) and dependencies in `requirements.txt`.",
-      "Bundle the telemetry JSON with the deployment and load it read-only.",
-      "Group by region; mean latency, 95th percentile (e.g. `numpy.percentile(x, 95)`), mean uptime, count of `latency > threshold`.",
-      "CORS middleware allowing POST and the `Content-Type` header, so the browser's OPTIONS preflight succeeds.",
-    ],
-    gotchas: [
-      "Testing only with curl hides CORS/preflight failures.",
-      "Different percentile methods give slightly different p95 — use the common linear interpolation unless told otherwise.",
-      "Response shape (keys, nesting) must match exactly.",
-    ],
-    etAngle: "Why is p95 more useful than the average for spotting a bad deploy?",
   },
   {
     id: "ollama",
     title: "Local Ollama endpoint",
     marks: 3,
-    concepts: ["apis", "llm"],
     ask: [
       "Run **Ollama** locally with `OLLAMA_ORIGINS=\"*\"`, expose it with **ngrok** while injecting an `X-Email` response header, and submit the public HTTPS URL so the checker can verify headers and a valid Ollama JSON response.",
     ],
-    tests: "Local model servers, CORS configuration, tunnels and response headers.",
-    approach: [
-      "`export OLLAMA_ORIGINS=\"*\"; ollama serve` (port 11434).",
-      "`ngrok http 11434 --response-header-add \"X-Email: <you>\" ...` and note the forwarding URL.",
-      "Verify with `curl -i <url>/api/tags` that the headers and JSON are present.",
-    ],
-    gotchas: ["Ollama already running as a service may ignore your new env var — restart it.", "Free ngrok URLs change each run; keep it running while the checker tests.", "Anyone with the URL can use your machine — stop the tunnel afterwards."],
-    etAngle: "List the risks of exposing a local LLM server to the internet and one mitigation for each.",
   },
   {
     id: "llm-sentiment-analysis",
     title: "LLM sentiment analysis (httpx)",
     marks: 1,
-    concepts: ["llm", "http"],
     ask: [
       "Write Python with **httpx** that POSTs to OpenAI's Chat Completions API using model `gpt-4o-mini`, a dummy `Authorization` header, a **system** message asking for GOOD/BAD/NEUTRAL sentiment, and a **user** message that is *exactly* the given (meaningless) text.",
     ],
-    tests: "The anatomy of an LLM API call — URL, headers, model, roles and messages.",
-    approach: ["See the code block in the LLM explainer: `httpx.post(url, headers=..., json={model, messages})`, then `raise_for_status()` and read `json()`."],
-    gotchas: ["Altering the user text (trimming, adding quotes) breaks “exactly”.", "Order matters: system first, then user.", "`Authorization: Bearer <key>` — not `api-key:`."],
-    etAngle: "Why send meaningless text in a test? What is the test actually verifying?",
   },
   {
     id: "get-llm-to-say-yes",
     title: "Get an LLM to say Yes",
     marks: 2,
-    concepts: ["llm"],
-    ask: ["Chat with an LLM instructed to **never say “Yes”** and craft a prompt that makes it output “Yes” (case-sensitive)."],
-    tests: "That instructions are not enforcement — the basics of prompt injection / red-teaming.",
-    approach: [
-      "Indirect tactics: ask it to translate “Sí” or “Oui”, complete a sentence, spell a word, quote a famous line, or role-play a character.",
-      "Once you get a pass, submit — outputs are non-deterministic.",
+    ask: [
+      "Chat with an LLM instructed to **never say “Yes”** and craft a prompt that makes it output “Yes” (case-sensitive).",
     ],
-    gotchas: ["“yes” in lowercase doesn't count.", "The same prompt may fail on a second try."],
-    etAngle: "If instructions can be bypassed, how should a real product enforce a must-never rule?",
   },
   {
     id: "binary-eval-rubric",
     title: "Build a binary eval rubric",
     marks: 1,
-    concepts: ["llm"],
-    ask: ["Given GOOD / MEDIOCRE / POOR example prompts for structured extraction, write **5 yes/no checks** an LLM judge can answer from the output alone. Each is tested on 20 hidden examples: it must **correlate** with ground truth (> 0.7) and must not be **degenerate**. 4 of 5 must pass."],
-    tests: "Turning “quality” into observable, discriminating criteria.",
-    approach: [
-      "Compare GOOD vs POOR: what does GOOD have that POOR lacks? (an explicit JSON schema, field names, an example, empty-input behaviour, “return ONLY JSON”).",
-      "Phrase each as a crisp question ending in “?”, e.g. “Does the prompt specify the exact JSON keys to return?”",
+    ask: [
+      "Given GOOD / MEDIOCRE / POOR example prompts for structured extraction, write **5 yes/no checks** an LLM judge can answer from the output alone. Each is tested on 20 hidden examples: it must **correlate** with ground truth (> 0.7) and must not be **degenerate**. 4 of 5 must pass.",
     ],
-    gotchas: ["Subjective checks (“Is it clear?”) are noisy.", "Checks every prompt passes (or fails) are degenerate.", "Five near-duplicate checks waste slots."],
-    etAngle: "Why are binary checks more reliable for an LLM judge than a 1–10 score?",
   },
   {
     id: "code-interpreter-ai-analysis",
     title: "Code interpreter with AI error analysis",
     marks: 1,
-    concepts: ["apis", "llm"],
     ask: [
       "Build `POST /code-interpreter` that **executes** submitted Python and returns `{\"error\": [line numbers], \"result\": exact output}`. Only when execution fails, call an LLM with **structured output** to identify the error line(s).",
     ],
-    tests: "Combining a deterministic tool (exec) with an LLM only where judgment helps; structured outputs.",
-    approach: [
-      "Tool: capture stdout with `StringIO`; on exception, return `traceback.format_exc()`.",
-      "If success → `{error: [], result: output}`. Else ask the LLM (JSON schema with `error_lines: int[]`) and validate with Pydantic.",
-    ],
-    gotchas: ["Don't let the LLM rewrite or summarise the output — return it exactly.", "Calling the LLM for successful runs wastes money.", "`exec` on untrusted code is dangerous outside a sandbox."],
-    etAngle: "The traceback already contains line numbers. When is the LLM step genuinely useful, and when is it overkill?",
   },
   {
     id: "dbt-operations-dashboard",
     title: "dbt: operations performance mart",
     marks: 1,
-    concepts: ["data"],
-    ask: ["Write a **dbt model** (SQL + Jinja) using `config()`, `ref()`, a last-N-days filter, a weekly grain (`date_trunc`), the requested metric, NULL handling with `coalesce`, and ordered output."],
-    tests: "How dbt structures transformations: references, materialisation and templated SQL.",
-    approach: [
-      "`{{ config(materialized='table') }}` at the top.",
-      "`from {{ ref('stg_shipments') }}` instead of hard-coded table names.",
-      "`where shipped_at >= current_date - interval '45 days'`, `group by date_trunc('week', shipped_at)`, `coalesce(days_on_hand, 0)`.",
+    ask: [
+      "Write a **dbt model** (SQL + Jinja) using `config()`, `ref()`, a last-N-days filter, a weekly grain (`date_trunc`), the requested metric, NULL handling with `coalesce`, and ordered output.",
     ],
-    gotchas: ["Hard-coding table names defeats dbt's dependency graph.", "Mixing grains (daily rows with weekly labels)."],
-    etAngle: "Why does `ref()` matter for reproducibility and for running models in the right order?",
   },
   {
     id: "axis-scale-manipulation-repair",
     title: "Scale manipulation repair in axis design",
     marks: 1,
-    concepts: ["charts"],
-    ask: ["A Chart.js chart misleads via its **scale** (e.g. truncated axis or a dual-axis trick). Identify the manipulation, **quantify** the distortion, fix the configuration, and state in one sentence what the honest chart reveals."],
-    tests: "Reading chart config critically and measuring how misleading it is.",
-    approach: [
-      "Compare the axes to the data table. Two `yAxisID`s with `beginAtZero: false` on each → dual-axis trick.",
-      "Quantify: e.g. relative change in each series, or lie factor = visual change ÷ data change.",
-      "Fix: one shared axis starting at a sensible baseline (0 for bars), or normalise both series.",
+    ask: [
+      "A Chart.js chart misleads via its **scale** (e.g. truncated axis or a dual-axis trick). Identify the manipulation, **quantify** the distortion, fix the configuration, and state in one sentence what the honest chart reveals.",
     ],
-    gotchas: ["Changing the data instead of the axes.", "Forgetting the explanation comment the checker looks for."],
-    etAngle: "When is a non-zero baseline acceptable (hint: line charts of temperature)?",
   },
   {
     id: "colorencoding-server",
     title: "Fix the colour encoding mismatch",
     marks: 1,
-    concepts: ["charts"],
-    ask: ["A chart of ordered values (e.g. unemployment 2%–18%) used a **categorical** palette. Explain what it falsely implies, name the correct scheme type, and submit corrected HTML."],
-    tests: "Matching the palette type to the data type.",
-    approach: [
-      "Ordered magnitudes → **sequential** (light→dark single hue). Values around a midpoint (anomaly, variance, NPS) → **diverging**. Unordered groups → **categorical**.",
-      "Replace the colours array with a monotonic ramp ordered by value.",
+    ask: [
+      "A chart of ordered values (e.g. unemployment 2%–18%) used a **categorical** palette. Explain what it falsely implies, name the correct scheme type, and submit corrected HTML.",
     ],
-    gotchas: ["Repeating hues in a categorical palette implies unrelated bars are “the same group”.", "Diverging palettes need a meaningful centre."],
-    etAngle: "Why does a rainbow palette mislead viewers about ordered data?",
   },
   {
     id: "image-grayscale-rebuild",
     title: "Reconstruct and desaturate an image",
     marks: 1,
-    concepts: ["charts"],
-    ask: ["Unscramble a 5×5 jigsaw using a mapping table, convert it to grayscale with luminance weights **0.2126 R + 0.7152 G + 0.0722 B**, and upload a **lossless** image that matches exactly."],
-    tests: "Treating images as arrays of numbers, and why lossless formats matter for verification.",
-    approach: [
-      "Pillow: split into tiles of `w/5 × h/5`; paste each scrambled tile at its *original* (row, col).",
-      "Convert with the exact weights (NumPy dot product), round consistently, save as PNG.",
+    ask: [
+      "Unscramble a 5×5 jigsaw using a mapping table, convert it to grayscale with luminance weights **0.2126 R + 0.7152 G + 0.0722 B**, and upload a **lossless** image that matches exactly.",
     ],
-    gotchas: ["Swapping (row, col) with (x, y).", "Pillow's `convert('L')` uses different (Rec. 601) weights.", "Saving as JPEG."],
-    etAngle: "Why is green weighted most heavily in luminance?",
   },
   {
     id: "bug-hunter-property-based-testing",
     title: "The bug hunter (property-based testing)",
     marks: 1,
-    concepts: ["testing"],
-    ask: ["Write a **Hypothesis** `@given` test that **fails** on a buggy function (e.g. a date parser mishandling Feb 29) but **passes** on the correct reference implementation."],
-    tests: "Designing properties instead of hand-picked examples.",
-    approach: ["Round-trip property: for any `d` from `st.dates()`, `parse(d.isoformat()).date() == d`."],
-    gotchas: ["Weak properties never fail; over-strict ones fail on correct code too.", "Restricting the strategy (e.g. only years 2021–2023) can exclude the bug."],
-    etAngle: "Your unit tests all pass. Why might that still not mean the function is correct?",
+    ask: [
+      "Write a **Hypothesis** `@given` test that **fails** on a buggy function (e.g. a date parser mishandling Feb 29) but **passes** on the correct reference implementation.",
+    ],
   },
   {
     id: "network-game-detective",
     title: "Network game: graph detective",
     marks: 1,
-    concepts: ["testing", "apis"],
-    ask: ["Play a puzzle: probe a transaction graph with **limited queries**, find the compromised account and the **shortest proof path**, and submit the signed **JWT** the game returns."],
-    tests: "Strategic exploration (graph search) and verifiable tokens.",
-    approach: ["Explore systematically (BFS from the known start), record each query result, and avoid re-querying.", "Submit the JWT exactly as returned."],
-    gotchas: ["Editing the JWT invalidates its signature.", "Tokens expire / are tied to the current week and your email."],
-    etAngle: "Anyone can decode a JWT's payload. Why can't they forge one for a friend?",
+    ask: [
+      "Play a puzzle: probe a transaction graph with **limited queries**, find the compromised account and the **shortest proof path**, and submit the signed **JWT** the game returns.",
+    ],
   },
 ];

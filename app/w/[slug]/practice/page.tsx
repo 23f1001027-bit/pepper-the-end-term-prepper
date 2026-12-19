@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONTENT, shelfItem } from "@/content/registry";
 import { requireStudent } from "@/lib/gate";
-import { BKToggle } from "@/components/practice/BrokenKeyboard";
 import { Palette } from "@/components/practice/Palette";
 import { PaperControls } from "@/components/practice/PaperControls";
 import { minutesFor } from "@/components/practice/paper";
@@ -21,6 +20,8 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
   const qs = wc.practice;
   const marks = qs.reduce((s, q) => s + q.marks, 0);
   const count = (t: string) => qs.filter((q) => q.type === t).length;
+  const warm = qs.filter((q) => q.section === "warm-up").length;
+  const exam = qs.length - warm;
 
   return (
     <div className="wrap">
@@ -46,8 +47,8 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
         <div className="exam-facts">
           <div><span className="pixel">{qs.length}</span><span>questions</span></div>
           <div><span className="pixel">{marks}</span><span>marks</span></div>
-          <div><span className="pixel">~{minutesFor(marks)}</span><span>min (last ET pace)</span></div>
-          <div><span className="pixel">{count("mcq")}/{count("msq")}/{count("numeric")}/{count("subjective")}</span><span>MCQ · MSQ · NUM · WRITTEN</span></div>
+          <div><span className="pixel">~{minutesFor(marks)}</span><span>min, if you like a timer</span></div>
+          <div><span className="pixel">{count("mcq")}/{count("msq")}</span><span>MCQ · MSQ</span></div>
         </div>
 
         <div className="callout red strong-disclaimer">
@@ -59,23 +60,20 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
 
         <div className="grid-2 exam-rules">
           <div>
-            <h3 className="boxed-title">Instructions</h3>
+            <h3 className="boxed-title">How it works</h3>
             <ol className="steps-list">
-              <li>One question per page, like the real exam. Use the palette to jump around and ☆ mark for review.</li>
-              <li><strong>MCQ</strong>: one correct option. <strong>MSQ</strong>: one or more correct — marks only for the exact set.</li>
-              <li><strong>Numeric</strong>: type a number. <strong>Written</strong>: short, precise answers — you’ll self-grade with a rubric.</li>
-              <li>Answers save as you go. Submit when done to unlock the answer key and explanations at the end.</li>
-              <li>The last end-term had negative marking on some MCQs — practise only answering when you can justify it.</li>
-              <li>Exam conditions: no AI, no tabs full of solutions. Just you, the docs in your head, and a terminal if you really need one.</li>
+              <li>One question per page. Use the palette to jump around, and ☆ mark anything you want to come back to.</li>
+              <li><strong>MCQ</strong>: pick one. <strong>MSQ</strong>: pick every right option — marks only for the exact set.</li>
+              <li>Answers save as you go. Submit when you’re done to see your score and a short explanation for each one.</li>
+              <li>The timer is only a guide. Going slower is completely fine.</li>
             </ol>
           </div>
           <div>
-            <h3 className="boxed-title">Exam-hall settings</h3>
-            <BKToggle />
-            <p className="faint" style={{ fontSize: ".88rem", marginTop: 10 }}>
-              Simulates the exam-centre keyboards from last term: written and numeric answers can only be typed on an on-screen keyboard.
-              Tap <strong>?</strong> to read why.
-            </p>
+            <h3 className="boxed-title">Two parts</h3>
+            <ol className="steps-list">
+              <li><strong>Warm-up ({warm})</strong>: quick checks on the basics from the explainer. If you did the explainer, these should feel friendly.</li>
+              <li><strong>Exam-style ({exam})</strong>: a short situation, then a question about it — closer to how the end term asks things.</li>
+            </ol>
           </div>
         </div>
 

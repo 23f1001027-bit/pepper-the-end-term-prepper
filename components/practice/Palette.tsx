@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePepper } from "../PepperProvider";
 import { K, hasAnswer } from "@/lib/progress";
-import { TYPE_LABEL } from "./paper";
+import { SECTION_LABEL, TYPE_LABEL } from "./paper";
 import type { PracticeQuestion } from "@/content/types";
 
 export function Palette({ slug, questions, current }: { slug: string; questions: PracticeQuestion[]; current?: number }) {
@@ -14,7 +14,9 @@ export function Palette({ slug, questions, current }: { slug: string; questions:
     const f = !!v?.flag;
     if (a) answered++;
     if (f) flagged++;
-    return (
+    return {
+      section: q.section,
+      el: (
       <Link
         key={q.id}
         href={`/w/${slug}/practice/${i + 1}`}
@@ -23,11 +25,18 @@ export function Palette({ slug, questions, current }: { slug: string; questions:
       >
         {i + 1}
       </Link>
-    );
+      ),
+    };
   });
+  const sections = [...new Set(questions.map((q) => q.section))];
   return (
     <div className="palette">
-      <div className="pal-grid">{cells}</div>
+      {sections.map((sec) => (
+        <div key={sec} className="pal-section">
+          <div className="pal-section-label mono">{SECTION_LABEL[sec]}</div>
+          <div className="pal-grid">{cells.filter((c) => c.section === sec).map((c) => c.el)}</div>
+        </div>
+      ))}
       <div className="pal-legend mono">
         <span><i className="pal-dot is-ans" /> answered {answered}</span>
         <span><i className="pal-dot" /> left {questions.length - answered}</span>

@@ -9,6 +9,8 @@ export const K = {
   ga: (w: string, q: string) => `ga:${w}:${q}`,
   pq: (w: string, p: string) => `pq:${w}:${p}`,
   paper: (w: string) => `paper:${w}`,
+  /** Set once a note is typed with the on-screen keyboard. */
+  bk: "bk:notes",
 };
 
 /* Heat levels — Scoville scale, obviously. */
@@ -81,7 +83,7 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
   const quizCorrect = Object.entries(progress).filter(([k, v]) => k.startsWith("quiz:") && v.value?.correct).length;
   const papers = Object.entries(progress).filter(([k, v]) => k.startsWith("paper:") && v.value?.submittedAt);
   const bestPaper = Math.max(0, ...papers.map(([, v]) => (v.value.autoMax ? v.value.autoScore / v.value.autoMax : 0)));
-  const brokenSubjective = Object.entries(progress).some(([k, v]) => k.startsWith("pq:") && v.value?.bk && hasAnswer(v.value?.answer));
+  const brokenKeyboard = !!progress[K.bk]?.value?.used;
   const days = new Set([...Object.values(progress), ...noteList].map((v) => v.updatedAt.slice(0, 10)));
   const anyWeek = (fn: (w: WeekContent) => boolean) => weeks.some(fn);
 
@@ -100,7 +102,7 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
       anyWeek((w) => w.gaQuestions.every((q) => progress[K.ga(w.slug, q.id)]?.value?.reviewed))),
     a("paper-trail", "Paper Trail", "Submitted a full practice paper.", "📝", "blue", papers.length >= 1),
     a("sharpshooter", "Sharpshooter", "Scored 80%+ on the auto-graded part of a paper.", "🎯", "red", bestPaper >= 0.8),
-    a("unbroken", "Broken, Not Beaten", "Typed a written or numeric answer in Broken Keyboard Mode.", "⌨️", "lilac", brokenSubjective),
+    a("unbroken", "Broken, Not Beaten", "Wrote a note with the on-screen keyboard in Broken Keyboard Mode.", "⌨️", "lilac", brokenKeyboard),
     a("streak-3", "Three-Day Simmer", "Studied on 3 different days.", "🔥", "orange", days.size >= 3),
   ];
 }

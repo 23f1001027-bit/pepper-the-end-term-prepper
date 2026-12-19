@@ -54,9 +54,9 @@ export default function About() {
               keyboards were poor quality or outright broken. A lot of people had to fall back on the on-screen keyboard and click out every character.
             </p>
             <p>
-              Broken keyboard mode rehearses that. Turn it on and written & numeric answers in practice papers can only be entered with an on-screen
-              QWERTY keyboard and number pad. Your physical keyboard, paste and autocorrect are blocked in those boxes. Practise short, keyword-dense
-              answers — and if a key is broken on exam day, tell the invigilator immediately.
+              Broken keyboard mode rehearses that. Turn it on (here, or from any note box) and the note boxes can only be typed into with an
+              on-screen keyboard. Your physical keyboard, paste and autocorrect are blocked there. And if a key is broken on exam day, tell the
+              invigilator straight away.
             </p>
           </div>
           <div className="card hard"><BKToggle /></div>

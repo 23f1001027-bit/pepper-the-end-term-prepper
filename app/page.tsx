@@ -73,9 +73,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="section-title"><h2>How a week plays</h2></div>
         <div className="steps">
           {[
-            { n: "01", t: "Learn it from zero", d: "Every concept twice: once in plain words, once technically. With pictures, and mini-quizzes.", c: "yellow" },
-            { n: "02", t: "Revisit every GA question", d: "Each question gets its own page: what it asked, what it tested, how to think about it, the traps.", c: "pink" },
-            { n: "03", t: "Sit a practice paper", d: "End-term style: scenarios, MCQ, MSQ, numeric and written answers. Answer key at the end.", c: "blue" },
+            { n: "01", t: "Learn it from zero", d: "Short, plain-words explainers with pictures and one tiny quiz each. Must-knows first; the rest is optional.", c: "yellow" },
+            { n: "02", t: "Revisit every GA question", d: "Each question gets its own page, with a space to write what you took from it.", c: "pink" },
+            { n: "03", t: "Sit a practice paper", d: "A gentle warm-up, then a few exam-style MCQs and MSQs. Short explanations at the end.", c: "blue" },
             { n: "04", t: "Leave a note", d: "Jot what you learnt next to anything. Keep it private, or share it as a tip for classmates.", c: "green" },
           ].map((s, i) => (
             <div key={s.n} className={`step card rise d${i + 1}`}>

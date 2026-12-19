@@ -36,7 +36,7 @@ export function BKToggle({ compact = false }: { compact?: boolean }) {
         <span className="switch-ui" aria-hidden />
         <span className="bk-label">
           <strong>⌨︎✕ Broken keyboard mode</strong>
-          {!compact && <span className="faint"> — answer written & numeric questions with an on-screen keyboard only</span>}
+          {!compact && <span className="faint"> — note boxes accept the on-screen keyboard only</span>}
         </span>
       </label>
       <button type="button" className="iconbtn sm" onClick={() => setShowWhy(true)} aria-label="Why does this mode exist?" title="Why?">?</button>
@@ -65,16 +65,16 @@ export function BKWhy({ onClose }: { onClose: () => void }) {
           clunky <strong>on-screen keyboard</strong>, clicking out every letter with a mouse.
         </p>
         <p>
-          This mode lets you rehearse that worst case. With it on, written and numeric answers can <strong>only</strong> be entered by
-          clicking the on-screen keyboard and number pad — your real keyboard, paste and autocorrect won’t work in those boxes.
+          This mode lets you rehearse that worst case. With it on, every note box on Pepper can <strong>only</strong> be typed into by
+          clicking the on-screen keyboard — your real keyboard, paste and autocorrect won’t work there. Writing your takeaways this way
+          is a low-stakes way to get used to it.
         </p>
         <ul className="bk-tips">
           <li><strong>Plan before you type.</strong> Jot the 3–4 points you’ll make, then write short, dense sentences.</li>
-          <li><strong>Keywords beat prose.</strong> Graders look for the right idea (e.g. “CORS”, “0.0.0.0”, “exit code”) — not long paragraphs.</li>
-          <li><strong>Budget your time.</strong> On-screen typing is ~3–5× slower. Practise until a 2-mark answer takes you under 4 minutes.</li>
+          <li><strong>Expect it to be slow.</strong> On-screen typing is several times slower than a real keyboard — that’s normal.</li>
           <li><strong>Hit a broken key on the day?</strong> Tell the invigilator immediately and ask for a replacement or a different seat — don’t silently suffer.</li>
         </ul>
-        <p className="faint" style={{ fontSize: ".85rem" }}>Saved only in this browser. Answers typed this way earn the “Unbroken” achievement.</p>
+        <p className="faint" style={{ fontSize: ".85rem" }}>The setting is saved only in this browser, and switches on for every note box. Writing a note this way earns the “Broken, Not Beaten” achievement.</p>
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button className="btn yellow" onClick={onClose} autoFocus>Got it</button>
         </div>

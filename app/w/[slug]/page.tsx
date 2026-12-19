@@ -27,6 +27,10 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
 
   const marks = wc.gaQuestions.reduce((s, q) => s + q.marks, 0);
   const paperMarks = wc.practice.reduce((s, q) => s + q.marks, 0);
+  const must = wc.concepts.filter((c) => c.tier === "must");
+  const good = wc.concepts.filter((c) => c.tier === "good");
+  const mins = (cs: typeof wc.concepts) => cs.reduce((s, c) => s + c.minutes, 0);
+  const warm = wc.practice.filter((q) => q.section === "warm-up").length;
 
   return (
     <div className="wrap">
@@ -55,7 +59,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
       </div>
 
       <section className="section" id="outcomes">
-        <div className="section-title"><h2>What this week was teaching you</h2><span className="hand muted" style={{ fontSize: "1.2rem" }}>learning outcomes</span></div>
+        <div className="section-title"><h2>By the end of this week, you can…</h2></div>
         <div className="outcomes">
           {wc.outcomes.map((o, i) => (
             <div key={o.title} className="outcome" style={{ ["--r" as string]: `${(i % 3) - 1}deg` }}>
@@ -69,19 +73,72 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
         </div>
       </section>
 
+      <section className="section" id="path">
+        <div className="section-title"><h2>Your path</h2><span className="hand muted" style={{ fontSize: "1.2rem" }}>one step at a time</span></div>
+        <ol className="path">
+          <li>
+            <Link href={`/w/${slug}/learn`} className="path-step">
+              <span className="path-n pixel">1</span>
+              <span className="path-body">
+                <strong>Read the must-knows</strong>
+                <span className="muted">{must.length} short ideas · about {mins(must)} min · one tiny quiz each</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href={`/w/${slug}/practice`} className="path-step">
+              <span className="path-n pixel">2</span>
+              <span className="path-body">
+                <strong>Try the warm-up questions</strong>
+                <span className="muted">the first {warm} questions of the practice paper · about 10 min</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href={`/w/${slug}/learn#${good[0]?.id ?? ""}`} className="path-step optional">
+              <span className="path-n pixel">3</span>
+              <span className="path-body">
+                <strong>If you have energy: the good-to-knows</strong>
+                <span className="muted">{good.length} more ideas · about {mins(good)} min · skip freely</span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link href={`#ga`} className="path-step optional">
+              <span className="path-n pixel">4</span>
+              <span className="path-body">
+                <strong>Look back at the GA questions</strong>
+                <span className="muted">jot down what you took away from each — whenever you like</span>
+              </span>
+            </Link>
+          </li>
+        </ol>
+      </section>
+
       <section className="section" id="learn">
-        <div className="section-title"><h2>① The explainer</h2><span className="boxed-title">{wc.concepts.length} concepts · {wc.concepts.reduce((s, c) => s + c.quiz.length, 0)} mini-quizzes</span></div>
-        <div className="concept-chips">
-          {wc.concepts.map((c) => (
-            <Link key={c.id} href={`/w/${slug}/learn#${c.id}`} className={`sticker chip-${c.color}`} style={{ ["--c" as string]: `var(--${c.color})` }}>{c.title}</Link>
-          ))}
+        <div className="section-title"><h2>① The explainer</h2><span className="boxed-title">{wc.concepts.length} ideas · ~{mins(wc.concepts)} min total</span></div>
+        <div className="tier-row">
+          <span className="tier-label">Must know</span>
+          <div className="concept-chips">
+            {must.map((c) => (
+              <Link key={c.id} href={`/w/${slug}/learn#${c.id}`} className={`sticker chip-${c.color}`} style={{ ["--c" as string]: `var(--${c.color})` }}>{c.title}</Link>
+            ))}
+          </div>
+        </div>
+        <div className="tier-row">
+          <span className="tier-label muted">Good to know</span>
+          <div className="concept-chips soft">
+            {good.map((c) => (
+              <Link key={c.id} href={`/w/${slug}/learn#${c.id}`} className="sticker chip-plain">{c.title}</Link>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="section" id="ga">
         <div className="section-title"><h2>② Every GA question</h2><span className="boxed-title">{wc.gaQuestions.length} questions · {marks} marks</span></div>
-        <p className="muted" style={{ maxWidth: 720 }}>Each one on its own page — what it asked, what it was really testing, how to think about it, the traps, and the end-term angle. Values in the real GA were personalised per student.</p>
-        <GAGrid slug={slug} questions={wc.gaQuestions} concepts={wc.concepts} />
+        <p className="muted" style={{ maxWidth: 720 }}>Each one on its own page: the question, and a space for your own notes on what you took from it.</p>
+        <GAGrid slug={slug} questions={wc.gaQuestions} />
       </section>
 
       <section className="section" id="practice">
@@ -90,7 +147,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
           <div className="paper-card-l">
             <span className="tag red">AI-GENERATED · NOT OFFICIAL</span>
             <h3 className="display" style={{ fontSize: "2rem", margin: "10px 0 6px" }}>Week {item.spineNumber} mock end-term</h3>
-            <p className="muted">{wc.practice.length} questions · {paperMarks} marks · MCQ, MSQ, numeric & written · answers at the end</p>
+            <p className="muted">{wc.practice.length} questions · {paperMarks} marks · warm-up, then exam-style · MCQ & MSQ · answers at the end</p>
             <span className="btn">Start paper →</span>
           </div>
           <div className="paper-card-r" aria-hidden>

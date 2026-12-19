@@ -4,7 +4,7 @@ import { usePepper } from "../PepperProvider";
 import { K } from "@/lib/progress";
 import type { Concept } from "@/content/types";
 
-export function LearnTOC({ week, concepts }: { week: string; concepts: Concept[] }) {
+export function LearnTOC({ week, concepts, mustCount }: { week: string; concepts: Concept[]; mustCount: number }) {
   const { progress } = usePepper();
   const [current, setCurrent] = useState(concepts[0]?.id);
   useEffect(() => {
@@ -22,14 +22,14 @@ export function LearnTOC({ week, concepts }: { week: string; concepts: Concept[]
   const done = concepts.filter((c) => progress[K.learn(week, c.id)]?.value?.done).length;
   return (
     <nav className="toc" aria-label="Concepts on this page">
-      <div className="eyebrow">Level select</div>
+      <div className="eyebrow">This week</div>
       <div className="hud-bar sm" style={{ ["--p" as string]: `${(done / concepts.length) * 100}%`, ["--c" as string]: "var(--yellow)", margin: "8px 0 4px" }} />
-      <div className="mono faint" style={{ fontSize: ".66rem", marginBottom: 10 }}>{done}/{concepts.length} understood</div>
+      <div className="mono faint" style={{ fontSize: ".66rem", marginBottom: 10 }}>{done}/{concepts.length} got it</div>
       <ol>
         {concepts.map((c, i) => {
           const isDone = progress[K.learn(week, c.id)]?.value?.done;
           return (
-            <li key={c.id}>
+            <li key={c.id} className={i === mustCount ? "toc-split" : undefined}>
               <a href={`#${c.id}`} className={`${current === c.id ? "cur" : ""} ${isDone ? "done" : ""}`} style={{ ["--c" as string]: `var(--${c.color})` }}>
                 <span className="pixel toc-n">{String(i + 1).padStart(2, "0")}</span>
                 <span>{c.title}</span>

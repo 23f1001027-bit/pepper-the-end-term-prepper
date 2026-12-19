@@ -1,7 +1,7 @@
 /**
  * Sanity-checks every week's content before it ships:
  * unique ids, answers that point at real options, valid concept / GA references,
- * sensible marks and rubrics. Run: npm run check:content
+ * sensible marks, sections that come in order. Run: npm run check:content
  */
 import { CONTENT, SHELF } from "../content/registry";
 
@@ -25,34 +25,33 @@ for (const [slug, w] of Object.entries(CONTENT)) {
     if (dup([...ids]).length) err(slug, `duplicate ${label} ids: ${dup([...ids])}`);
   }
   for (const c of w.concepts) {
-    if (!c.baby.length || !c.tech.length) err(slug, `concept ${c.id} needs both baby and tech text`);
+    if (!c.simple.length) err(slug, `concept ${c.id} needs plain-words text`);
+    if (!c.remember.length || c.remember.length > 3) err(slug, `concept ${c.id} needs 1–3 "remember" lines`);
+    if (!(c.minutes > 0)) err(slug, `concept ${c.id} needs a reading time`);
+    if (!c.quiz.length) err(slug, `concept ${c.id} needs at least one quiz`);
     for (const q of c.quiz) {
       if (q.answer < 0 || q.answer >= q.options.length) err(slug, `quiz ${q.id} answer index out of range`);
       if (new Set(q.options).size !== q.options.length) err(slug, `quiz ${q.id} has duplicate options`);
     }
   }
   for (const q of w.gaQuestions) {
-    for (const c of q.concepts) if (!conceptIds.includes(c)) err(slug, `GA ${q.id} references unknown concept ${c}`);
+    if (!q.ask.length) err(slug, `GA ${q.id} has no question text`);
     if (!(q.marks > 0)) err(slug, `GA ${q.id} has no marks`);
   }
   for (const p of w.practice) {
     for (const c of p.concepts) if (!conceptIds.includes(c)) err(slug, `practice ${p.id} references unknown concept ${c}`);
     for (const g of p.relatedGA ?? []) if (!gaIds.includes(g)) err(slug, `practice ${p.id} references unknown GA ${g}`);
     if (!p.explanation.length) err(slug, `practice ${p.id} has no explanation`);
-    if (p.type === "mcq" || p.type === "msq") {
-      const opt = p.options.map((o) => o.id);
-      if (dup(opt).length) err(slug, `practice ${p.id} duplicate option ids`);
-      for (const a of p.answer) if (!opt.includes(a)) err(slug, `practice ${p.id} answer ${a} is not an option`);
-      if (p.type === "mcq" && p.answer.length !== 1) err(slug, `practice ${p.id} MCQ must have exactly one answer`);
-      if (p.type === "msq" && p.answer.length < 1) err(slug, `practice ${p.id} MSQ needs at least one answer`);
-      if (p.type === "msq" && p.answer.length === opt.length) warn.push(`[${slug}] practice ${p.id}: every option is correct`);
-    }
-    if (p.type === "numeric" && !(p.tolerance >= 0)) err(slug, `practice ${p.id} tolerance must be ≥ 0`);
-    if (p.type === "subjective") {
-      if (!p.rubric.length) err(slug, `practice ${p.id} needs a rubric`);
-      if (!p.modelAnswer.length) err(slug, `practice ${p.id} needs a model answer`);
-    }
+    const opt = p.options.map((o) => o.id);
+    if (dup(opt).length) err(slug, `practice ${p.id} duplicate option ids`);
+    for (const a of p.answer) if (!opt.includes(a)) err(slug, `practice ${p.id} answer ${a} is not an option`);
+    if (p.type === "mcq" && p.answer.length !== 1) err(slug, `practice ${p.id} MCQ must have exactly one answer`);
+    if (p.type === "msq" && p.answer.length < 1) err(slug, `practice ${p.id} MSQ needs at least one answer`);
+    if (p.type === "msq" && p.answer.length === opt.length) warn.push(`[${slug}] practice ${p.id}: every option is correct`);
   }
+  // Warm-ups first, then exam-style.
+  const firstExam = w.practice.findIndex((p) => p.section === "exam");
+  if (firstExam >= 0 && w.practice.slice(firstExam).some((p) => p.section === "warm-up")) err(slug, "warm-up questions must all come before exam-style ones");
   // MCQ answer-letter spread: a paper where every answer is "B" is a giveaway.
   const letters = w.practice.filter((p) => p.type === "mcq").map((p) => (p as { answer: string[] }).answer[0]);
   const counts = letters.reduce<Record<string, number>>((m, l) => ((m[l] = (m[l] ?? 0) + 1), m), {});
