@@ -51,11 +51,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const email = (user.email ?? "").toLowerCase();
       if (!isAllowedEmail(email)) return "/signin?error=domain";
       if (account?.provider === "google") {
-        const p = profile as { email_verified?: boolean; hd?: string } | undefined;
-        if (!p?.email_verified || (p.hd ?? "").toLowerCase() !== allowedDomain()) return "/signin?error=domain";
+        // Google proves the inbox is real (email_verified) and that the account is a managed
+        // Workspace account (hd). The DS domain can sit under a parent Workspace domain,
+        // so hd may be e.g. "study.iitm.ac.in" — accept the domain itself or any parent of it.
+        const p = profile as { email_verified?: boolean | string; hd?: string } | undefined;
+        const verified = p?.email_verified === true || p?.email_verified === "true";
+        const hd = (p?.hd ?? "").toLowerCase();
+        const domain = allowedDomain();
+        const hdOk = !!hd && (hd === domain || domain.endsWith("." + hd));
+        if (!verified || !hdOk) {
+          console.warn("[auth] rejected google sign-in", { verified, hd: hd || "(none)" });
+          return "/signin?error=domain";
+        }
       }
       const name = cleanName(user.name) ?? email.split("@")[0];
-      await upsertUser(email, name);
+      try {
+        await upsertUser(email, name);
+      } catch (e) {
+        console.error("[auth] could not save user — check DATABASE_URL", e);
+        return "/signin?error=db";
+      }
       return true;
     },
     jwt({ token, user }) {

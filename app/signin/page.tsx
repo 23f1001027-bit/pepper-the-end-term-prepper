@@ -38,7 +38,11 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
         {err && (
           <div className="callout red" style={{ margin: "14px 0" }}>
             <div className="callout-title">Couldn't sign you in</div>
-            <p>{err === "domain" || err === "AccessDenied" ? `Only verified @${domain} accounts can sign in. Switch to your DS student account and try again.` : "Something went wrong. Please try again."}</p>
+            <p>{err === "domain"
+              ? `Only verified @${domain} accounts can sign in. Switch to your DS student account and try again.`
+              : err === "db"
+                ? "Signed in with Google, but Pepper couldn't reach its database. (Admin: check DATABASE_URL in Vercel.)"
+                : `Something went wrong (${String(err).slice(0, 40)}). Please try again.`}</p>
           </div>
         )}
 
