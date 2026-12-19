@@ -186,6 +186,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
 .btn.pink { --b: var(--pink); --t: #161513; }
 .btn.green { --b: var(--green); --t: #fff; }
 .btn.blue { --b: var(--blue); --t: #fff; }
+.btn.teal { --b: var(--teal); --t: #fff; }
 .btn.red { --b: var(--red); --t: #fff; }
 .btn.sm { padding: 6px 10px; font-size: 0.7rem; box-shadow: 2px 2px 0 var(--hard); }
 .linkbtn {

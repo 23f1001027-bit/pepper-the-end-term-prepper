@@ -12,6 +12,7 @@ import { TestingVisual } from "./Testing";
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
   venv: VenvVisual,
+  "python-env": VenvVisual,
   http: HttpVisual,
   devtools: DevtoolsVisual,
   git: GitVisual,
