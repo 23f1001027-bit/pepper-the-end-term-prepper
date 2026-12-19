@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { auth } from "@/auth";
+import { ReportLink } from "./ReportIssue";
+import { SHUTDOWN_SHORT } from "@/lib/dates";
 
-export function Footer() {
+export async function Footer() {
+  const signedIn = !!(await auth())?.user;
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
@@ -11,14 +15,16 @@ export function Footer() {
             Not affiliated with, reviewed or endorsed by IIT Madras or the TDS course team.
           </p>
           <p className="faint mono" style={{ fontSize: ".72rem" }}>Questions are AI-generated for self-practice. Notes are classmates' opinions. Verify everything.</p>
+          <p className="mono footer-shutdown">⏻ Pepper shuts down and deletes all data on {SHUTDOWN_SHORT}. <Link href="/about#shutdown">Details</Link></p>
         </div>
         <div>
           <div className="eyebrow">Pepper</div>
           <ul style={{ listStyle: "none", padding: 0, margin: "8px 0", lineHeight: 2 }}>
             <li><Link href="/">The shelf</Link></li>
             <li><Link href="/notes">My notes</Link></li>
-            <li><Link href="/community">Community tips</Link></li>
+            {signedIn && <li><Link href="/community">Community tips</Link></li>}
             <li><Link href="/about">About & disclaimers</Link></li>
+            <li><ReportLink /></li>
           </ul>
         </div>
         <div>

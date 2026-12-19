@@ -1,0 +1,84 @@
+import { notFound } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { currentEmail } from "@/lib/session";
+import { adminEmails, deleteReport, listReports, setReportStatus } from "@/lib/reports";
+
+export const metadata = { title: "Reports", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+const KIND_LABEL: Record<string, string> = {
+  "wrong-answer": "Wrong answer or fact",
+  unclear: "Unclear or typo",
+  broken: "Something's broken",
+  other: "Other",
+};
+
+async function requireAdmin() {
+  const me = await currentEmail();
+  if (!me || !adminEmails().includes(me)) notFound();
+  return me;
+}
+
+export default async function Reports({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireAdmin();
+  const sp = await searchParams;
+  const view = sp.view === "done" ? "done" : sp.view === "all" ? "all" : "open";
+  const reports = await listReports(view);
+
+  async function act(formData: FormData) {
+    "use server";
+    await requireAdmin();
+    const id = String(formData.get("id") ?? "");
+    const op = String(formData.get("op") ?? "");
+    if (!/^\d{1,18}$/.test(id)) return;
+    if (op === "done" || op === "open") await setReportStatus(id, op);
+    else if (op === "delete") await deleteReport(id);
+    revalidatePath("/admin/reports");
+  }
+
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <span className="hand muted" style={{ fontSize: "1.4rem" }}>only visible to admins</span>
+        <h1 className="display page-title">Issue reports</h1>
+        <div className="tabs" role="tablist">
+          {(["open", "done", "all"] as const).map((v) => (
+            <a key={v} role="tab" aria-selected={view === v} className={view === v ? "on" : ""} href={`/admin/reports?view=${v}`}>{v}</a>
+          ))}
+        </div>
+      </div>
+      {reports.length === 0 && <p className="faint">Nothing here.</p>}
+      <div className="admin-reports">
+        {reports.map((r) => (
+          <article key={r.id} className={`card admin-report ${r.status}`}>
+            <header className="row" style={{ justifyContent: "space-between", gap: 8 }}>
+              <span className="tag sm">{KIND_LABEL[r.kind] ?? r.kind}</span>
+              <span className="mono faint" style={{ fontSize: ".7rem" }}>#{r.id} · {new Date(r.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</span>
+            </header>
+            <p className="admin-report-msg">{r.message}</p>
+            <p className="mono faint" style={{ fontSize: ".72rem", margin: 0 }}>
+              Page: {r.page ? <a href={r.page}>{r.page}</a> : "not shared"} · Contact: {r.contact ?? "anonymous"}
+            </p>
+            {r.images > 0 && (
+              <div className="admin-report-imgs">
+                {Array.from({ length: r.images }, (_, i) => (
+                  <a key={i} href={`/api/report/image?id=${r.id}&n=${i}`} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/report/image?id=${r.id}&n=${i}`} alt={`Attachment ${i + 1} of report ${r.id}`} />
+                  </a>
+                ))}
+              </div>
+            )}
+            <form action={act} className="row" style={{ gap: 8, marginTop: 10 }}>
+              <input type="hidden" name="id" value={r.id} />
+              {r.status === "open"
+                ? <button className="btn sm green" name="op" value="done">Mark done</button>
+                : <button className="btn sm ghost" name="op" value="open">Reopen</button>}
+              <button className="btn sm ghost" name="op" value="delete">Delete</button>
+            </form>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

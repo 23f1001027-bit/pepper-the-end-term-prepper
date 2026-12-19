@@ -3,6 +3,8 @@ import { useState } from "react";
 import { signOutAction } from "@/app/actions";
 import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
+import { DownloadNotes } from "../DownloadNotes";
+import { SHUTDOWN_LABEL } from "@/lib/dates";
 
 export function ProfilePanel({ email }: { email: string }) {
   const { user, setName, notes, progress, toast } = usePepper();
@@ -32,6 +34,7 @@ export function ProfilePanel({ email }: { email: string }) {
     }
     localStorage.removeItem("pepper-bk");
     localStorage.removeItem("pepper-bk-seen");
+    localStorage.removeItem("pepper-guest-progress");
     await signOutAction("/?deleted=1");
   };
 
@@ -62,7 +65,11 @@ export function ProfilePanel({ email }: { email: string }) {
           <li>your <strong>notes</strong> ({Object.keys(notes).length}) and <strong>progress</strong> ({Object.keys(progress).length} entries)</li>
         </ul>
         <p className="faint" style={{ fontSize: ".85rem" }}>No profile photo, no analytics, no tracking cookies. The Broken Keyboard and theme preferences live only in this browser.</p>
-        <a className="btn ghost sm" href="/api/account/export" download>Download my data (JSON)</a>
+        <div className="row" style={{ gap: 8 }}>
+          <DownloadNotes />
+          <a className="btn ghost sm" href="/api/account/export" download>Download all my data (JSON)</a>
+        </div>
+        <p className="faint" style={{ fontSize: ".85rem" }}>Everything here is deleted automatically when Pepper shuts down on {SHUTDOWN_LABEL}.</p>
       </div>
 
       <div className="card danger-zone">

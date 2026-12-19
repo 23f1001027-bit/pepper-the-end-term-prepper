@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONTENT, SHELF, shelfItem } from "@/content/registry";
-import { requireStudent } from "@/lib/gate";
 import { RichP } from "@/components/Rich";
 import { MarkDone } from "@/components/week/MarkDone";
 import { NoteBox } from "@/components/NoteBox";
@@ -23,7 +22,6 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
   const wc = CONTENT[slug];
   const idx = wc?.gaQuestions.findIndex((q) => q.id === qid) ?? -1;
   if (!item || !wc || idx < 0) notFound();
-  await requireStudent(`/w/${slug}/ga/${qid}`);
 
   const q = wc.gaQuestions[idx];
   const prev = wc.gaQuestions[idx - 1];
@@ -51,8 +49,13 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
           </header>
 
           <section className="gaq-block ask">
-            <div className="gaq-label"><span className="tag ink">THE QUESTION</span><span className="hand muted">paraphrased — the real one had your own numbers</span></div>
+            <div className="gaq-label"><span className="tag ink">WHAT IT WAS ABOUT</span><span className="hand muted">a one-line summary in our own words</span></div>
             <div className="prose"><RichP items={q.ask} /></div>
+            {item.officialUrl && (
+              <p className="faint gaq-official">
+                For the real question, open the <a href={item.officialUrl} target="_blank" rel="noopener noreferrer">official GA page ↗</a>.
+              </p>
+            )}
           </section>
 
           <NoteBox

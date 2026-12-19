@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth, signIn, devLoginEnabled } from "@/auth";
 import { allowedDomain } from "@/lib/validate";
+import { ShutdownNote } from "@/components/Shutdown";
 
 export const metadata = { title: "Sign in" };
 
@@ -32,7 +33,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>insert coin to continue</span>
         <h1 className="pixel signin-title">PLAYER 1<br />SIGN IN</h1>
         <p className="muted">
-          Pepper is for <strong>IIT Madras BS students</strong> only. Sign in with your <strong>@{domain}</strong> Google account.
+          All the lessons, GA pages and practice papers are open to everyone, no account needed. Sign in with your <strong>@{domain}</strong> Google
+          account (IIT Madras BS students only) to <strong>write notes</strong>, <strong>read and share classmates’ tips</strong>, and keep your progress across devices.
         </p>
 
         {err && (
@@ -69,6 +71,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
             <li>Your notes and your progress (quiz answers, practice attempts, what you've marked done).</li>
             <li>No profile photo, no Google ID, no tracking, no analytics. Delete everything anytime from your profile.</li>
           </ul>
+          <ShutdownNote what="signin" />
         </div>
       </div>
     </div>

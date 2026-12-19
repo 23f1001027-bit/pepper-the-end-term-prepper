@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONTENT, shelfItem } from "@/content/registry";
-import { requireStudent } from "@/lib/gate";
 import { AnswerKey } from "@/components/practice/AnswerKey";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -14,7 +13,6 @@ export default async function Answers({ params }: { params: Promise<{ slug: stri
   const item = shelfItem(slug);
   const wc = CONTENT[slug];
   if (!item || !wc) notFound();
-  await requireStudent(`/w/${slug}/practice/answers`);
   return (
     <div className="wrap">
       <div className="page-head">

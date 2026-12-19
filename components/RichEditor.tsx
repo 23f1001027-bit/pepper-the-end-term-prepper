@@ -1,0 +1,270 @@
+"use client";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import Highlight from "@tiptap/extension-highlight";
+import { Placeholder } from "@tiptap/extensions";
+import { Extension } from "@tiptap/core";
+import { toDoc, type Spacing } from "@/lib/richnote";
+
+/** Adds a line-spacing attribute (tight / normal / loose) to paragraphs and headings. */
+const LineSpacing = Extension.create({
+  name: "lineSpacing",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["paragraph", "heading"],
+        attributes: {
+          spacing: {
+            default: null,
+            parseHTML: (el) => el.getAttribute("data-spacing"),
+            renderHTML: (a) => (a.spacing ? { "data-spacing": a.spacing } : {}),
+          },
+        },
+      },
+    ];
+  },
+});
+
+const NAV_KEYS = ["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown", "Escape"];
+
+export type EditorOps = {
+  insert: (t: string) => void;
+  backspace: () => void;
+  enter: () => void;
+  tab: () => void;
+  left: () => void;
+  right: () => void;
+  clear: () => void;
+};
+
+type Props = {
+  initial: string;
+  onChange: (body: string, text: string) => void;
+  onBlur?: () => void;
+  placeholder: string;
+  label: string;
+  locked: boolean;
+  opsRef?: Ref<EditorOps>;
+  setContentRef?: Ref<(body: string) => void>;
+};
+
+export function RichEditor({ initial, onChange, onBlur, placeholder, label, locked, opsRef, setContentRef }: Props) {
+  const lockedRef = useRef(locked);
+  const bypass = useRef(false);
+  lockedRef.current = locked;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const onBlurRef = useRef(onBlur);
+  onBlurRef.current = onBlur;
+
+  const blocked = () => lockedRef.current && !bypass.current;
+  const placeholderRef = useRef(placeholder);
+  placeholderRef.current = placeholder;
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({ heading: { levels: [2, 3] }, link: false }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Highlight,
+      LineSpacing,
+      Placeholder.configure({ placeholder: () => placeholderRef.current }),
+    ],
+    content: toDoc(initial),
+    editorProps: {
+      attributes: { class: "rich-note rich-edit", "aria-label": label, "aria-multiline": "true", role: "textbox" },
+      handleKeyDown: (_v, e) => blocked() && !NAV_KEYS.includes(e.key),
+      handleTextInput: () => blocked(),
+      handlePaste: () => lockedRef.current,
+      handleDrop: () => lockedRef.current,
+      handleDOMEvents: {
+        beforeinput: (_v, e) => {
+          if (blocked()) {
+            e.preventDefault();
+            return true;
+          }
+          return false;
+        },
+        cut: (_v, e) => {
+          if (lockedRef.current) {
+            e.preventDefault();
+            return true;
+          }
+          return false;
+        },
+      },
+    },
+    onUpdate: ({ editor }) => onChangeRef.current(JSON.stringify(editor.getJSON()), editor.getText()),
+    onBlur: () => onBlurRef.current?.(),
+  });
+
+  // Phones: don't pop the system keyboard in broken keyboard mode.
+  useEffect(() => {
+    const dom = editor?.view?.dom as HTMLElement | undefined;
+    if (!dom) return;
+    if (locked) dom.setAttribute("inputmode", "none");
+    else dom.removeAttribute("inputmode");
+    dom.dataset.bk = locked ? "on" : "off";
+    editor?.view.dispatch(editor.state.tr); // refresh the placeholder text
+  }, [editor, locked, placeholder]);
+
+  useImperativeHandle(
+    setContentRef,
+    () => (body: string) => {
+      editor?.commands.setContent(toDoc(body), { emitUpdate: false });
+    },
+    [editor],
+  );
+
+  useImperativeHandle(
+    opsRef,
+    () => {
+      const run = (fn: (ed: Editor) => void) => {
+        if (!editor) return;
+        bypass.current = true;
+        try {
+          fn(editor);
+        } finally {
+          bypass.current = false;
+        }
+      };
+      return {
+        insert: (t) => run((ed) => ed.chain().focus().insertContent(t).run()),
+        backspace: () => run((ed) => { ed.commands.focus(); ed.commands.keyboardShortcut("Backspace"); }),
+        enter: () => run((ed) => { ed.commands.focus(); ed.commands.keyboardShortcut("Enter"); }),
+        tab: () =>
+          run((ed) => {
+            if (ed.isActive("listItem")) ed.chain().focus().sinkListItem("listItem").run();
+            else if (ed.isActive("taskItem")) ed.chain().focus().sinkListItem("taskItem").run();
+            else ed.chain().focus().insertContent("  ").run();
+          }),
+        left: () => run((ed) => ed.chain().focus().setTextSelection(Math.max(1, ed.state.selection.from - 1)).run()),
+        right: () => run((ed) => ed.chain().focus().setTextSelection(Math.min(ed.state.doc.content.size - 1, ed.state.selection.to + 1)).run()),
+        clear: () => run((ed) => ed.chain().focus().clearContent(true).run()),
+      };
+    },
+    [editor],
+  );
+
+  return (
+    <div className={`rich-wrap ${locked ? "is-locked" : ""}`}>
+      <Toolbar editor={editor} />
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+function B({ on, label, tip, onClick, disabled, children }: { on?: boolean; label: string; tip: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      className={`rb ${on ? "on" : ""}`}
+      aria-label={label}
+      aria-pressed={on === undefined ? undefined : on}
+      title={tip}
+      disabled={disabled}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Toolbar({ editor }: { editor: Editor | null }) {
+  const s = useEditorState({
+    editor,
+    selector: ({ editor: ed }) =>
+      ed
+        ? {
+            bold: ed.isActive("bold"),
+            italic: ed.isActive("italic"),
+            underline: ed.isActive("underline"),
+            strike: ed.isActive("strike"),
+            highlight: ed.isActive("highlight"),
+            code: ed.isActive("code"),
+            bullet: ed.isActive("bulletList"),
+            ordered: ed.isActive("orderedList"),
+            task: ed.isActive("taskList"),
+            quote: ed.isActive("blockquote"),
+            codeBlock: ed.isActive("codeBlock"),
+            h2: ed.isActive("heading", { level: 2 }),
+            h3: ed.isActive("heading", { level: 3 }),
+            spacing: ((ed.getAttributes("paragraph").spacing || ed.getAttributes("heading").spacing || "normal") as Spacing),
+            inList: ed.isActive("listItem") || ed.isActive("taskItem"),
+            canUndo: ed.can().undo(),
+            canRedo: ed.can().redo(),
+          }
+        : null,
+  });
+  if (!editor || !s) return <div className="rich-bar" aria-hidden />;
+  const c = () => editor.chain().focus();
+  const item = editor.isActive("taskItem") ? "taskItem" : "listItem";
+  const style = s.h2 ? "h2" : s.h3 ? "h3" : "p";
+
+  return (
+    <div className="rich-bar" role="toolbar" aria-label="Formatting">
+      <div className="rb-group">
+        <B label="Undo" tip="Undo (Ctrl+Z)" onClick={() => c().undo().run()} disabled={!s.canUndo}>↶</B>
+        <B label="Redo" tip="Redo (Ctrl+Shift+Z)" onClick={() => c().redo().run()} disabled={!s.canRedo}>↷</B>
+      </div>
+      <div className="rb-group">
+        <select
+          className="rb-select"
+          aria-label="Text style"
+          title="Text style"
+          value={style}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v === "p") c().setParagraph().run();
+            else c().setHeading({ level: v === "h2" ? 2 : 3 }).run();
+          }}
+        >
+          <option value="p">Normal text</option>
+          <option value="h2">Heading</option>
+          <option value="h3">Subheading</option>
+        </select>
+      </div>
+      <div className="rb-group">
+        <B on={s.bold} label="Bold" tip="Bold (Ctrl+B)" onClick={() => c().toggleBold().run()}><b>B</b></B>
+        <B on={s.italic} label="Italic" tip="Italic (Ctrl+I)" onClick={() => c().toggleItalic().run()}><i>I</i></B>
+        <B on={s.underline} label="Underline" tip="Underline (Ctrl+U)" onClick={() => c().toggleUnderline().run()}><u>U</u></B>
+        <B on={s.strike} label="Strikethrough" tip="Strikethrough (Ctrl+Shift+S)" onClick={() => c().toggleStrike().run()}><s>S</s></B>
+        <B on={s.highlight} label="Highlight" tip="Highlight (Ctrl+Shift+H)" onClick={() => c().toggleHighlight().run()}><span className="rb-hl">H</span></B>
+        <B on={s.code} label="Inline code" tip="Inline code, for commands like git push (Ctrl+E)" onClick={() => c().toggleCode().run()}><span className="mono">{"<>"}</span></B>
+      </div>
+      <div className="rb-group">
+        <B on={s.bullet} label="Bullet list" tip="Bullet list (start a line with - and a space)" onClick={() => c().toggleBulletList().run()}>•≡</B>
+        <B on={s.ordered} label="Numbered list" tip="Numbered list (start a line with 1. and a space)" onClick={() => c().toggleOrderedList().run()}>1≡</B>
+        <B on={s.task} label="Checklist" tip="Checklist — tick items off as you revise" onClick={() => c().toggleTaskList().run()}>✓≡</B>
+        <B label="Indent" tip="Indent a list item (Tab)" onClick={() => c().sinkListItem(item).run()} disabled={!s.inList}>⇥</B>
+        <B label="Outdent" tip="Outdent a list item (Shift+Tab)" onClick={() => c().liftListItem(item).run()} disabled={!s.inList}>⇤</B>
+      </div>
+      <div className="rb-group">
+        <B on={s.quote} label="Quote" tip="Quote block" onClick={() => c().toggleBlockquote().run()}>❝</B>
+        <B on={s.codeBlock} label="Code block" tip="Code block, for multi-line commands or output" onClick={() => c().toggleCodeBlock().run()}><span className="mono">{"{ }"}</span></B>
+        <B label="Divider" tip="Insert a divider line" onClick={() => c().setHorizontalRule().run()}>―</B>
+      </div>
+      <div className="rb-group">
+        <select
+          className="rb-select"
+          aria-label="Line spacing"
+          title="Line spacing for the selected lines"
+          value={s.spacing}
+          onChange={(e) => {
+            const v = e.target.value === "normal" ? null : e.target.value;
+            c().updateAttributes("paragraph", { spacing: v }).updateAttributes("heading", { spacing: v }).run();
+          }}
+        >
+          <option value="tight">Spacing: tight</option>
+          <option value="normal">Spacing: normal</option>
+          <option value="loose">Spacing: roomy</option>
+        </select>
+        <B label="Clear formatting" tip="Clear formatting from the selection" onClick={() => c().unsetAllMarks().clearNodes().run()}>⌫ fmt</B>
+      </div>
+    </div>
+  );
+}

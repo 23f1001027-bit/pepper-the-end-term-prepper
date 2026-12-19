@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONTENT, SHELF, shelfItem } from "@/content/registry";
-import { requireStudent } from "@/lib/gate";
 import { PracticeRunner } from "@/components/practice/Runner";
 
 export function generateStaticParams() {
@@ -19,7 +18,6 @@ export default async function PracticeQ({ params }: { params: Promise<{ slug: st
   const wc = CONTENT[slug];
   const num = Number(n);
   if (!item || !wc || !Number.isInteger(num) || num < 1 || num > wc.practice.length) notFound();
-  await requireStudent(`/w/${slug}/practice/${num}`);
   return (
     <div className="wrap">
       <div className="page-head tight">

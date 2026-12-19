@@ -1,6 +1,5 @@
 export const SCOPE_RE = /^[a-z0-9][a-z0-9:/_-]{0,119}$/;
 export const KEY_RE = /^[a-z0-9][a-z0-9:/_.-]{0,159}$/;
-export const NOTE_MAX = 6000;
 export const NAME_MAX = 40;
 
 export function cleanName(name: unknown): string | null {

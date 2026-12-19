@@ -7,9 +7,9 @@ import "./styles/visuals.css";
 import { auth } from "@/auth";
 import { getUser } from "@/lib/store";
 import { TopBar } from "@/components/TopBar";
-import { Ribbon } from "@/components/Ribbon";
 import { Footer } from "@/components/Footer";
 import { PepperProvider } from "@/components/PepperProvider";
+import { ReportButton } from "@/components/ReportIssue";
 import { themeScript } from "@/components/ThemeToggle";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -51,10 +51,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <a href="#main" className="sr-only">Skip to content</a>
         <PepperProvider signedIn={!!email}>
-          <Ribbon />
           <TopBar signedIn={!!email} name={name} />
           <main id="main">{children}</main>
           <Footer />
+          <ReportButton />
         </PepperProvider>
       </body>
     </html>

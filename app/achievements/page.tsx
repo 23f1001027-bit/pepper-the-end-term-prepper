@@ -1,10 +1,8 @@
-import { requireStudent } from "@/lib/gate";
 import { AchievementsBoard } from "@/components/pages/AchievementsBoard";
 
 export const metadata = { title: "Achievements" };
 
 export default async function Achievements() {
-  await requireStudent("/achievements");
   return (
     <div className="wrap">
       <div className="page-head">

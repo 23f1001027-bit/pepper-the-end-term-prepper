@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BKToggle } from "@/components/practice/BrokenKeyboard";
-import { ET_LABEL } from "@/lib/dates";
+import { ET_LABEL, SHUTDOWN_LABEL } from "@/lib/dates";
+import { ReportLink } from "@/components/ReportIssue";
 
 export const metadata = { title: "About & disclaimers" };
 
@@ -22,6 +23,17 @@ export default function About() {
           The idea is simple: in the exam hall there is no ChatGPT. So here there isn’t either. Read, think, poke the interactive diagrams, write notes in your own
           words, and test yourself under exam-like conditions.
         </p>
+        <p>
+          Everything you can read is open without an account. Signing in with a DS account adds notes, classmates’ tips and progress that follows you between devices.
+        </p>
+      </div>
+
+      <div className="callout red" style={{ marginTop: 20 }} id="shutdown-short">
+        <div className="callout-title">⏻ Pepper is temporary</div>
+        <p style={{ margin: 0 }}>
+          The community board and all public tips are deleted, and the whole site shuts down with all its data deleted, on <strong>{SHUTDOWN_LABEL}</strong>.{" "}
+          <a href="#shutdown">Details below.</a>
+        </p>
       </div>
 
       <section className="section" id="disclaimers">
@@ -40,8 +52,12 @@ export default function About() {
           incorrect. If you have doubts, <strong>google it up yourself</strong>: read the docs, run the command, check the spec. <strong>Don’t ask AI again.</strong>
         </div>
         <div className="callout" style={{ marginTop: 12 }}>
-          <strong>GA write-ups are paraphrased.</strong> The real GA questions were personalised per student (different numbers, files, URLs). Pepper describes
-          the task and the thinking behind it — not your exact answers.
+          <strong>The course content belongs to the TDS course team.</strong> Pepper does not copy or paraphrase the TDS lessons or GA questions; they are used only
+          as a map of what each week covers. Every explainer, diagram, GA summary and practice question here is written from scratch. For the real thing, follow the
+          links to the official course pages and GA pages.
+        </div>
+        <div className="callout" style={{ marginTop: 12 }}>
+          <strong>Found a mistake?</strong> Use the <ReportLink>Report an issue</ReportLink> button (bottom-right of every page) and add a screenshot if it helps.
         </div>
       </section>
 
@@ -63,19 +79,53 @@ export default function About() {
         </div>
       </section>
 
+      <section className="section" id="shutdown">
+        <div className="section-title"><h2>Shutdown on 11 Jan 2027</h2></div>
+        <div className="grid-2">
+          <div className="prose">
+            <p>
+              Pepper was made for one exam: the TDS end term on <strong>Sunday 10 January 2027</strong>. Once that’s over its purpose is served, and the TDS course
+              content changes next term anyway. So on <strong>{SHUTDOWN_LABEL}</strong>:
+            </p>
+            <ul>
+              <li>the <strong>community board and every public tip</strong> are deleted,</li>
+              <li>the <strong>whole site shuts down</strong>, and</li>
+              <li><strong>all data is permanently deleted</strong> from Pepper’s database: every account (email and display name), every note, all progress and every issue report.</li>
+            </ul>
+            <p>Nothing is archived, exported or handed to anyone.</p>
+          </div>
+          <div className="card">
+            <div className="eyebrow">Want to keep your notes?</div>
+            <p>Download them before the shutdown from <Link href="/notes">My notes</Link> or your <Link href="/profile">profile</Link>. They come as one Markdown file you can open anywhere.</p>
+            <p className="faint" style={{ fontSize: ".85rem" }}>
+              You don’t have to wait: you can delete your account and everything in it yourself, any time, from your profile. Progress you made without signing in
+              lives only in your browser; clearing the site’s data in your browser removes it.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="section" id="privacy">
         <div className="section-title"><h2>Privacy</h2></div>
         <div className="grid-2">
           <div className="prose">
-            <p>Sign-in is limited to <span className="mono">@ds.study.iitm.ac.in</span> Google accounts. Pepper stores only:</p>
+            <p>
+              You can read everything without an account. If you don’t sign in, your quiz and practice progress is kept <strong>only in your browser</strong> and
+              never sent to Pepper. If you later sign in, it is copied into your account and removed from the browser.
+            </p>
+            <p>Sign-in is limited to <span className="mono">@ds.study.iitm.ac.in</span> Google accounts. For signed-in students Pepper stores only:</p>
             <ul>
               <li>your DS email address,</li>
               <li>a display name (from Google; editable — a nickname is fine),</li>
               <li>your notes and your progress.</li>
             </ul>
             <p>
+              <strong>Issue reports</strong> hold only what you type and attach, plus the page address if you leave that switched on. They are anonymous unless
+              you choose to include your DS email. Images are shrunk in your browser before upload, which also strips hidden photo data such as location.
+            </p>
+            <p>
               No profile photos, no analytics, no ads, no tracking cookies. The only cookie is the sign-in session. Theme and Broken Keyboard preferences
-              are stored in your browser only. Public tips show your display name next to the note — nothing else.
+              are stored in your browser only. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
             </p>
             <p>
               You can download everything we hold about you, or permanently delete your account (email, name, notes, tips and progress) any time from your{" "}
@@ -84,7 +134,7 @@ export default function About() {
           </div>
           <div className="card">
             <div className="eyebrow">Credits</div>
-            <p>Course material © the TDS course team, linked not copied. Explanations, diagrams and practice questions on Pepper are original study aids.</p>
+            <p>Course material © the TDS course team: linked, never copied or paraphrased. Explanations, diagrams, GA summaries and practice questions on Pepper are original study aids.</p>
             <p className="faint" style={{ fontSize: ".85rem" }}>Made by students, for students. Be kind in the tips. 🌶️</p>
           </div>
         </div>

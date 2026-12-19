@@ -1,4 +1,5 @@
 "use client";
+import { NoteView } from "@/components/NoteView";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { describeScope } from "@/lib/scopes";
@@ -47,7 +48,7 @@ export function CommunityFeed() {
               <article key={t.scope + t.updatedAt + i} className={`board-tip c${i % 6} ${t.mine ? "mine" : ""}`} style={{ ["--r" as string]: `${((i * 37) % 7) - 3}deg` }}>
                 <span className="pin" aria-hidden />
                 <Link href={d.href} className="board-where mono">{d.label}</Link>
-                <p>{t.body}</p>
+                <NoteView body={t.body} />
                 <span className="hand board-by">— {t.mine ? "you" : t.author}</span>
               </article>
             );

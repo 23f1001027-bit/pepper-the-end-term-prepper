@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONTENT, shelfItem } from "@/content/registry";
-import { requireStudent } from "@/lib/gate";
 import { Palette } from "@/components/practice/Palette";
 import { PaperControls } from "@/components/practice/PaperControls";
 import { minutesFor } from "@/components/practice/paper";
@@ -16,7 +15,6 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
   const item = shelfItem(slug);
   const wc = CONTENT[slug];
   if (!item || !wc) notFound();
-  await requireStudent(`/w/${slug}/practice`);
   const qs = wc.practice;
   const marks = qs.reduce((s, q) => s + q.marks, 0);
   const count = (t: string) => qs.filter((q) => q.type === t).length;

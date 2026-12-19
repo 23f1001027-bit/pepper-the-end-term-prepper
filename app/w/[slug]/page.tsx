@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SHELF, CONTENT, shelfItem } from "@/content/registry";
-import { requireStudent } from "@/lib/gate";
 import { CoverFront } from "@/components/Covers";
 import { RichP, Rich } from "@/components/Rich";
 import { WeekProgress } from "@/components/week/WeekProgress";
@@ -23,7 +22,6 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
   const item = shelfItem(slug);
   const wc = CONTENT[slug];
   if (!item || !wc) notFound();
-  await requireStudent(`/w/${slug}`);
 
   const marks = wc.gaQuestions.reduce((s, q) => s + q.marks, 0);
   const paperMarks = wc.practice.reduce((s, q) => s + q.marks, 0);
@@ -137,7 +135,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
 
       <section className="section" id="ga">
         <div className="section-title"><h2>② Every GA question</h2><span className="boxed-title">{wc.gaQuestions.length} questions · {marks} marks</span></div>
-        <p className="muted" style={{ maxWidth: 720 }}>Each one on its own page: the question, and a space for your own notes on what you took from it.</p>
+        <p className="muted" style={{ maxWidth: 720 }}>Each one on its own page: a one-line summary of what it was about, and a space for your own notes on what you took from it.</p>
         <GAGrid slug={slug} questions={wc.gaQuestions} />
       </section>
 

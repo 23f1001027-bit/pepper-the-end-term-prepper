@@ -1,18 +1,21 @@
 import { NextResponse } from "next/server";
 import { bad, ensureUserRow, readJson, requireMe } from "@/lib/api";
 import { deleteNote, saveNote } from "@/lib/store";
-import { NOTE_MAX, SCOPE_RE } from "@/lib/validate";
+import { SCOPE_RE } from "@/lib/validate";
+import { NOTE_BODY_MAX, normaliseBody } from "@/lib/richnote";
 
 export async function POST(req: Request) {
   const me = await requireMe();
   if (me instanceof NextResponse) return me;
-  const body = await readJson(req, NOTE_MAX * 4 + 2000);
+  const body = await readJson(req, NOTE_BODY_MAX + 4000);
   if (!body) return bad("Invalid JSON");
   const { scope, text, isPublic } = body;
   if (typeof scope !== "string" || !SCOPE_RE.test(scope)) return bad("Invalid scope");
-  if (typeof text !== "string" || text.length > NOTE_MAX) return bad(`Notes can be at most ${NOTE_MAX} characters.`);
+  if (typeof text !== "string") return bad("Invalid note");
+  const norm = normaliseBody(text);
+  if (!norm.ok) return bad(norm.error);
   await ensureUserRow(me);
-  const updatedAt = await saveNote(me.email, scope, text, isPublic === true);
+  const updatedAt = await saveNote(me.email, scope, norm.body, isPublic === true);
   return NextResponse.json({ ok: true, updatedAt });
 }
 

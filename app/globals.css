@@ -426,21 +426,6 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   .brand-text { display: none; }
 }
 
-/* disclaimer ribbon */
-.ribbon {
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--f-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  overflow: hidden;
-  white-space: nowrap;
-  border-bottom: 2px solid var(--ink);
-}
-.ribbon-track { display: inline-flex; gap: 48px; padding: 6px 0; animation: marquee 60s linear infinite; }
-.ribbon-track span::before { content: "✸"; color: var(--yellow); margin-right: 12px; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
 /* footer */
 .footer { border-top: 1.5px solid var(--line-2); margin-top: 64px; padding: 28px 0 40px; background: var(--paper); }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }

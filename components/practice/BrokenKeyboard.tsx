@@ -83,36 +83,15 @@ export function BKWhy({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Target = RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
-
-function insertAt(el: HTMLTextAreaElement | HTMLInputElement, value: string, text: string, onChange: (v: string) => void) {
-  const s = el.selectionStart ?? value.length;
-  const e = el.selectionEnd ?? value.length;
-  const next = value.slice(0, s) + text + value.slice(e);
-  onChange(next);
-  requestAnimationFrame(() => {
-    el.focus();
-    el.setSelectionRange(s + text.length, s + text.length);
-  });
-}
-
-function backspace(el: HTMLTextAreaElement | HTMLInputElement, value: string, onChange: (v: string) => void) {
-  const s = el.selectionStart ?? value.length;
-  const e = el.selectionEnd ?? value.length;
-  if (s === e && s === 0) return;
-  const from = s === e ? s - 1 : s;
-  onChange(value.slice(0, from) + value.slice(e));
-  requestAnimationFrame(() => {
-    el.focus();
-    el.setSelectionRange(from, from);
-  });
-}
-
-function move(el: HTMLTextAreaElement | HTMLInputElement, d: number, len: number) {
-  const s = Math.max(0, Math.min(len, (el.selectionStart ?? len) + d));
-  el.focus();
-  el.setSelectionRange(s, s);
-}
+export type KeyOps = {
+  insert: (t: string) => void;
+  backspace: () => void;
+  enter: () => void;
+  tab: () => void;
+  left: () => void;
+  right: () => void;
+  clear: () => void;
+};
 
 const ROWS_LOWER = [
   ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="],
@@ -126,82 +105,61 @@ const SHIFTED: Record<string, string> = {
 };
 
 /** Mouse-only QWERTY keyboard + numpad, the way exam-centre on-screen keyboards work. */
-export function OnScreenKeyboard({ target, value, onChange, numericOnly = false }: { target: Target; value: string; onChange: (v: string) => void; numericOnly?: boolean }) {
+export function OnScreenKeyboard({ ops }: { ops: RefObject<KeyOps | null> }) {
   const [shift, setShift] = useState(false);
   const [caps, setCaps] = useState(false);
+  const o = () => ops.current;
   const press = (k: string) => {
-    const el = target.current;
-    if (!el) return;
     let ch = k;
     if (/^[a-z]$/.test(k)) ch = shift !== caps ? k.toUpperCase() : k;
     else if (shift && SHIFTED[k]) ch = SHIFTED[k];
-    insertAt(el, value, ch, onChange);
+    o()?.insert(ch);
     if (shift) setShift(false);
   };
   const keep = (e: React.MouseEvent) => e.preventDefault(); // don't steal focus / caret from the box
-  const el = target.current;
 
   const numpad = (
     <div className="osk-numpad" aria-label="On-screen number pad">
       {["7", "8", "9", "4", "5", "6", "1", "2", "3", "0", ".", "-"].map((k) => (
-        <button key={k} type="button" className="osk-key" onMouseDown={keep} onClick={() => el && insertAt(el, value, k, onChange)}>{k}</button>
+        <button key={k} type="button" className="osk-key" onMouseDown={keep} onClick={() => o()?.insert(k)}>{k}</button>
       ))}
-      <button type="button" className="osk-key wide" onMouseDown={keep} onClick={() => el && backspace(el, value, onChange)} aria-label="Backspace">⌫</button>
-      <button type="button" className="osk-key" onMouseDown={keep} onClick={() => el && move(el, -1, value.length)} aria-label="Cursor left">←</button>
-      <button type="button" className="osk-key" onMouseDown={keep} onClick={() => el && move(el, 1, value.length)} aria-label="Cursor right">→</button>
-      <button type="button" className="osk-key wide" onMouseDown={keep} onClick={() => onChange("")}>Clear</button>
+      <button type="button" className="osk-key wide" onMouseDown={keep} onClick={() => o()?.backspace()} aria-label="Backspace">⌫</button>
+      <button type="button" className="osk-key" onMouseDown={keep} onClick={() => o()?.left()} aria-label="Cursor left">←</button>
+      <button type="button" className="osk-key" onMouseDown={keep} onClick={() => o()?.right()} aria-label="Cursor right">→</button>
+      <button type="button" className="osk-key wide" onMouseDown={keep} onClick={() => o()?.clear()}>Clear</button>
     </div>
   );
 
   return (
-    <div className={`osk ${numericOnly ? "numeric" : ""}`} role="group" aria-label="On-screen keyboard">
+    <div className="osk" role="group" aria-label="On-screen keyboard">
       <div className="osk-bar">
-        <span className="pixel">ON-SCREEN {numericOnly ? "NUMPAD" : "KEYBOARD"}</span>
-        <span className="faint mono">mouse/touch only · physical keys disabled</span>
+        <span className="pixel">ON-SCREEN KEYBOARD</span>
+        <span className="faint mono">mouse/touch only · physical keys disabled · toolbar still works</span>
       </div>
       <div className="osk-body">
-        {!numericOnly && (
-          <div className="osk-main">
-            {ROWS_LOWER.map((row, ri) => (
-              <div key={ri} className="osk-row">
-                {ri === 1 && <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => el && insertAt(el, value, "  ", onChange)}>Tab</button>}
-                {ri === 2 && <button type="button" className={`osk-key mod ${caps ? "lit" : ""}`} onMouseDown={keep} onClick={() => setCaps((c) => !c)}>Caps</button>}
-                {ri === 3 && <button type="button" className={`osk-key mod ${shift ? "lit" : ""}`} onMouseDown={keep} onClick={() => setShift((s) => !s)}>Shift</button>}
-                {row.map((k) => {
-                  const label = /^[a-z]$/.test(k) ? (shift !== caps ? k.toUpperCase() : k) : shift && SHIFTED[k] ? SHIFTED[k] : k;
-                  return <button key={k} type="button" className="osk-key" onMouseDown={keep} onClick={() => press(k)}>{label}</button>;
-                })}
-                {ri === 0 && <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => el && backspace(el, value, onChange)}>⌫ Back</button>}
-                {ri === 2 && <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => el && insertAt(el, value, "\n", onChange)}>Enter ↵</button>}
-                {ri === 3 && <button type="button" className={`osk-key mod ${shift ? "lit" : ""}`} onMouseDown={keep} onClick={() => setShift((s) => !s)}>Shift</button>}
-              </div>
-            ))}
-            <div className="osk-row">
-              <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => el && move(el, -1, value.length)} aria-label="Cursor left">←</button>
-              <button type="button" className="osk-key space" onMouseDown={keep} onClick={() => el && insertAt(el, value, " ", onChange)}>space</button>
-              <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => el && move(el, 1, value.length)} aria-label="Cursor right">→</button>
+        <div className="osk-main">
+          {ROWS_LOWER.map((row, ri) => (
+            <div key={ri} className="osk-row">
+              {ri === 1 && <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => o()?.tab()}>Tab</button>}
+              {ri === 2 && <button type="button" className={`osk-key mod ${caps ? "lit" : ""}`} onMouseDown={keep} onClick={() => setCaps((c) => !c)}>Caps</button>}
+              {ri === 3 && <button type="button" className={`osk-key mod ${shift ? "lit" : ""}`} onMouseDown={keep} onClick={() => setShift((s) => !s)}>Shift</button>}
+              {row.map((k) => {
+                const label = /^[a-z]$/.test(k) ? (shift !== caps ? k.toUpperCase() : k) : shift && SHIFTED[k] ? SHIFTED[k] : k;
+                return <button key={k} type="button" className="osk-key" onMouseDown={keep} onClick={() => press(k)}>{label}</button>;
+              })}
+              {ri === 0 && <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => o()?.backspace()}>⌫ Back</button>}
+              {ri === 2 && <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => o()?.enter()}>Enter ↵</button>}
+              {ri === 3 && <button type="button" className={`osk-key mod ${shift ? "lit" : ""}`} onMouseDown={keep} onClick={() => setShift((s) => !s)}>Shift</button>}
             </div>
+          ))}
+          <div className="osk-row">
+            <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => o()?.left()} aria-label="Cursor left">←</button>
+            <button type="button" className="osk-key space" onMouseDown={keep} onClick={() => o()?.insert(" ")}>space</button>
+            <button type="button" className="osk-key mod" onMouseDown={keep} onClick={() => o()?.right()} aria-label="Cursor right">→</button>
           </div>
-        )}
+        </div>
         {numpad}
       </div>
     </div>
   );
-}
-
-/** Props that make a text box ignore the physical keyboard and the clipboard. */
-export function lockProps(on: boolean) {
-  if (!on) return {};
-  const block = (e: React.SyntheticEvent) => e.preventDefault();
-  return {
-    readOnly: true,
-    inputMode: "none" as const,
-    onPaste: block,
-    onDrop: block,
-    onCut: block,
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (!["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) e.preventDefault();
-    },
-    "data-bk": "on",
-  };
 }

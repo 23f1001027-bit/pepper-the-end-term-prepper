@@ -1,5 +1,6 @@
 import { requireStudent } from "@/lib/gate";
 import { CommunityFeed } from "@/components/pages/CommunityFeed";
+import { ShutdownNote } from "@/components/Shutdown";
 
 export const metadata = { title: "Community tips" };
 
@@ -14,6 +15,7 @@ export default async function Community() {
           <strong>Heads up:</strong> these are fellow classmates’ notes — subjective, unofficial and unverified. Use them as hints, not as truth.
           Do your own research, thinking and homework before you rely on anything here in the end-term.
         </div>
+        <ShutdownNote what="community" />
       </div>
       <CommunityFeed />
     </div>

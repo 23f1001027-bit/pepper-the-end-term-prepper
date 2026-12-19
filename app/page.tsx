@@ -3,6 +3,7 @@ import { Shelf } from "@/components/Shelf";
 import { HomeStats } from "@/components/HomeStats";
 import { BigCountdown } from "@/components/Countdown";
 import { auth } from "@/auth";
+import { ShutdownBanner } from "@/components/Shutdown";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const session = await auth();
@@ -37,11 +38,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             and end-term-style practice papers built around <strong>reasoning, not recall</strong> — with a space for your notes everywhere.
           </p>
           <div className="row" style={{ justifyContent: "center" }}>
-            {session?.user ? (
-              <Link href="/w/ga0" className="btn">▶ Continue with Week 0</Link>
-            ) : (
-              <Link href="/signin" className="btn">▶ Sign in with your DS email</Link>
-            )}
+            <Link href="#shelf" className="btn">▶ Pick a week</Link>
+            {!session?.user && <Link href="/signin" className="btn ghost">Sign in for notes</Link>}
             <Link href="/about" className="btn ghost">Read the fine print</Link>
           </div>
         </div>
@@ -58,6 +56,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <figcaption>broken keyboard mode</figcaption>
         </figure>
       </section>
+
+      <ShutdownBanner />
 
       <HomeStats />
 

@@ -1,4 +1,5 @@
 "use client";
+import { NoteView } from "@/components/NoteView";
 import { useEffect, useState } from "react";
 import { usePepper } from "./PepperProvider";
 
@@ -19,7 +20,7 @@ export function PublicTips({ scope, refreshKey = 0 }: { scope: string; refreshKe
     return () => { cancel = true; };
   }, [scope, signedIn, refreshKey]);
 
-  if (!tips || tips.length === 0) return null;
+  if (!signedIn || !tips || tips.length === 0) return null;
   return (
     <div className="tips">
       <button className="tips-toggle mono" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -31,7 +32,7 @@ export function PublicTips({ scope, refreshKey = 0 }: { scope: string; refreshKe
           <ul className="tips-list">
             {tips.map((t, i) => (
               <li key={i} className={`tip ${t.mine ? "mine" : ""}`} style={{ ["--r" as string]: `${((i * 37) % 5) - 2}deg` }}>
-                <p>{t.body}</p>
+                <NoteView body={t.body} />
                 <span className="tip-by hand">— {t.mine ? "you" : t.author}, {new Date(t.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
               </li>
             ))}

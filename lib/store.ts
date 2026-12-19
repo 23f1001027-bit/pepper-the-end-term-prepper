@@ -1,6 +1,5 @@
 import "server-only";
 import { db } from "./db";
-import { NOTE_MAX } from "./validate";
 
 export type NoteRow = { scope: string; body: string; isPublic: boolean; updatedAt: string };
 export type ProgressRow = { key: string; value: unknown; updatedAt: string };
@@ -45,7 +44,7 @@ export async function getMyData(email: string) {
 
 export async function saveNote(email: string, scope: string, body: string, isPublic: boolean) {
   const sql = await db();
-  const text = body.slice(0, NOTE_MAX);
+  const text = body; // already validated and cleaned by normaliseBody
   if (!text.trim()) {
     await sql`delete from notes where email = ${email} and scope = ${scope}`;
     return null;
@@ -89,6 +88,17 @@ export async function setProgress(email: string, key: string, value: unknown) {
     on conflict (email, key) do update set value = excluded.value, updated_at = now()
     returning updated_at`;
   return rows[0].updated_at.toISOString();
+}
+
+export async function setProgressMany(email: string, items: { key: string; value: unknown }[]) {
+  if (!items.length) return;
+  const sql = await db();
+  const keys = items.map((i) => i.key);
+  const vals = items.map((i) => JSON.stringify(i.value));
+  await sql`
+    insert into progress (email, key, value, updated_at)
+    select ${email}, t.k, t.v::jsonb, now() from unnest(${keys}::text[], ${vals}::text[]) as t(k, v)
+    on conflict (email, key) do update set value = excluded.value, updated_at = now()`;
 }
 
 export async function deleteProgress(email: string, keys: string[]) {

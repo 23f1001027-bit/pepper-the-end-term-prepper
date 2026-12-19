@@ -9,7 +9,7 @@ import { PepperMark } from "./Logo";
 const NAV = [
   { href: "/", label: "Shelf", icon: "▦" },
   { href: "/notes", label: "My notes", icon: "✎" },
-  { href: "/community", label: "Community", icon: "☺" },
+  { href: "/community", label: "Community", icon: "☺", members: true },
   { href: "/achievements", label: "Achievements", icon: "★" },
   { href: "/about", label: "About", icon: "?" },
 ];
@@ -35,7 +35,7 @@ export function TopBar({ signedIn, name }: { signedIn: boolean; name: string | n
           <span className="brand-text">PEPPER</span>
         </Link>
         <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
-          {NAV.map((n) => (
+          {NAV.filter((n) => signedIn || !n.members).map((n) => (
             <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}>
               <span aria-hidden>{n.icon}</span>
               {n.label}

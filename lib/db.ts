@@ -7,6 +7,9 @@ import postgres from "postgres";
  *   2. their notes (notes)
  *   3. their progress — quiz answers, practice attempts, things marked done (progress)
  * Nothing else. Deleting the user row cascades to everything.
+ *
+ * Separately, issue reports (reports + report_images) hold what someone typed and attached when reporting
+ * a problem. They are anonymous unless the reporter chose to include their DS email.
  */
 
 type Sql = ReturnType<typeof postgres>;
@@ -67,6 +70,24 @@ export function ensureSchema(): Promise<void> {
           primary key (email, scope)
         )`;
       await sql`create index if not exists notes_public_scope on notes (scope) where is_public`;
+      await sql`
+        create table if not exists reports (
+          id bigserial primary key,
+          created_at timestamptz not null default now(),
+          page text not null default '',
+          kind text not null default 'other',
+          message text not null,
+          contact text,
+          status text not null default 'open'
+        )`;
+      await sql`
+        create table if not exists report_images (
+          report_id bigint not null references reports(id) on delete cascade,
+          idx int not null,
+          mime text not null,
+          data bytea not null,
+          primary key (report_id, idx)
+        )`;
       await sql`
         create table if not exists progress (
           email text not null references users(email) on delete cascade,

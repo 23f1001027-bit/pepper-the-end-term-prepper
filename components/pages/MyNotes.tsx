@@ -1,8 +1,10 @@
 "use client";
+import { NoteView } from "@/components/NoteView";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { describeScope } from "@/lib/scopes";
+import { noteText } from "@/lib/richnote";
 
 export function MyNotes() {
   const { notes, loaded, deleteNote, saveNote } = usePepper();
@@ -14,7 +16,7 @@ export function MyNotes() {
     const list = Object.entries(notes)
       .map(([scope, n]) => ({ scope, ...n, d: describeScope(scope) }))
       .filter((n) => (filter === "all" ? true : filter === "public" ? n.isPublic : !n.isPublic))
-      .filter((n) => !q.trim() || (n.body + " " + n.d.label).toLowerCase().includes(q.trim().toLowerCase()))
+      .filter((n) => !q.trim() || (noteText(n.body) + " " + n.d.label).toLowerCase().includes(q.trim().toLowerCase()))
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     const m = new Map<string, typeof list>();
     for (const n of list) m.set(n.d.week, [...(m.get(n.d.week) ?? []), n]);
@@ -55,7 +57,7 @@ export function MyNotes() {
                   <Link href={n.d.href} className="note-where">{n.d.label} →</Link>
                   <span className={`tag sm ${n.isPublic ? "green" : "outline"}`}>{n.isPublic ? "public tip" : "private"}</span>
                 </header>
-                <p className="note-body">{n.body}</p>
+                <NoteView body={n.body} className="note-body" />
                 <footer className="mono faint">
                   <span>{new Date(n.updatedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                   <span className="spacer" />

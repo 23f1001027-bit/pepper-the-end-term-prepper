@@ -17,7 +17,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 export function Shelf() {
   const router = useRouter();
-  const { progress, signedIn } = usePepper();
+  const { progress } = usePepper();
   const [filter, setFilter] = useState<Filter>("all");
   const items = useMemo(() => SHELF.filter((s) => filter === "all" || s.kind === filter), [filter]);
   const [active, setActive] = useState(0);
@@ -43,7 +43,7 @@ export function Shelf() {
   const stats = item && CONTENT[item.slug] ? weekStats(CONTENT[item.slug], progress) : null;
 
   const open = (it: ShelfItem) => {
-    if (it.status === "available") router.push(signedIn ? `/w/${it.slug}` : `/signin?next=/w/${it.slug}`);
+    if (it.status === "available") router.push(`/w/${it.slug}`);
   };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -92,7 +92,7 @@ export function Shelf() {
                   <span className="spine-kind mono">{it.spineLabel}</span>
                   <span className="spine-title">{it.title}</span>
                   <span className="spine-logo pixel">PPR</span>
-                  {signedIn && st && <span className="spine-led" style={{ ["--p" as string]: `${Math.round(st.pct * 100)}%` }} />}
+                  {st && <span className="spine-led" style={{ ["--p" as string]: `${Math.round(st.pct * 100)}%` }} />}
                 </span>
                 <span className="front" aria-hidden={!isActive}>
                   <CoverFront item={it} />
@@ -114,7 +114,7 @@ export function Shelf() {
               {item.kind === "ga" ? `WEEK ${item.spineNumber}` : item.kind === "project" ? `PROJECT ${item.spineNumber}` : item.spineLabel} · {item.subtitle}
             </div>
             <div className="cab-sched mono">{item.schedule}</div>
-            {stats && signedIn && (
+            {stats && (
               <div className="cab-progress">
                 <div className="hud-bar sm" style={{ ["--p" as string]: `${Math.round(stats.pct * 100)}%`, ["--c" as string]: "var(--yellow)" }} />
                 <span className="mono">{Math.round(stats.pct * 100)}% cleared</span>
@@ -122,7 +122,7 @@ export function Shelf() {
             )}
             <div className="cab-actions">
               {item.status === "available" ? (
-                <button className="btn yellow" onClick={() => open(item)}>▶ {signedIn ? "Play" : "Sign in to play"}</button>
+                <button className="btn yellow" onClick={() => open(item)}>▶ Play</button>
               ) : (
                 <span className="cab-soon mono">Not stocked yet — new titles land week by week.</span>
               )}

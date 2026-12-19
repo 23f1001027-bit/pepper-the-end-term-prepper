@@ -23,16 +23,21 @@ export function HeatMeter({ compact = false }: { compact?: boolean }) {
 
 export function HomeStats() {
   const { signedIn, loaded, progress, notes, user } = usePepper();
-  if (!signedIn) return null;
   const ach = computeAchievements(progress, notes, Object.values(CONTENT));
   const got = ach.filter((a) => a.unlocked);
   return (
     <section className="wrap home-stats rise d2" aria-label="Your progress">
       <div className="card hard home-stats-grid">
         <div>
-          <div className="eyebrow">Welcome back</div>
-          <div className="hand" style={{ fontSize: "2rem", lineHeight: 1.1 }}>{loaded ? `hey ${user?.name?.split(" ")[0] ?? "there"} 👋` : "loading…"}</div>
-          <p className="muted" style={{ margin: "6px 0 0", fontSize: ".9rem" }}>{Object.keys(notes).length} notes · {got.length}/{ach.length} achievements</p>
+          <div className="eyebrow">{signedIn ? "Welcome back" : "Playing as a guest"}</div>
+          <div className="hand" style={{ fontSize: "2rem", lineHeight: 1.1 }}>{!loaded ? "loading…" : signedIn ? `hey ${user?.name?.split(" ")[0] ?? "there"} 👋` : "hey there 👋"}</div>
+          {signedIn ? (
+            <p className="muted" style={{ margin: "6px 0 0", fontSize: ".9rem" }}>{Object.keys(notes).length} notes · {got.length}/{ach.length} achievements</p>
+          ) : (
+            <p className="muted" style={{ margin: "6px 0 0", fontSize: ".9rem" }}>
+              Your progress is kept in this browser only. <Link href="/signin">Sign in</Link> to write notes, see classmates’ tips and keep progress across devices.
+            </p>
+          )}
         </div>
         <HeatMeter />
         <div className="badges-mini">
