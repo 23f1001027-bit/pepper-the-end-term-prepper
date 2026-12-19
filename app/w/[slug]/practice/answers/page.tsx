@@ -12,7 +12,7 @@ export default async function Answers({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const item = shelfItem(slug);
   const wc = CONTENT[slug];
-  if (!item || !wc) notFound();
+  if (!item || !wc || !wc.practice.length) notFound();
   return (
     <div className="wrap">
       <div className="page-head">

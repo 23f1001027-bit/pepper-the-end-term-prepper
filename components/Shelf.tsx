@@ -113,7 +113,7 @@ export function Shelf() {
             <div className="cab-sub mono">
               {item.kind === "ga" ? `WEEK ${item.spineNumber}` : item.kind === "project" ? `PROJECT ${item.spineNumber}` : item.spineLabel} · {item.subtitle}
             </div>
-            <div className="cab-sched mono">{item.schedule}</div>
+            {item.schedule && <div className="cab-sched mono">{item.schedule}</div>}
             {stats && (
               <div className="cab-progress">
                 <div className="hud-bar sm" style={{ ["--p" as string]: `${Math.round(stats.pct * 100)}%`, ["--c" as string]: "var(--yellow)" }} />

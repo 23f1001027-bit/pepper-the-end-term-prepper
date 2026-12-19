@@ -1,7 +1,7 @@
 "use client";
 import { usePepper } from "../PepperProvider";
 import { weekStats } from "@/lib/progress";
-import { CONTENT } from "@/content/registry";
+import { CONTENT, shelfItem } from "@/content/registry";
 
 export function WeekProgress({ slug }: { slug: string }) {
   const { progress, loaded } = usePepper();
@@ -11,13 +11,13 @@ export function WeekProgress({ slug }: { slug: string }) {
   const rows = [
     { label: "Explainer", v: s.learnDone, t: s.learnTotal, c: "var(--yellow)" },
     { label: "Mini-quizzes", v: s.quizAnswered, t: s.quizTotal, c: "var(--pink)" },
-    { label: "GA questions", v: s.gaDone, t: s.gaTotal, c: "var(--blue)" },
+    { label: shelfItem(slug)?.kind === "ga" ? "GA questions" : "Questions", v: s.gaDone, t: s.gaTotal, c: "var(--blue)" },
     { label: "Practice paper", v: s.pqAnswered, t: s.pqTotal, c: "var(--green)" },
-  ];
+  ].filter((r) => r.t > 0 || (r.label.endsWith("uestions")));
   return (
     <div className="wkprog">
       <div className="wkprog-top">
-        <span className="eyebrow">Week clear</span>
+        <span className="eyebrow">{shelfItem(slug)?.kind === "ga" ? "Week clear" : "Cleared"}</span>
         <span className="pixel wkprog-pct">{loaded ? Math.round(s.pct * 100) : "--"}%</span>
       </div>
       {rows.map((r) => (

@@ -402,8 +402,8 @@
 .vx-meter i { display: block; height: 100%; background: var(--c, var(--blue)); transition: width .35s ease; }
 .vx-meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
 .vx-log { font-family: var(--f-mono); font-size: .7rem; background: #161513; color: #d9f7d9; border-radius: 8px; padding: 8px 10px; max-height: 160px; overflow: auto; display: grid; gap: 2px; margin: 0; align-content: start; min-height: 60px; }
-.vx-log .err { color: #ff9b9b; } .vx-log .warn { color: #ffd76a; }
-.vx-big { font-family: var(--f-pixel); font-size: 1.5rem; line-height: 1; }
+.vx-log .err { color: #ff9b9b; font-size: inherit; margin-top: 0; } .vx-log .warn { color: #ffd76a; }
+.vx-big { font-family: var(--f-pixel); font-weight: 700; font-size: 1.6rem; line-height: 1; }
 .vx-check { display: flex; gap: 8px; align-items: flex-start; font-size: .84rem; }
 .vx-check .mk { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 700; border: 1.5px solid var(--ink); }
 .vx-check.ok .mk { background: var(--green); color: #fff; }
@@ -411,3 +411,43 @@
 .vx-check.skip { opacity: .45; }
 .vx-check.skip .mk { background: var(--paper); }
 @media (max-width: 560px) { .vx-step { min-width: 0; flex-basis: 40%; } .vx-arrow { display: none; } }
+
+/* ================= Weeks 4–5 extras ================= */
+.vx-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vx-doc { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 7px 9px; background: var(--paper); font-size: .76rem; line-height: 1.35; transition: transform .25s, background .25s, border-color .25s, opacity .25s; position: relative; }
+.vx-doc b { display: block; font-size: .7rem; font-family: var(--f-mono); margin-bottom: 2px; }
+.vx-doc.pick { border-color: var(--ink); background: color-mix(in srgb, var(--green) 16%, var(--paper)); transform: translateY(-2px); box-shadow: 2px 2px 0 var(--hard); }
+.vx-doc.warn { border-color: var(--ink); background: color-mix(in srgb, var(--yellow) 30%, var(--paper)); }
+.vx-doc.bad { border-color: var(--bad); background: color-mix(in srgb, var(--red) 12%, var(--paper)); }
+.vx-doc.dim { opacity: .45; }
+.vx-doc .vx-pill { position: absolute; top: -8px; right: 6px; }
+.vx-stage { transition: background .25s, opacity .25s, transform .25s; }
+.vx-stage.now { animation: vxpulse 1s ease-in-out infinite; }
+@keyframes vxpulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--yellow) 60%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--yellow) 0%, transparent); } }
+.vx-text { font-size: .86rem; line-height: 1.75; background: var(--paper); border: 1.5px solid var(--line-2); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; }
+.vx-text .ck { border-radius: 3px; padding: 1px 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.vx-text .ck0 { background: color-mix(in srgb, var(--blue) 22%, transparent); }
+.vx-text .ck1 { background: color-mix(in srgb, var(--pink) 26%, transparent); }
+.vx-text .ck2 { background: color-mix(in srgb, var(--green) 24%, transparent); }
+.vx-text .ck3 { background: color-mix(in srgb, var(--orange) 26%, transparent); }
+.vx-text .ov { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.22) 0 2px, transparent 2px 6px); }
+.vx-text .ans { outline: 2px solid var(--ink); outline-offset: 1px; }
+.vx-text .cut { display: inline-block; width: 0; border-left: 2px dashed var(--ink); height: 1.1em; vertical-align: -2px; margin: 0 1px; }
+.vx-claim { border-radius: 4px; padding: 1px 3px; }
+.vx-claim.ok { background: color-mix(in srgb, var(--green) 24%, transparent); }
+.vx-claim.no { background: color-mix(in srgb, var(--red) 22%, transparent); text-decoration: underline wavy var(--bad); }
+.vx-claim.off { background: color-mix(in srgb, var(--yellow) 40%, transparent); }
+.vx-svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line-2); border-radius: 10px; touch-action: manipulation; }
+.vx-lane { position: relative; }
+.vx-lane-row { position: absolute; left: 0; right: 0; transition: top .6s cubic-bezier(.3,1.2,.4,1); }
+.vx-gantt { display: grid; gap: 4px; }
+.vx-gantt-row { display: grid; grid-template-columns: 84px 1fr; gap: 8px; align-items: center; font-size: .74rem; }
+.vx-gantt-track { position: relative; height: 18px; background: var(--paper); border: 1px solid var(--line-2); border-radius: 5px; }
+.vx-gantt-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; background: var(--c, var(--blue)); border: 1px solid var(--ink); transition: left .4s, width .4s; }
+.vx-node { transition: fill .25s, stroke-width .25s; }
+.vx-bubble { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 7px 10px; font-size: .8rem; background: var(--paper); max-width: 92%; animation: pop .25s both; }
+.vx-bubble.me { justify-self: end; background: color-mix(in srgb, var(--blue) 14%, var(--paper)); }
+.vx-bubble.bot { justify-self: start; }
+.vx-bubble.sys { justify-self: center; font-family: var(--f-mono); font-size: .7rem; background: var(--paper-2); }
+@media (prefers-reduced-motion: reduce) { .vx-stage.now { animation: none; } .vx-lane-row { transition: none; } }
+.viz input[type="range"] { accent-color: var(--pink); cursor: pointer; }

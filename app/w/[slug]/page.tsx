@@ -29,6 +29,9 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
   const good = wc.concepts.filter((c) => c.tier === "good");
   const mins = (cs: typeof wc.concepts) => cs.reduce((s, c) => s + c.minutes, 0);
   const warm = wc.practice.filter((q) => q.section === "warm-up").length;
+  // Projects and the ROE: just their questions and a notes space, no explainer or paper.
+  const qOnly = wc.concepts.length === 0 && wc.practice.length === 0;
+  const name = item.kind === "ga" ? `Week ${item.spineNumber}` : item.title;
 
   return (
     <div className="wrap">
@@ -41,21 +44,30 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
           <div className="weekhead-body rise d1">
             <div className="row">
               <span className="tag ink">{item.kind === "ga" ? `WEEK ${item.spineNumber}` : item.spineLabel}</span>
-              <span className="tag outline">{item.schedule}</span>
+              {item.schedule && <span className="tag outline">{item.schedule}</span>}
             </div>
             <h1 className="display weekhead-title">{item.title}</h1>
             <p className="weekhead-sub hand">{item.tagline}</p>
             <div className="prose"><RichP items={wc.intro} /></div>
-            <div className="row">
-              <Link className="btn yellow" href={`/w/${slug}/learn`}>① Learn it</Link>
-              <Link className="btn ghost" href={`#ga`}>② GA questions</Link>
-              <Link className="btn ghost" href={`/w/${slug}/practice`}>③ Practice paper</Link>
-            </div>
+            {qOnly ? (
+              <div className="row">
+                {wc.gaQuestions.length > 0 && <Link className="btn yellow" href="#ga">See the questions</Link>}
+                <Link className={`btn ${wc.gaQuestions.length ? "ghost" : "yellow"}`} href="#notes">✎ Notes</Link>
+                {item.officialUrl && <a className="btn ghost" href={item.officialUrl} target="_blank" rel="noopener noreferrer">Official page ↗</a>}
+              </div>
+            ) : (
+              <div className="row">
+                <Link className="btn yellow" href={`/w/${slug}/learn`}>① Learn it</Link>
+                <Link className="btn ghost" href={`#ga`}>② GA questions</Link>
+                <Link className="btn ghost" href={`/w/${slug}/practice`}>③ Practice paper</Link>
+              </div>
+            )}
           </div>
           <div className="weekhead-side rise d2 card hard"><WeekProgress slug={slug} /></div>
         </div>
       </div>
 
+      {!qOnly && (<>
       <section className="section" id="outcomes">
         <div className="section-title"><h2>By the end of this week, you can…</h2></div>
         <div className="outcomes">
@@ -133,12 +145,17 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
         </div>
       </section>
 
-      <section className="section" id="ga">
-        <div className="section-title"><h2>② Every GA question</h2><span className="boxed-title">{wc.gaQuestions.length} questions · {marks} marks</span></div>
-        <p className="muted" style={{ maxWidth: 720 }}>Each one on its own page: a one-line summary of what it was about, and a space for your own notes on what you took from it.</p>
-        <GAGrid slug={slug} questions={wc.gaQuestions} />
-      </section>
+      </>)}
 
+      {wc.gaQuestions.length > 0 && (
+        <section className="section" id="ga">
+          <div className="section-title"><h2>{qOnly ? "Every question" : "② Every GA question"}</h2><span className="boxed-title">{wc.gaQuestions.length} questions · {marks} marks</span></div>
+          <p className="muted" style={{ maxWidth: 720 }}>Each one on its own page: a one-line summary of what it was about, and a space for your own notes on what you took from it.</p>
+          <GAGrid slug={slug} questions={wc.gaQuestions} />
+        </section>
+      )}
+
+      {!qOnly && (
       <section className="section" id="practice">
         <div className="section-title"><h2>③ Practice paper</h2></div>
         <Link href={`/w/${slug}/practice`} className="paper-card">
@@ -153,7 +170,9 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
           </div>
         </Link>
       </section>
+      )}
 
+      {wc.links.length > 0 && (
       <section className="section" id="links">
         <div className="section-title"><h2>Useful links</h2></div>
         <div className="grid-3">
@@ -172,10 +191,11 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
           ))}
         </div>
       </section>
+      )}
 
       <section className="section" id="notes">
-        <div className="section-title"><h2>Week notes</h2></div>
-        <NoteBox scope={slug} title={`My notes for ${item.kind === "ga" ? "Week " + item.spineNumber : item.title}`} prompt="The big picture: what clicked this week, what still feels shaky, what to revise before the end term…" />
+        <div className="section-title"><h2>{item.kind === "ga" ? "Week notes" : "Notes"}</h2></div>
+        <NoteBox scope={slug} title={`My notes for ${name}`} prompt={item.kind === "ga" ? "The big picture: what clicked this week, what still feels shaky, what to revise before the end term…" : "What you built or tried, what worked, what you would do differently, and anything worth remembering for the end term…"} />
       </section>
     </div>
   );

@@ -19,7 +19,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const item = shelfItem(slug);
   const wc = CONTENT[slug];
-  if (!item || !wc) notFound();
+  if (!item || !wc || !wc.concepts.length) notFound();
 
   const must = wc.concepts.filter((c) => c.tier === "must");
   const good = wc.concepts.filter((c) => c.tier === "good");

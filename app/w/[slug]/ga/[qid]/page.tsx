@@ -33,8 +33,8 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
       <div className="page-head">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Shelf</Link><span className="sep">/</span>
-          <Link href={`/w/${slug}`}>Week {item.spineNumber}</Link><span className="sep">/</span>
-          <Link href={`/w/${slug}#ga`}>GA</Link><span className="sep">/</span><span>Q{idx + 1}</span>
+          <Link href={`/w/${slug}`}>{item.kind === "ga" ? `Week ${item.spineNumber}` : item.title}</Link><span className="sep">/</span>
+          <Link href={`/w/${slug}#ga`}>{item.kind === "ga" ? "GA" : "Questions"}</Link><span className="sep">/</span><span>Q{idx + 1}</span>
         </nav>
       </div>
 
@@ -53,7 +53,7 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
             <div className="prose"><RichP items={q.ask} /></div>
             {item.officialUrl && (
               <p className="faint gaq-official">
-                For the real question, open the <a href={item.officialUrl} target="_blank" rel="noopener noreferrer">official GA page ↗</a>.
+                For the real question, open the <a href={item.officialUrl} target="_blank" rel="noopener noreferrer">official {item.kind === "ga" ? "GA" : "exam"} page ↗</a>.
               </p>
             )}
           </section>
@@ -66,7 +66,7 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
 
           <div className="gaq-actions">
             <MarkDone pkey={K.ga(slug, q.id)} field="reviewed" label="Mark as done" doneLabel="Done ✓" />
-            {item.officialUrl && <a className="btn ghost sm" href={item.officialUrl} target="_blank" rel="noopener noreferrer">Official GA ↗</a>}
+            {item.officialUrl && <a className="btn ghost sm" href={item.officialUrl} target="_blank" rel="noopener noreferrer">Official {item.kind === "ga" ? "GA" : "page"} ↗</a>}
           </div>
 
           <nav className="pager" aria-label="Question navigation">
@@ -74,7 +74,7 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
             {next ? (
               <Link href={`/w/${slug}/ga/${next.id}`} className="pager-btn right"><span className="faint mono">next →</span><span>{next.title}</span></Link>
             ) : (
-              <Link href={`/w/${slug}#ga`} className="pager-btn right"><span className="faint mono">all done →</span><span>Back to the week</span></Link>
+              <Link href={`/w/${slug}#ga`} className="pager-btn right"><span className="faint mono">all done →</span><span>Back to {item.kind === "ga" ? "the week" : item.title}</span></Link>
             )}
           </nav>
         </div>

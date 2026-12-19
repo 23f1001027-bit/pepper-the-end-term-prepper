@@ -51,7 +51,9 @@ export function AchievementsBoard() {
                   <strong>{s.title}</strong>
                   <div className="hud-bar sm" style={{ ["--p" as string]: `${st.pct * 100}%`, ["--c" as string]: "var(--green)" }} />
                   <span className="mono faint">
-                    explainer {st.learnDone}/{st.learnTotal} · quizzes {st.quizCorrect}/{st.quizTotal} · GA {st.gaDone}/{st.gaTotal} · paper {st.paper?.submittedAt ? `${st.paper.autoScore}/${st.paper.autoMax}` : "—"}
+                    {st.learnTotal || st.pqTotal
+                      ? <>explainer {st.learnDone}/{st.learnTotal} · quizzes {st.quizCorrect}/{st.quizTotal} · GA {st.gaDone}/{st.gaTotal} · paper {st.paper?.submittedAt ? `${st.paper.autoScore}/${st.paper.autoMax}` : "—"}</>
+                      : st.gaTotal ? <>questions {st.gaDone}/{st.gaTotal}</> : <>notes only</>}
                   </span>
                 </div>
                 <span className="pixel save-pct">{Math.round(st.pct * 100)}%</span>

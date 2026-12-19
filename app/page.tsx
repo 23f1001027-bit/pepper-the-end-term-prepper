@@ -4,6 +4,8 @@ import { HomeStats } from "@/components/HomeStats";
 import { BigCountdown } from "@/components/Countdown";
 import { auth } from "@/auth";
 import { ShutdownBanner } from "@/components/Shutdown";
+import { DailyQuip } from "@/components/DailyQuip";
+import { Carlos } from "@/components/Carlos";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const session = await auth();
@@ -34,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             by thinking it through <span className="squiggle">yourself.</span>
           </h2>
           <p className="hero-copy muted">
-            Every GA and project, week by week. A from-zero explainer for each, every question on its own page,
+            Every GA and project, week by week. A from-zero explainer for each week, every question on its own page,
             and end-term-style practice papers built around <strong>reasoning, not recall</strong> — with a space for your notes everywhere.
           </p>
           <div className="row" style={{ justifyContent: "center" }}>
@@ -89,14 +91,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       <section className="wrap section" id="endterm">
         <div className="boss-panel">
-          <div>
-            <span className="tag red">FINAL BOSS</span>
-            <h2 className="display boss-title">End term<br />Sun 10 Jan 2027</h2>
-            <p>In person. No AI. Last term's paper (13 Sep 2026, forenoon) had <strong>30 questions · 39 marks · 90 minutes</strong>, mostly
-              scenario-based MCQs and MSQs about judgement: reliability, security, data integrity and how LLMs fail.</p>
-            <p className="faint mono" style={{ fontSize: ".75rem" }}>The format this term may differ. Check official announcements.</p>
-          </div>
+          <span className="tag red">FINAL BOSS</span>
+          <h2 className="display boss-title">End term · Sun 10 Jan 2027</h2>
           <BigCountdown />
+          <DailyQuip />
+          <Carlos />
         </div>
       </section>
 

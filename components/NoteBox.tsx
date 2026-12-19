@@ -80,7 +80,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     return (
       <section className="notebox notebox-guest" aria-label={title}>
         <div className="notebox-head">
-          <span className="notebox-title hand">✎ {title}</span>
+          <span className="notebox-title">✎ {title}</span>
           <span className="notebox-status mono">🔒 members only</span>
         </div>
         <p className="notebox-guest-msg">
@@ -94,7 +94,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
   return (
     <section className="notebox" aria-label={title}>
       <div className="notebox-head">
-        <span className="notebox-title hand">✎ {title}</span>
+        <span className="notebox-title">✎ {title}</span>
         <span className={`notebox-status mono ${status}`} aria-live="polite">
           {status === "saving" ? "saving…" : status === "saved" ? "saved ✓" : status === "dirty" ? "typing…" : status === "long" ? "too long — not saved" : existing ? "saved" : "private · autosaves"}
         </span>

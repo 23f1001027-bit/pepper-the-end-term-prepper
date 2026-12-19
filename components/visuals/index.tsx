@@ -20,6 +20,14 @@ import {
   ContextBudgetVisual, EmbedSearchVisual, GatewayVisual, ImageTilesVisual, MailroomVisual,
   PromptBuilderVisual, SchemaCheckVisual, TemperatureVisual, TokenCostVisual, ToolLoopVisual,
 } from "./w3";
+import {
+  ChunkContextVisual, ChunkerVisual, HybridRrfVisual, QueryRewriteVisual, RagasMeterVisual,
+  RagFailuresVisual, RagPipelineVisual, RerankVisual, SemanticCacheVisual, VectorIndexVisual,
+} from "./w4";
+import {
+  AgentLoopVisual, AsyncTimelineVisual, EvalRunsVisual, McpPlugVisual, MemoryShelfVisual,
+  ReliabilityMathVisual, SandboxVisual, StateMachineVisual, SupervisorVisual, ToolContractVisual,
+} from "./w5";
 
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
@@ -66,6 +74,28 @@ const MAP: Record<string, () => React.JSX.Element> = {
   temperature: TemperatureVisual,
   "image-tiles": ImageTilesVisual,
   gateway: GatewayVisual,
+  // Week 4
+  "rag-pipeline": RagPipelineVisual,
+  chunker: ChunkerVisual,
+  "hybrid-rrf": HybridRrfVisual,
+  rerank: RerankVisual,
+  "ragas-meter": RagasMeterVisual,
+  "vector-index": VectorIndexVisual,
+  "query-rewrite": QueryRewriteVisual,
+  "semantic-cache": SemanticCacheVisual,
+  "chunk-context": ChunkContextVisual,
+  "rag-failures": RagFailuresVisual,
+  // Week 5
+  "agent-loop": AgentLoopVisual,
+  "tool-contract": ToolContractVisual,
+  "mcp-plug": McpPlugVisual,
+  sandbox: SandboxVisual,
+  "reliability-math": ReliabilityMathVisual,
+  "memory-shelf": MemoryShelfVisual,
+  supervisor: SupervisorVisual,
+  "async-timeline": AsyncTimelineVisual,
+  "state-machine": StateMachineVisual,
+  "eval-runs": EvalRunsVisual,
 };
 
 export function Visual({ id }: { id: string }) {

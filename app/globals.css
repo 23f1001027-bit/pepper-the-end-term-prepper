@@ -128,7 +128,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
 .muted { color: var(--ink-2); }
 .faint { color: var(--ink-3); }
 .mono { font-family: var(--f-mono); }
-.pixel { font-family: var(--f-pixel); letter-spacing: 0.02em; }
+.pixel { font-family: var(--f-pixel); font-weight: 700; letter-spacing: -0.01em; }
 .hand { font-family: var(--f-hand); }
 .display { font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.92; font-weight: 400; }
 .eyebrow {
@@ -361,7 +361,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   border-bottom: 1.5px solid var(--line-2);
 }
 .topbar-inner { display: flex; align-items: center; gap: 10px; height: 60px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-family: var(--f-pixel); font-size: 1.15rem; letter-spacing: 0.04em; }
+.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-family: var(--f-pixel); font-weight: 700; font-size: 1.2rem; letter-spacing: 0.02em; }
 .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; background: var(--red); border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--hard); transform: rotate(-6deg); transition: transform .3s; }
 .brand:hover .brand-mark { transform: rotate(8deg) scale(1.06); }
 .nav { display: flex; gap: 2px; align-items: center; margin-left: 10px; }
@@ -396,7 +396,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   text-decoration: none;
   white-space: nowrap;
 }
-.countdown .digits { font-family: var(--f-pixel); font-size: 0.86rem; color: var(--yellow); letter-spacing: 0.04em; }
+.countdown .digits { font-family: var(--f-pixel); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--yellow); letter-spacing: 0.04em; }
 .countdown .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: blink 1.2s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0.15; } }
 .iconbtn {
@@ -410,7 +410,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   border: 2px solid var(--ink); border-radius: 999px; background: var(--paper);
   text-decoration: none; font-weight: 600; font-size: 0.85rem; max-width: 190px;
 }
-.userchip .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-pixel); font-size: 0.72rem; background: var(--pink); color: #161513; border: 1.5px solid var(--ink); flex: none; }
+.userchip .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-pixel); font-weight: 700; font-size: 0.78rem; background: var(--pink); color: #161513; border: 1.5px solid var(--ink); flex: none; }
 .userchip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-toggle { display: none; }
 @media (max-width: 900px) {

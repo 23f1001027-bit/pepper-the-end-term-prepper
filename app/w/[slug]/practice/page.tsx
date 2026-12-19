@@ -14,7 +14,7 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const item = shelfItem(slug);
   const wc = CONTENT[slug];
-  if (!item || !wc) notFound();
+  if (!item || !wc || !wc.practice.length) notFound();
   const qs = wc.practice;
   const marks = qs.reduce((s, q) => s + q.marks, 0);
   const count = (t: string) => qs.filter((q) => q.type === t).length;

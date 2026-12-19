@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Caveat, Inter, Silkscreen, Space_Mono } from "next/font/google";
+import { Anton, Caveat, Inter, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import "./styles/shelf.css";
 import "./styles/pages.css";
@@ -14,7 +14,7 @@ import { themeScript } from "@/components/ThemeToggle";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono", display: "swap" });
-const pixel = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-pixel", display: "swap" });
+const pixel = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-pixel", display: "swap" });
 const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-hand", display: "swap" });
 const display = Anton({ subsets: ["latin"], weight: "400", variable: "--font-display", display: "swap" });
 

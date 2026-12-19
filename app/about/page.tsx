@@ -17,7 +17,7 @@ export default function About() {
         <p className="lead">
           Pepper is a <strong>student-made, no-AI study room</strong> for the IITM BS <em>Tools in Data Science</em> course (Sep 2026 term), built to help us
           prep for the end-term on <strong>{ET_LABEL}</strong>.
-          Every graded assignment and project, week by week — explained, broken down, and turned into exam-style practice.
+          Every graded assignment, week by week, explained and turned into exam-style practice, plus the projects and ROE with a space for your notes.
         </p>
         <p>
           The idea is simple: in the exam hall there is no ChatGPT. So here there isn’t either. Read, think, poke the interactive diagrams, write notes in your own
