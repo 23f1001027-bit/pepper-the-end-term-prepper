@@ -13,10 +13,22 @@ type Sql = ReturnType<typeof postgres>;
 
 const globalForDb = globalThis as unknown as { __pepperSql?: Sql; __pepperSchema?: Promise<void> };
 
+/** Vercel's Neon integration may add a custom prefix (e.g. STORAGE_DATABASE_URL), so look for any of them. */
+const URL_NAMES = /(^|_)(DATABASE_URL|POSTGRES_URL)$/;
+
+export function findDatabaseUrl(): { name: string; url: string } | null {
+  for (const name of ["DATABASE_URL", "POSTGRES_URL"]) {
+    const url = process.env[name];
+    if (url) return { name, url };
+  }
+  const name = Object.keys(process.env).sort().find((k) => URL_NAMES.test(k) && process.env[k]);
+  return name ? { name, url: process.env[name]! } : null;
+}
+
 function connectionString() {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (!url) throw new Error("DATABASE_URL is not set. See README → Deploying.");
-  return url;
+  const found = findDatabaseUrl();
+  if (!found) throw new Error("DATABASE_URL is not set. See README → Deploying.");
+  return found.url;
 }
 
 export function getSql(): Sql {
@@ -28,7 +40,7 @@ export function getSql(): Sql {
       idle_timeout: 20,
       connect_timeout: 10,
       prepare: false, // safe with pooled (pgbouncer) connection strings such as Neon's
-      ssl: isLocal ? false : "require",
+      ssl: isLocal || /sslmode=disable/.test(url) ? false : "require",
       onnotice: () => {},
     });
   }
