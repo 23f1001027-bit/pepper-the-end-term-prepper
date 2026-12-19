@@ -1,0 +1,44 @@
+"use client";
+import { useEffect, useState } from "react";
+import { usePepper } from "../PepperProvider";
+import { K } from "@/lib/progress";
+import type { Concept } from "@/content/types";
+
+export function LearnTOC({ week, concepts }: { week: string; concepts: Concept[] }) {
+  const { progress } = usePepper();
+  const [current, setCurrent] = useState(concepts[0]?.id);
+  useEffect(() => {
+    const els = concepts.map((c) => document.getElementById(c.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (vis[0]) setCurrent(vis[0].target.id);
+      },
+      { rootMargin: "-20% 0px -65% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [concepts]);
+  const done = concepts.filter((c) => progress[K.learn(week, c.id)]?.value?.done).length;
+  return (
+    <nav className="toc" aria-label="Concepts on this page">
+      <div className="eyebrow">Level select</div>
+      <div className="hud-bar sm" style={{ ["--p" as string]: `${(done / concepts.length) * 100}%`, ["--c" as string]: "var(--yellow)", margin: "8px 0 4px" }} />
+      <div className="mono faint" style={{ fontSize: ".66rem", marginBottom: 10 }}>{done}/{concepts.length} understood</div>
+      <ol>
+        {concepts.map((c, i) => {
+          const isDone = progress[K.learn(week, c.id)]?.value?.done;
+          return (
+            <li key={c.id}>
+              <a href={`#${c.id}`} className={`${current === c.id ? "cur" : ""} ${isDone ? "done" : ""}`} style={{ ["--c" as string]: `var(--${c.color})` }}>
+                <span className="pixel toc-n">{String(i + 1).padStart(2, "0")}</span>
+                <span>{c.title}</span>
+                {isDone && <span className="toc-tick">✓</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
