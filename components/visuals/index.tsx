@@ -12,6 +12,14 @@ import {
   BashPipeVisual, CurlVisual, FormatsVisual, GitHistoryVisual, LatexVisual,
   PagesVisual, ProxyVisual, SqliteVisual, UvFilesVisual, VscodeVisual,
 } from "./w1";
+import {
+  ConfigLayersVisual, CorsCheckVisual, DeployReadyVisual, DockerCacheVisual, FastapiRoutesVisual,
+  IdempotencyVisual, JwtVerifyVisual, LlmMemoryVisual, ObserveVisual, TunnelVisual,
+} from "./w2";
+import {
+  ContextBudgetVisual, EmbedSearchVisual, GatewayVisual, ImageTilesVisual, MailroomVisual,
+  PromptBuilderVisual, SchemaCheckVisual, TemperatureVisual, TokenCostVisual, ToolLoopVisual,
+} from "./w3";
 
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
@@ -36,6 +44,28 @@ const MAP: Record<string, () => React.JSX.Element> = {
   pages: PagesVisual,
   proxy: ProxyVisual,
   latex: LatexVisual,
+  // Week 2
+  "fastapi-routes": FastapiRoutesVisual,
+  "cors-check": CorsCheckVisual,
+  "config-layers": ConfigLayersVisual,
+  "docker-cache": DockerCacheVisual,
+  observe: ObserveVisual,
+  "jwt-verify": JwtVerifyVisual,
+  "deploy-ready": DeployReadyVisual,
+  tunnel: TunnelVisual,
+  "llm-memory": LlmMemoryVisual,
+  idempotency: IdempotencyVisual,
+  // Week 3
+  "prompt-builder": PromptBuilderVisual,
+  "schema-check": SchemaCheckVisual,
+  "embed-search": EmbedSearchVisual,
+  "token-cost": TokenCostVisual,
+  mailroom: MailroomVisual,
+  "context-budget": ContextBudgetVisual,
+  "tool-loop": ToolLoopVisual,
+  temperature: TemperatureVisual,
+  "image-tiles": ImageTilesVisual,
+  gateway: GatewayVisual,
 };
 
 export function Visual({ id }: { id: string }) {

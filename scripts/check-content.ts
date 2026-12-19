@@ -36,7 +36,7 @@ for (const [slug, w] of Object.entries(CONTENT)) {
   }
   for (const q of w.gaQuestions) {
     if (!q.ask.length) err(slug, `GA ${q.id} has no question text`);
-    if (!(q.marks > 0)) err(slug, `GA ${q.id} has no marks`);
+    if (!(q.marks >= 0)) err(slug, `GA ${q.id} has invalid marks`);
   }
   for (const p of w.practice) {
     for (const c of p.concepts) if (!conceptIds.includes(c)) err(slug, `practice ${p.id} references unknown concept ${c}`);

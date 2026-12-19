@@ -16,7 +16,7 @@ export function GAGrid({ slug, questions }: { slug: string; questions: GAQuestio
             <span className="gacard-n pixel">{String(i + 1).padStart(2, "0")}</span>
             <span className="gacard-title">{q.title}</span>
             <span className="gacard-meta">
-              <span className="mono faint">{q.marks} mk</span>
+              <span className="mono faint">{q.marks ? `${q.marks} mk` : "no marks"}</span>
             </span>
             <span className="gacard-state" aria-label={done ? "Reviewed" : "Not reviewed yet"}>
               {hasNote && <span title="You have a note here">✎</span>}

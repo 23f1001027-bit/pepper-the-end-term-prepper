@@ -1,6 +1,8 @@
 import type { ShelfItem, WeekContent } from "./types";
 import { ga0 } from "./ga0";
 import { ga1 } from "./ga1";
+import { ga2 } from "./ga2";
+import { ga3 } from "./ga3";
 
 /** Every case on the shelf. "soon" = not stocked in Pepper yet (we add them week by week). */
 export const SHELF: ShelfItem[] = [
@@ -30,7 +32,7 @@ export const SHELF: ShelfItem[] = [
     tagline: "FastAPI, CORS, OAuth, Docker, observability, local LLMs.",
     art: "deploy",
     colors: { bg: "#2f5bea", fg: "#ffffff", accent: "#f4c22b", spine: "#2f5bea", spineText: "#ffffff" },
-    status: "soon", schedule: "Released 07 Oct · Due 18 Oct 2026",
+    status: "available", schedule: "Released 07 Oct · Due 18 Oct 2026",
     officialUrl: "https://exam.sanand.workers.dev/tds-2026-09-ga2",
     topics: ["FastAPI", "CORS", "OAuth", "Docker", "Observability", "Local LLMs"],
   },
@@ -50,9 +52,9 @@ export const SHELF: ShelfItem[] = [
     tagline: "Prompting, structured output, embeddings, context engineering.",
     art: "prompt",
     colors: { bg: "#f05aa5", fg: "#161513", accent: "#fff", spine: "#f05aa5", spineText: "#161513" },
-    status: "soon", schedule: "Released 21 Oct · Due 31 Oct 2026",
+    status: "available", schedule: "Released 21 Oct · Due 31 Oct 2026",
     officialUrl: "https://exam.sanand.workers.dev/tds-2026-09-ga3",
-    topics: ["Prompting", "Structured output", "Embeddings", "Prompt caching"],
+    topics: ["Prompting", "Structured output", "Embeddings", "Agents", "Prompt caching"],
   },
   {
     slug: "ga4", kind: "ga", spineLabel: "WEEK", spineNumber: "04",
@@ -133,7 +135,7 @@ export const SHELF: ShelfItem[] = [
   },
 ];
 
-export const CONTENT: Record<string, WeekContent> = { ga0, ga1 };
+export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3 };
 
 export function shelfItem(slug: string) {
   return SHELF.find((s) => s.slug === slug);
