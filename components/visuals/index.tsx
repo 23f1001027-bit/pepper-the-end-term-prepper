@@ -32,6 +32,10 @@ import {
   BriefBuilderVisual, ContaminationVisual, FanOutVisual, LadderVisual, MastSortVisual,
   MemoryLayersVisual, RalphLoopVisual, RatchetVisual, TaskBoardVisual, TeamPatternsVisual,
 } from "./w6";
+import {
+  CryptoPickerVisual, CvssMeterVisual, IdorVisual, InjectionLabVisual, JwtCheckVisual, LeakPlaybookVisual,
+  OwaspMapVisual, PseudonymiseVisual, ScopeCheckVisual, SsrfCsrfVisual, SupplyChainVisual,
+} from "./w7";
 
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
@@ -110,6 +114,17 @@ const MAP: Record<string, () => React.JSX.Element> = {
   "memory-layers": MemoryLayersVisual,
   contamination: ContaminationVisual,
   "mast-sort": MastSortVisual,
+  "scope-check": ScopeCheckVisual,
+  "injection-lab": InjectionLabVisual,
+  idor: IdorVisual,
+  "jwt-check": JwtCheckVisual,
+  "leak-playbook": LeakPlaybookVisual,
+  "owasp-map": OwaspMapVisual,
+  "ssrf-csrf": SsrfCsrfVisual,
+  "crypto-picker": CryptoPickerVisual,
+  "supply-chain": SupplyChainVisual,
+  "cvss-meter": CvssMeterVisual,
+  pseudonymise: PseudonymiseVisual,
 };
 
 export function Visual({ id }: { id: string }) {

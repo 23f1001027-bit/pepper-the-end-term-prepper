@@ -6,6 +6,7 @@ import { ga3 } from "./ga3";
 import { ga4 } from "./ga4";
 import { ga5 } from "./ga5";
 import { ga6 } from "./ga6";
+import { ga7 } from "./ga7";
 import { p1 } from "./p1";
 import { p2 } from "./p2";
 import { roe } from "./roe";
@@ -88,7 +89,7 @@ export const SHELF: ShelfItem[] = [
     tagline: "OWASP, injection, IDOR, JWT, TLS, secrets, SBOMs.",
     art: "security",
     colors: { bg: "#1c1c1a", fg: "#39ff88", accent: "#e5484d", spine: "#2a2a27", spineText: "#39ff88" },
-    status: "soon",
+    status: "available",
     officialUrl: "https://exam.sanand.workers.dev/tds-2026-09-ga7",
     topics: ["OWASP", "XSS", "IDOR", "JWT", "TLS", "Secrets"],
   },
@@ -141,7 +142,7 @@ export const SHELF: ShelfItem[] = [
   },
 ];
 
-export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3, ga4, ga5, ga6, p1, roe, p2 };
+export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3, ga4, ga5, ga6, ga7, p1, roe, p2 };
 
 export function shelfItem(slug: string) {
   return SHELF.find((s) => s.slug === slug);
