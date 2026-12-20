@@ -2,6 +2,7 @@ import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
+import { lenses } from "./lens";
 
 export const ga0: WeekContent = {
   slug: "ga0",
@@ -19,6 +20,7 @@ export const ga0: WeekContent = {
   concepts,
   gaQuestions,
   practice,
+  lenses,
   links: [
     {
       group: "Official course pages",

@@ -4,6 +4,7 @@ import { CONTENT, SHELF, shelfItem } from "@/content/registry";
 import { RichP } from "@/components/Rich";
 import { MarkDone } from "@/components/week/MarkDone";
 import { NoteBox } from "@/components/NoteBox";
+import { GALensBox } from "@/components/week/GALensBox";
 import { K } from "@/lib/progress";
 
 export function generateStaticParams() {
@@ -63,6 +64,8 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
             title="What did you learn from this one?"
             prompt="However you solved it, whatever you picked up — in your own words."
           />
+
+          {wc.lenses?.[q.id] && <GALensBox lens={wc.lenses[q.id]} />}
 
           <div className="gaq-actions">
             <MarkDone pkey={K.ga(slug, q.id)} field="reviewed" label="Mark as done" doneLabel="Done ✓" />

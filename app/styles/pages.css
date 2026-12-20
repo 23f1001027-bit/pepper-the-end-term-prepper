@@ -674,3 +674,20 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .kbf-summary strong { font-size: 1.4rem; }
 .kbf-summary .linkbtn { grid-column: 1 / -1; justify-self: start; }
 .kbf-tabs button[aria-pressed="true"] { background: var(--ink); } .kbf-tabs button[aria-pressed="true"] span { color: var(--paper); }
+
+/* "what it could be teaching" under GA notes */
+.gaq-lens { margin: 18px 0 16px; padding: 16px 20px; border: 1.5px dashed var(--line-2); border-radius: 12px; background: var(--paper); }
+.gaq-lens-reflect { margin: 0 0 12px; font-size: .95rem; }
+.gaq-lens-fold > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-weight: 700; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: #161513; box-shadow: 2px 2px 0 var(--hard); list-style: none; }
+.gaq-lens-fold > summary::-webkit-details-marker { display: none; }
+.gaq-lens-fold > summary::before { content: "▸"; transition: transform .2s; }
+.gaq-lens-fold[open] > summary::before { transform: rotate(90deg); }
+.gaq-lens-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+@media (max-width: 700px) { .gaq-lens-grid { grid-template-columns: 1fr; } }
+.gaq-lens-card { border: 2px solid var(--ink); border-radius: 10px; padding: 12px 14px; background: var(--paper-2); }
+.gaq-lens-card.student { border-left: 8px solid var(--blue); }
+.gaq-lens-card.world { border-left: 8px solid var(--green); }
+.gaq-lens-point { margin: 6px 0 8px; font-weight: 600; }
+.gaq-lens-eg { margin: 0; font-size: .9rem; color: var(--ink-2); }
+.gaq-lens-eg .mono { font-size: .72rem; font-weight: 700; color: var(--ink-3); }
+.gaq-lens-note { margin: 12px 0 0; font-size: .78rem; }

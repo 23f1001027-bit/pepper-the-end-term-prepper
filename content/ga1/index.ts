@@ -2,6 +2,7 @@ import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
+import { lenses } from "./lens";
 
 const W = "https://tds.s-anand.net/2026-09/week-1";
 
@@ -21,6 +22,7 @@ export const ga1: WeekContent = {
   concepts,
   gaQuestions,
   practice,
+  lenses,
   links: [
     {
       group: "Official course pages",

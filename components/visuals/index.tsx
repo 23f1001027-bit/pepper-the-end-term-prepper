@@ -28,6 +28,10 @@ import {
   AgentLoopVisual, AsyncTimelineVisual, EvalRunsVisual, McpPlugVisual, MemoryShelfVisual,
   ReliabilityMathVisual, SandboxVisual, StateMachineVisual, SupervisorVisual, ToolContractVisual,
 } from "./w5";
+import {
+  BriefBuilderVisual, ContaminationVisual, FanOutVisual, LadderVisual, MastSortVisual,
+  MemoryLayersVisual, RalphLoopVisual, RatchetVisual, TaskBoardVisual, TeamPatternsVisual,
+} from "./w6";
 
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
@@ -96,6 +100,16 @@ const MAP: Record<string, () => React.JSX.Element> = {
   "async-timeline": AsyncTimelineVisual,
   "state-machine": StateMachineVisual,
   "eval-runs": EvalRunsVisual,
+  ladder: LadderVisual,
+  "brief-builder": BriefBuilderVisual,
+  "ralph-loop": RalphLoopVisual,
+  ratchet: RatchetVisual,
+  "fan-out": FanOutVisual,
+  "task-board": TaskBoardVisual,
+  "team-patterns": TeamPatternsVisual,
+  "memory-layers": MemoryLayersVisual,
+  contamination: ContaminationVisual,
+  "mast-sort": MastSortVisual,
 };
 
 export function Visual({ id }: { id: string }) {

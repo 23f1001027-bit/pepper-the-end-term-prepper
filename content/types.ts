@@ -61,6 +61,11 @@ export type GAQuestion = {
   ask: Rich[];
 };
 
+/** One guess at what a GA question could be teaching: a single simple point and one example. */
+export type LensPoint = { point: Rich; example: Rich };
+/** Two angles on a GA question: as a student, and in real work. Guesses, not the course's stated aims. */
+export type GALens = { student: LensPoint; world: LensPoint };
+
 export type Option = { id: string; text: Rich };
 
 type PQBase = {
@@ -91,4 +96,6 @@ export type WeekContent = {
   gaQuestions: GAQuestion[];
   practice: PracticeQuestion[];
   links: LinkGroup[];
+  /** Keyed by GA question id. */
+  lenses?: Record<string, GALens>;
 };

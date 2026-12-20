@@ -34,7 +34,12 @@ for (const [slug, w] of Object.entries(CONTENT)) {
       if (new Set(q.options).size !== q.options.length) err(slug, `quiz ${q.id} has duplicate options`);
     }
   }
+  const isGA = SHELF.find((s) => s.slug === slug)?.kind === "ga";
+  for (const id of Object.keys(w.lenses ?? {})) if (!w.gaQuestions.some((q) => q.id === id)) err(slug, `lens for unknown GA ${id}`);
   for (const q of w.gaQuestions) {
+    const l = w.lenses?.[q.id];
+    if (isGA && !l) err(slug, `GA ${q.id} has no "what it could be teaching" lens`);
+    if (l && ![l.student.point, l.student.example, l.world.point, l.world.example].every((t) => t.trim().length > 10)) err(slug, `GA ${q.id} lens has an empty part`);
     if (!q.ask.length) err(slug, `GA ${q.id} has no question text`);
     if (!(q.marks >= 0)) err(slug, `GA ${q.id} has invalid marks`);
   }

@@ -5,6 +5,7 @@ import { ga2 } from "./ga2";
 import { ga3 } from "./ga3";
 import { ga4 } from "./ga4";
 import { ga5 } from "./ga5";
+import { ga6 } from "./ga6";
 import { p1 } from "./p1";
 import { p2 } from "./p2";
 import { roe } from "./roe";
@@ -77,7 +78,7 @@ export const SHELF: ShelfItem[] = [
     tagline: "Delegation, agent loops, sub-agents, swarms, shared memory.",
     art: "swarm",
     colors: { bg: "#fff6d8", fg: "#161513", accent: "#f26b21", spine: "#fff6d8", spineText: "#161513" },
-    status: "soon",
+    status: "available",
     officialUrl: "https://exam.sanand.workers.dev/tds-2026-09-ga6",
     topics: ["Delegation", "Agent loops", "Sub-agents", "Swarms"],
   },
@@ -140,7 +141,7 @@ export const SHELF: ShelfItem[] = [
   },
 ];
 
-export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3, ga4, ga5, p1, roe, p2 };
+export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3, ga4, ga5, ga6, p1, roe, p2 };
 
 export function shelfItem(slug: string) {
   return SHELF.find((s) => s.slug === slug);
