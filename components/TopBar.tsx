@@ -12,6 +12,7 @@ const NAV = [
   { href: "/community", label: "Community", icon: "☺", members: true },
   { href: "/keyboard", label: "Keyboard", icon: "⌨" },
   { href: "/achievements", label: "Achievements", icon: "★" },
+  { href: "/how-to-use", label: "How to use", icon: "☞" },
   { href: "/about", label: "About", icon: "?" },
 ];
 

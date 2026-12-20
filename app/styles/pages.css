@@ -678,7 +678,7 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 /* "what it could be teaching" under GA notes */
 .gaq-lens { margin: 18px 0 16px; padding: 16px 20px; border: 1.5px dashed var(--line-2); border-radius: 12px; background: var(--paper); }
 .gaq-lens-reflect { margin: 0 0 12px; font-size: .95rem; }
-.gaq-lens-fold > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-weight: 700; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--cream); color: #161513; box-shadow: 2px 2px 0 var(--hard); list-style: none; }
+.gaq-lens-fold > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-weight: 700; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--yellow); color: #161513; box-shadow: 2px 2px 0 var(--hard); list-style: none; }
 .gaq-lens-fold > summary::-webkit-details-marker { display: none; }
 .gaq-lens-fold > summary::before { content: "▸"; transition: transform .2s; }
 .gaq-lens-fold[open] > summary::before { transform: rotate(90deg); }
@@ -691,3 +691,21 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .gaq-lens-eg { margin: 0; font-size: .9rem; color: var(--ink-2); }
 .gaq-lens-eg .mono { font-size: .72rem; font-weight: 700; color: var(--ink-3); }
 .gaq-lens-note { margin: 12px 0 0; font-size: .78rem; }
+
+/* Ana's welcome note */
+.letter p { margin: 0 0 1em; }
+.letter-hi { font-family: var(--f-hand); font-size: 1.6rem; line-height: 1.4; }
+.letter-h { font-family: var(--f-hand); font-size: 1.6rem; font-weight: 400; margin: 1.4em 0 .4em; }
+.letter-quote { font-style: italic; background: color-mix(in srgb, var(--yellow) 30%, transparent); padding: 0 4px; border-radius: 4px; }
+.letter-ps { font-family: var(--f-hand); font-size: 1.25rem; }
+
+/* Previous paper link on the home page */
+.pyq-wrap { margin-top: 8px; }
+.pyq-card { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px 22px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 5px 5px 0 var(--hard); color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.pyq-card:hover, .pyq-card:focus-visible { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--hard); background: var(--cream); }
+.pyq-icon { font-size: 2.2rem; }
+.pyq-text { display: grid; gap: 4px; justify-items: start; }
+.pyq-title { font-size: clamp(1.1rem, 2.6vw, 1.45rem); line-height: 1.2; }
+.pyq-sub { font-size: .86rem; }
+.pyq-go { font-size: 1.8rem; font-weight: 700; }
+@media (max-width: 520px) { .pyq-card { grid-template-columns: 1fr auto; } .pyq-icon { display: none; } }

@@ -23,6 +23,7 @@ export async function Footer() {
             <li><Link href="/">The shelf</Link></li>
             <li><Link href="/notes">My notes</Link></li>
             {signedIn && <li><Link href="/community">Community tips</Link></li>}
+            <li><Link href="/how-to-use">How you should use this site</Link></li>
             <li><Link href="/about">About & disclaimers</Link></li>
             <li><ReportLink /></li>
           </ul>

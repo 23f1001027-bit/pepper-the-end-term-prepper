@@ -5,10 +5,17 @@ import { auth } from "@/auth";
 import { ShutdownBanner } from "@/components/Shutdown";
 import { DailyQuip } from "@/components/DailyQuip";
 import { Carlos } from "@/components/Carlos";
+import { cookies } from "next/headers";
+import { WelcomeLetter } from "@/components/WelcomeLetter";
+import { enterPepper } from "./actions";
+
+const PYQ_URL = "https://btechi.in/pyqs/diploma/tools-in-data-science/end-term-sep-2026-forenoon";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const session = await auth();
   const deleted = (await searchParams).deleted === "1";
+  const seenHello = (await cookies()).get("pepper_hello")?.value === "1";
+  if (!seenHello && !deleted) return <Landing />;
   return (
     <>
       {deleted && (
@@ -41,6 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="row" style={{ justifyContent: "center" }}>
             <Link href="#shelf" className="btn">▶ Pick a week</Link>
             {!session?.user && <Link href="/signin" className="btn ghost">Sign in for notes</Link>}
+            <Link href="/how-to-use" className="btn ghost">How to use this site</Link>
             <Link href="/about" className="btn ghost">Read the fine print</Link>
           </div>
         </div>
@@ -56,6 +64,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
           <figcaption>broken keyboard mode</figcaption>
         </figure>
+      </section>
+
+      <section className="wrap pyq-wrap">
+        <a className="pyq-card" href={PYQ_URL} target="_blank" rel="noopener noreferrer">
+          <span className="pyq-icon" aria-hidden>📝</span>
+          <span className="pyq-text">
+            <span className="tag red">REAL PAPER</span>
+            <strong className="pyq-title">Try the previous term&apos;s end-term paper</strong>
+            <span className="muted pyq-sub">The real thing, on btechi.in ↗ · an external site, not part of Pepper</span>
+          </span>
+          <span className="pyq-go" aria-hidden>→</span>
+        </a>
       </section>
 
       <section className="wrap section" id="shelf">
@@ -109,5 +129,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       <ShutdownBanner />
     </>
+  );
+}
+
+/** First visit: Ana's note, then into the shelf. */
+function Landing() {
+  return (
+    <div className="wrap narrow-wide about landing">
+      <div className="page-head">
+        <span className="hand muted" style={{ fontSize: "1.4rem" }}>before you start</span>
+        <h1 className="display page-title">Welcome to Pepper 🌶️</h1>
+      </div>
+      <div className="sheet lined about-sheet">
+        <WelcomeLetter />
+      </div>
+      <form action={enterPepper} className="row" style={{ justifyContent: "center", margin: "24px 0 8px" }}>
+        <button type="submit" className="btn yellow">▶ Enter Pepper</button>
+      </form>
+      <p className="faint" style={{ textAlign: "center", fontSize: ".82rem" }}>
+        You&apos;ll see this once. It lives on at <Link href="/how-to-use">How you should use this site</Link>.
+      </p>
+    </div>
   );
 }

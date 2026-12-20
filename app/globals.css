@@ -377,6 +377,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   display: inline-flex;
   gap: 6px;
   align-items: center;
+  white-space: nowrap;
 }
 .nav a:hover { background: var(--paper-2); }
 .nav a[aria-current="page"] { background: var(--yellow); color: #161513; }
@@ -413,10 +414,15 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
 .userchip .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-pixel); font-weight: 700; font-size: 0.78rem; background: var(--pink); color: #161513; border: 1.5px solid var(--ink); flex: none; }
 .userchip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-toggle { display: none; }
-@media (max-width: 900px) {
+.iconbtn, .countdown { flex: none; }
+/* Icons only in the mobile menu; the desktop bar is too tight for them. */
+.nav a > span[aria-hidden] { display: none; }
+.nav a { padding: 8px 7px; letter-spacing: 0.06em; }
+@media (max-width: 1180px) {
   .nav { display: none; position: absolute; top: 60px; left: 0; right: 0; background: var(--paper); border-bottom: 2px solid var(--ink); flex-direction: column; align-items: stretch; padding: 8px 16px 14px; margin: 0; }
   .nav.open { display: flex; }
   .nav a { padding: 12px; font-size: 0.8rem; }
+  .nav a > span[aria-hidden] { display: inline; }
   .menu-toggle { display: inline-grid; }
   .userchip .nm { display: none; }
   .userchip { padding: 4px; }

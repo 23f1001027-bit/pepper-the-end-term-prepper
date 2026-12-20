@@ -124,7 +124,7 @@ export default function About() {
               you choose to include your DS email. Images are shrunk in your browser before upload, which also strips hidden photo data such as location.
             </p>
             <p>
-              No profile photos, no analytics, no ads, no tracking cookies. The only cookie is the sign-in session. Theme and Broken Keyboard preferences
+              No profile photos, no analytics, no ads, no tracking cookies. There are two cookies: the sign-in session, and a tiny “seen the welcome note” flag so the intro shows only once. Theme and Broken Keyboard preferences
               are stored in your browser only. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
             </p>
             <p>
