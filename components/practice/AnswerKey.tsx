@@ -90,7 +90,7 @@ export function AnswerKey({ slug }: { slug: string }) {
       )}
 
       <div className="callout red strong-disclaimer" style={{ margin: "22px 0" }}>
-        These answers are AI-generated and vetted by students, not by the course team. If you disagree with one, <strong>verify it yourself</strong> — docs,
+        These answers were written by Claude, an AI, and haven’t been checked by the course team or any expert. If you disagree with one, <strong>verify it yourself</strong> — docs,
         a terminal, a textbook. Found a mistake? Leave a public note on that GA question so classmates see it.
       </div>
 

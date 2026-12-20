@@ -11,10 +11,10 @@ export async function Footer() {
         <div>
           <div className="pixel" style={{ fontSize: "1.1rem" }}>PEPPER</div>
           <p className="muted" style={{ fontSize: ".9rem", maxWidth: 460 }}>
-            An unofficial, student-made end-term prep shelf for <em>Tools in Data Science</em> (IIT Madras BS, Sep 2026 term).
+            An unofficial end-term prep shelf for <em>Tools in Data Science</em> (IIT Madras BS, Sep 2026 term). Concept and design by Ana, a TDS student; code and content by Claude, an AI.
             Not affiliated with, reviewed or endorsed by IIT Madras or the TDS course team.
           </p>
-          <p className="faint mono" style={{ fontSize: ".72rem" }}>Questions are AI-generated for self-practice. Notes are classmates' opinions. Verify everything.</p>
+          <p className="faint mono" style={{ fontSize: ".72rem" }}>Explainers and questions are written by Claude, an AI. Notes are classmates' opinions. Verify everything.</p>
           <p className="mono footer-shutdown">⏻ Pepper shuts down and deletes all data on {SHUTDOWN_SHORT}. <Link href="/about#shutdown">Details</Link></p>
         </div>
         <div>

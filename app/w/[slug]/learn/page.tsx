@@ -102,6 +102,9 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             Short explanations in plain words, a picture you can play with, and one quick check each.
             Start with the <strong>must-knows</strong> (about {mins(must)} minutes). The rest is a bonus for when you have time.
           </p>
+          <p className="faint" style={{ maxWidth: 680, fontSize: ".85rem" }}>
+            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. Not checked by the course team: verify anything that matters.
+          </p>
         </div>
       </div>
 

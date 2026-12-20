@@ -141,7 +141,7 @@ export function Shelf() {
       )}
       <div className="cabinet-foot mono">
         <span>← → to browse · Enter to open</span>
-        <span>© classmates · unofficial</span>
+        <span>by ana × claude · unofficial</span>
       </div>
     </section>
   );

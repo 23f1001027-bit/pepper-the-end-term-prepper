@@ -21,7 +21,7 @@ const display = Anton({ subsets: ["latin"], weight: "400", variable: "--font-dis
 
 export const metadata: Metadata = {
   title: { default: "Pepper — TDS end-term prep", template: "%s · Pepper" },
-  description: "An unofficial, student-made, AI-free study shelf for the Tools in Data Science end term.",
+  description: "An unofficial study shelf for the Tools in Data Science end term, made by a student with Claude.",
   robots: { index: false, follow: false },
   icons: { icon: "/icon.svg" },
 };

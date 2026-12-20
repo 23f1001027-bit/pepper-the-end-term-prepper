@@ -30,8 +30,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             <span className="hand hero-my">this is</span>
             <div className="hero-box">
               <h1 className="pixel hero-title">PEPPER</h1>
-              <span className="tag green hero-t1">made by classmates</span>
-              <span className="tag hero-t2">no ai zone</span>
+              <span className="tag green hero-t1">by ana × claude</span>
+              <span className="tag hero-t2">think first</span>
               <span className="tag pink hero-t3">TDS · Sep 2026</span>
               <span className="tag blue hero-t4">end term prep</span>
             </div>
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="row" style={{ justifyContent: "center" }}>
             <Link href="#shelf" className="btn">▶ Pick a week</Link>
             {!session?.user && <Link href="/signin" className="btn ghost">Sign in for notes</Link>}
-            <Link href="/how-to-use" className="btn ghost">How to use this site</Link>
+            <Link href="/how-to-use" className="btn ghost">How to use</Link>
             <Link href="/about" className="btn ghost">Read the fine print</Link>
           </div>
         </div>
@@ -118,7 +118,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="grid-2">
           <div className="callout red">
             <div className="callout-title">⚠ Not official. Not even official practice.</div>
-            <p>Every practice question here was <strong>generated with AI</strong> for good ol' self-initiated practice, then reviewed by students. Some may still be wrong. If you doubt an answer, look it up in the docs yourself — <strong>don't ask an AI again</strong>.</p>
+            <p>Every explainer and practice question here was <strong>written by Claude, an AI</strong>, at Ana's request, for good ol' self-initiated practice. Nobody from the course team or any expert has checked them, so some may still be wrong. If you doubt an answer, look it up in the docs yourself — <strong>don't ask an AI again</strong>.</p>
           </div>
           <div className="callout yellow">
             <div className="callout-title">✎ Notes are classmates' opinions</div>

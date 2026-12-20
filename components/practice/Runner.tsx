@@ -133,7 +133,7 @@ export function PracticeRunner({ slug, n }: { slug: string; n: number }) {
         <div className="card" style={{ marginTop: 14 }}>
           <PaperControls slug={slug} questions={qs} compact />
         </div>
-        <p className="faint side-disclaimer">AI-generated practice. Not official. If something looks wrong, check the docs yourself.</p>
+        <p className="faint side-disclaimer">Practice written by Claude, an AI. Not official. If something looks wrong, check the docs yourself.</p>
       </aside>
     </div>
   );
