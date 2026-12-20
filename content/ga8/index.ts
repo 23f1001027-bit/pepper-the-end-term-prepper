@@ -1,0 +1,44 @@
+import type { WeekContent } from "../types";
+import { concepts } from "./concepts";
+import { practice } from "./practice";
+
+const W = "https://tds.s-anand.net/2026-09/week-8";
+
+export const ga8: WeekContent = {
+  slug: "ga8",
+  intro: [
+    "Week 8 is about **AI security and agent engineering**: how agents get tricked by the text they read, how to lock down their tools, and how to see and test what they actually do.",
+    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short, optional extras.",
+  ],
+  outcomes: [
+    { title: "Spot injection", detail: "Tell direct from indirect prompt injection, and why a better prompt isn't the fix." },
+    { title: "Break the trifecta", detail: "Find the private-data, untrusted-content and outbound legs, and remove one." },
+    { title: "Vet tools", detail: "Read MCP tool descriptions in full, pin versions, and never auto-approve risky tools." },
+    { title: "Trace a run", detail: "Read spans to see where the time, tokens and wrong turns were." },
+    { title: "Test an agent", detail: "Pick deterministic, trajectory or judge checks, cheapest first." },
+  ],
+  concepts,
+  gaQuestions: [],
+  practice,
+  links: [
+    {
+      group: "Official course pages",
+      items: [
+        { label: "Week 8 overview", url: `${W}/` },
+        { label: "Prompt injection and the lethal trifecta", url: `${W}/01-prompt-injection-and-lethal-trifecta/` },
+        { label: "MCP and tool security", url: `${W}/02-mcp-and-tool-security/` },
+        { label: "Agent standards", url: `${W}/03-agent-standards/` },
+        { label: "Tracing and evals", url: `${W}/04-tracing-and-evals/` },
+        { label: "Long-horizon agents", url: `${W}/05-long-horizon-agents/` },
+        { label: "Watch list", url: `${W}/06-watch-list/` },
+      ],
+    },
+    {
+      group: "Gentle extras",
+      items: [
+        { label: "OpenTelemetry GenAI conventions", url: "https://opentelemetry.io/docs/specs/semconv/gen-ai/", note: "the current attribute names" },
+        { label: "Model Context Protocol", url: "https://modelcontextprotocol.io", note: "the official MCP site" },
+      ],
+    },
+  ],
+};

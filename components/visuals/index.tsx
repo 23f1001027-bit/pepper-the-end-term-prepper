@@ -36,6 +36,10 @@ import {
   CryptoPickerVisual, CvssMeterVisual, IdorVisual, InjectionLabVisual, JwtCheckVisual, LeakPlaybookVisual,
   OwaspMapVisual, PseudonymiseVisual, ScopeCheckVisual, SsrfCsrfVisual, SupplyChainVisual,
 } from "./w7";
+import {
+  AgentStackVisual, EvalPickerVisual, FingerprintVisual, LongRunVisual, PoisonedPageVisual,
+  ToolReviewVisual, TraceTreeVisual, TrifectaVisual, WatchListVisual,
+} from "./w8";
 
 const MAP: Record<string, () => React.JSX.Element> = {
   terminal: TerminalVisual,
@@ -125,6 +129,16 @@ const MAP: Record<string, () => React.JSX.Element> = {
   "supply-chain": SupplyChainVisual,
   "cvss-meter": CvssMeterVisual,
   pseudonymise: PseudonymiseVisual,
+  // Week 8
+  "poisoned-page": PoisonedPageVisual,
+  trifecta: TrifectaVisual,
+  "tool-review": ToolReviewVisual,
+  fingerprint: FingerprintVisual,
+  "trace-tree": TraceTreeVisual,
+  "eval-picker": EvalPickerVisual,
+  "agent-stack": AgentStackVisual,
+  "long-run": LongRunVisual,
+  "watch-list": WatchListVisual,
 };
 
 export function Visual({ id }: { id: string }) {

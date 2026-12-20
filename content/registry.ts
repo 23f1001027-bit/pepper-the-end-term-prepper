@@ -7,6 +7,7 @@ import { ga4 } from "./ga4";
 import { ga5 } from "./ga5";
 import { ga6 } from "./ga6";
 import { ga7 } from "./ga7";
+import { ga8 } from "./ga8";
 import { p1 } from "./p1";
 import { p2 } from "./p2";
 import { roe } from "./roe";
@@ -99,7 +100,7 @@ export const SHELF: ShelfItem[] = [
     tagline: "Prompt injection, MCP security, tracing & evals.",
     art: "aisec",
     colors: { bg: "#e9e4ff", fg: "#161513", accent: "#8b7cf6", spine: "#c8bdfc", spineText: "#161513" },
-    status: "soon",
+    status: "available",
     topics: ["Prompt injection", "Lethal trifecta", "MCP security", "Tracing"],
   },
   {
@@ -142,7 +143,7 @@ export const SHELF: ShelfItem[] = [
   },
 ];
 
-export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3, ga4, ga5, ga6, ga7, p1, roe, p2 };
+export const CONTENT: Record<string, WeekContent> = { ga0, ga1, ga2, ga3, ga4, ga5, ga6, ga7, ga8, p1, roe, p2 };
 
 export function shelfItem(slug: string) {
   return SHELF.find((s) => s.slug === slug);
