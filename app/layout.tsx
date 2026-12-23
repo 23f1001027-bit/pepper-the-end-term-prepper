@@ -3,7 +3,7 @@ import { fontClasses } from "./fonts";
 import "./globals.css";
 import "./styles/shelf.css";
 import "./styles/pages.css";
-import "./styles/evidence.css";
+import "./styles/wall.css";
 import "./styles/visuals.css";
 import "./styles/desk.css";
 import "./styles/endterm.css";
@@ -15,6 +15,7 @@ import { WelcomeStrip } from "@/components/HomeStats";
 import { Footer } from "@/components/Footer";
 import { PepperProvider } from "@/components/PepperProvider";
 import { PageMotion, PepperCurtain } from "@/components/Motion";
+import { NamePrompt } from "@/components/NamePrompt";
 import { Tour } from "@/components/Tour";
 import { ReportButton } from "@/components/ReportIssue";
 import { Safe } from "@/components/SelfHeal";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Safe><Footer /></Safe>
           <Safe><ReportButton /></Safe>
           <Safe><Tour /></Safe>
+          <Safe><NamePrompt /></Safe>
           <Safe><PepperCurtain /></Safe>
         </PepperProvider>
       </body>

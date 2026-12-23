@@ -26,7 +26,7 @@ export function DownloadPdf({ className = "btn sm yellow", label = "Download as 
       const { makeNotesPdf } = await import("@/lib/makepdf");
       const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       const list = notesInOrder(notes).map((n) => ({ week: n.d.week, label: n.d.label, body: n.body, shared: n.isPublic }));
-      save(await makeNotesPdf({ notes: list, name: user?.name, date }), "pepper-notes.pdf");
+      save(await makeNotesPdf({ notes: list, name: user?.name ?? undefined, date }), "pepper-notes.pdf");
       toast("Your PDF is ready. Check your downloads.", "✓");
     } catch (e) {
       console.error(e);

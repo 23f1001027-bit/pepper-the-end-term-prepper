@@ -2,7 +2,7 @@
 import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
 import { computeAchievements, reflectionStats, weekStats, LEVELS } from "@/lib/progress";
-import { EvidenceBoard } from "./EvidenceBoard";
+import { NoteWall } from "./NoteWall";
 import { SHELF } from "@/content/shelf";
 import { OUTLINE } from "@/content/outline.gen";
 import { SaveNudge } from "../SaveNudge";
@@ -15,7 +15,7 @@ export function AchievementsBoard() {
   return (
     <div className="ach-page">
       <SaveNudge what="progress" />
-      <EvidenceBoard list={ach} />
+      <NoteWall list={ach} />
 
       <section className="section">
         <div className="section-title"><h2>Heat levels</h2></div>

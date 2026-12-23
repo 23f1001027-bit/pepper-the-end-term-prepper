@@ -6,7 +6,7 @@ export default async function Achievements() {
   return (
     <div className="wrap">
       <div className="page-head">
-        <span className="hand muted" style={{ fontSize: "1.4rem" }}>how spicy are you?</span>
+        <span className="hand muted" style={{ fontSize: "1.4rem" }}>i can explain everything</span>
         <h1 className="display page-title">Achievements</h1>
       </div>
       <AchievementsBoard />

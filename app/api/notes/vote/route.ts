@@ -12,6 +12,6 @@ export const POST = guarded(async (req: Request) => {
   if (!body || typeof body.id !== "string" || !UUID.test(body.id)) return bad("Unknown tip");
   const { id, value } = body;
   if (value !== 1 && value !== -1 && value !== 0) return bad("Invalid vote");
-  const now = await withUserRow(me.email, me.name, () => voteTip(me.email, id as string, value));
+  const now = await withUserRow(me.email, () => voteTip(me.email, id as string, value));
   return now ? NextResponse.json(now) : bad("You can't vote on this tip.", 404);
 });

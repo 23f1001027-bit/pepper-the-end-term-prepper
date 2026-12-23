@@ -11,16 +11,31 @@ function escapeLike(s: string) {
   return s.replace(/[\\%_]/g, (c) => "\\" + c);
 }
 
-export async function upsertUser(email: string, displayName: string) {
+/** New accounts start without a name: people pick their own on their first visit (see chooseName). */
+export async function upsertUser(email: string) {
   const sql = await db();
-  await sql`
-    insert into users (email, display_name) values (${email}, ${displayName})
-    on conflict (email) do nothing`;
+  await sql`insert into users (email, display_name) values (${email}, '') on conflict (email) do nothing`;
 }
 
-export async function setDisplayName(email: string, name: string) {
+export async function nameTaken(email: string, key: string) {
   const sql = await db();
-  await sql`update users set display_name = ${name} where email = ${email}`;
+  const rows = await sql`select 1 from users where name_key = ${key} and email <> ${email}`;
+  return rows.length > 0;
+}
+
+/** Sets a display name, once and for good. The database refuses duplicates, even if two people ask at the same moment. */
+export async function chooseName(email: string, name: string, key: string): Promise<{ status: "ok" | "already"; name: string } | { status: "taken" }> {
+  const sql = await db();
+  try {
+    const set = await sql`update users set display_name = ${name}, name_key = ${key} where email = ${email} and name_key is null returning email`;
+    if (set.length) return { status: "ok", name };
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") return { status: "taken" }; // unique_violation
+    throw e;
+  }
+  const [u] = await sql<{ display_name: string; name_key: string }[]>`select display_name, name_key from users where email = ${email}`;
+  // The same request sent twice (a retry after a dropped connection) counts as the first one succeeding.
+  return { status: u.name_key === key ? "ok" : "already", name: u.display_name };
 }
 
 /** Everything the browser needs after sign-in, in one round trip. */
@@ -28,7 +43,7 @@ export async function getMyData(email: string) {
   const sql = await db();
   const [row] = await sql<{ name: string | null; created: string | null; notes: MyNote[]; progress: MyProgress[]; community: CommunityStats }[]>`
     select
-      (select display_name from users where email = ${email}) as name,
+      (select display_name from users where email = ${email} and name_key is not null) as name,
       (select to_json(created_at) #>> '{}' from users where email = ${email}) as created,
       coalesce((select json_agg(json_build_object('scope', scope, 'body', body, 'isPublic', is_public, 'updatedAt', updated_at) order by updated_at desc)
         from notes where email = ${email}), '[]') as notes,
@@ -52,12 +67,12 @@ type MyNote = { scope: string; body: string; isPublic: boolean; updatedAt: strin
 type MyProgress = { key: string; value: unknown; updatedAt: string };
 
 /** Runs a write; if the user row is missing (a cookie that outlived a DB reset), adds it and tries once more. */
-export async function withUserRow<T>(email: string, name: string, write: () => Promise<T>): Promise<T> {
+export async function withUserRow<T>(email: string, write: () => Promise<T>): Promise<T> {
   try {
     return await steady(write);
   } catch (e) {
     if ((e as { code?: string }).code !== "23503") throw e; // foreign_key_violation
-    await steady(() => upsertUser(email, name));
+    await steady(() => upsertUser(email));
     return steady(write);
   }
 }
@@ -88,7 +103,8 @@ export async function publicNotes(viewer: string, opts: { scope?: string; prefix
   const where = opts.scope ? sql`n.scope = ${opts.scope}` : sql`n.scope like ${escapeLike(opts.prefix ?? "") + "%"}`;
   const rows = await sql<{ id: string; scope: string; body: string; author: string; updated_at: Date; mine: boolean; up: number; down: number; my: number }[]>`
     with t as (
-      select n.tip_id, n.scope, n.body, n.updated_at, n.email, u.display_name from notes n join users u using (email)
+      select n.tip_id, n.scope, n.body, n.updated_at, n.email,
+        case when u.name_key is null then 'A classmate' else u.display_name end as display_name from notes n join users u using (email)
       where n.is_public and ${where} order by n.updated_at desc limit ${limit})
     select t.tip_id::text as id, t.scope, t.body, t.display_name as author, t.updated_at, t.email = ${viewer} as mine,
       count(*) filter (where v.value = 1)::int as up, count(*) filter (where v.value = -1)::int as down,

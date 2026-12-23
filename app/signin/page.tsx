@@ -67,7 +67,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
         <div className="signin-fine">
           <div className="eyebrow">What I store, and nothing else</div>
           <ul>
-            <li>Your DS email (to know it's you) and a display name you can change.</li>
+            <li>Your DS email (to know it's you) and the display name you pick.</li>
             <li>Your notes and your progress (quiz answers, practice attempts, what you've marked done).</li>
             <li>Your thumbs up and down on classmates' tips. Others only see the totals.</li>
             <li>No profile photo, no Google ID, no tracking, no analytics. Delete everything anytime from your profile.</li>

@@ -3,7 +3,7 @@ import postgres from "postgres";
 
 /**
  * Pepper stores exactly four things per student:
- *   1. their DS email + a display name (users)
+ *   1. their DS email + the display name they picked (users)
  *   2. their notes (notes)
  *   3. their progress — quiz answers, practice attempts, things marked done (progress)
  *   4. their thumbs up / down on classmates' tips (tip_votes) — only totals are ever shown
@@ -57,7 +57,7 @@ export function ensureSchema(): Promise<void> {
     globalForDb.__pepperSchema = (async () => {
       // Every cold start used to run all the DDL below. One cheap look tells us if it's already there.
       const [{ ok }] = await sql<{ ok: boolean }[]>`
-        select to_regclass('public.progress') is not null and to_regclass('public.tip_votes') is not null as ok`;
+        select to_regclass('public.progress') is not null and to_regclass('public.users_name_key') is not null as ok`;
       if (ok) return;
       await sql.begin(async (sql) => {
       // Several instances can start at once: let one of them build the tables while the rest wait here.
@@ -115,6 +115,9 @@ export function ensureSchema(): Promise<void> {
           primary key (tip_id, voter)
         )`;
       await sql`create index if not exists tip_votes_voter on tip_votes (voter)`;
+      // Set once, when someone picks their display name. The unique index is what guarantees no two people share one.
+      await sql`alter table users add column if not exists name_key text`;
+      await sql`create unique index if not exists users_name_key on users (name_key)`;
       });
     })().catch((err) => {
       globalForDb.__pepperSchema = undefined;

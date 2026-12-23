@@ -95,7 +95,7 @@ export type CommunityStats = { cast: number; ups: number; best: number };
 export const NO_COMMUNITY: CommunityStats = { cast: 0, ups: 0, best: 0 };
 
 export const ACHIEVEMENT_GROUPS = [
-  { id: "start", title: "First clues", hint: "getting settled in" },
+  { id: "start", title: "First things first", hint: "getting settled in" },
   { id: "learn", title: "Learning", hint: "explainers, mini-quizzes and reflections" },
   { id: "practice", title: "Practice", hint: "papers, exam conditions and dodgy keyboards" },
   { id: "community", title: "Community", hint: "tips you share and rate with classmates" },

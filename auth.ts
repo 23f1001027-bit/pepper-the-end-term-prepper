@@ -64,9 +64,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return "/signin?error=domain";
         }
       }
-      const name = cleanName(user.name) ?? email.split("@")[0];
       try {
-        await upsertUser(email, name);
+        await upsertUser(email);
       } catch (e) {
         console.error("[auth] could not save user — check DATABASE_URL", e);
         return "/signin?error=db";
@@ -76,13 +75,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     jwt({ token, user }) {
       if (user) {
         token.email = user.email;
-        token.name = user.name;
       }
+      // People pick their own display name, so Google's isn't kept, not even in the sign-in cookie.
+      delete token.name;
       delete token.picture;
       return token;
     },
     session({ session, token }) {
-      session.user = { ...session.user, email: String(token.email ?? ""), name: String(token.name ?? ""), image: null };
+      session.user = { ...session.user, email: String(token.email ?? ""), name: "", image: null };
       return session;
     },
   },

@@ -13,7 +13,7 @@ export const GET = guarded(async () => {
   const payload = {
     exportedAt: new Date().toISOString(),
     note: "Everything Pepper stores about you.",
-    user: name ? { email: me.email, displayName: name, createdAt } : null,
+    user: createdAt ? { email: me.email, displayName: name, createdAt } : null,
     notes,
     progress,
     votes,

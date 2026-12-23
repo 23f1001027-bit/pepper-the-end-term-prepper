@@ -8,5 +8,5 @@ export async function requireStudent(nextPath: string) {
   const s = await auth();
   const email = s?.user?.email?.toLowerCase();
   if (!isAllowedEmail(email)) redirect(`/signin?next=${encodeURIComponent(nextPath)}`);
-  return { email, name: s!.user!.name ?? "" };
+  return { email };
 }

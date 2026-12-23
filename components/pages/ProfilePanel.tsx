@@ -9,21 +9,10 @@ import { ReplayTour } from "../Tour";
 import { SHUTDOWN_LABEL } from "@/lib/dates";
 
 export function ProfilePanel({ email }: { email: string }) {
-  const { user, leave, setName, notes, progress, toast } = usePepper();
-  const [name, setNameInput] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { user, leave, notes, progress } = usePepper();
   const [confirm, setConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const shown = name ?? user?.name ?? "";
-
-  const saveName = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    const n = await setName(shown);
-    setSaving(false);
-    if (n) { setNameInput(null); toast("Name updated", "✓"); }
-  };
 
   const del = async () => {
     setDeleting(true);
@@ -45,11 +34,8 @@ export function ProfilePanel({ email }: { email: string }) {
     <div className="profile grid-2">
       <div className="card hard">
         <div className="eyebrow">Display name</div>
-        <form onSubmit={saveName} className="row" style={{ marginTop: 8 }}>
-          <input className="input" value={shown} maxLength={40} onChange={(e) => setNameInput(e.target.value)} aria-label="Display name" />
-          <button className="btn sm yellow" disabled={saving || !shown.trim() || shown === user?.name}>{saving ? "Saving…" : "Save"}</button>
-        </form>
-        <p className="faint" style={{ fontSize: ".85rem" }}>Shown on the top right and next to any note you share as a public tip. A nickname is totally fine.</p>
+        <p className="name-big" style={{ margin: "8px 0" }}>{user?.name ?? "Not picked yet"}</p>
+        <p className="faint" style={{ fontSize: ".85rem" }}>Shown at the top right and on any note you share as a tip. It’s yours alone, and it can’t be changed.</p>
         <div className="eyebrow" style={{ marginTop: 18 }}>Signed in as</div>
         <p className="mono">{email}</p>
         <div className="row" style={{ marginTop: 12 }}>

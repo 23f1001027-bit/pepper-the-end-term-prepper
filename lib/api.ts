@@ -2,14 +2,14 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { isLost } from "./db";
-import { cleanName, isAllowedEmail } from "./validate";
+import { isAllowedEmail } from "./validate";
 
-export type Me = { email: string; name: string };
+export type Me = { email: string };
 
 export async function currentMe(): Promise<Me | null> {
   const s = await auth();
   const email = s?.user?.email?.toLowerCase();
-  return isAllowedEmail(email) ? { email, name: cleanName(s?.user?.name) ?? email.split("@")[0] } : null;
+  return isAllowedEmail(email) ? { email } : null;
 }
 
 export async function requireMe(): Promise<Me | NextResponse> {

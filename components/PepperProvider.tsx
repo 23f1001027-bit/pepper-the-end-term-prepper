@@ -8,7 +8,8 @@ import { signOutAction } from "@/app/actions";
 import { HEAL_EVENT } from "@/lib/boot";
 import { carryKey, clearPrivate, drafts, type Draft, LEGACY_GUEST, pendingKey, readJSON, writeJSON } from "@/lib/browser";
 
-type User = { email: string; name: string; createdAt: string | null };
+/** name is null until they've picked one (see NamePrompt). */
+type User = { email: string; name: string | null; createdAt: string | null };
 /** Pages are static, so the browser finds out who you are after loading. "error" = signed-in state unknown. */
 type Status = "loading" | "guest" | "member";
 
@@ -32,7 +33,8 @@ type Ctx = {
   clearProgress: (opts: { keys?: string[]; prefix?: string }) => Promise<void>;
   saveNote: (scope: string, body: string, isPublic: boolean, quiet?: boolean) => Promise<boolean>;
   deleteNote: (scope: string) => Promise<void>;
-  setName: (name: string) => Promise<string | null>;
+  /** Picks a display name, for good. Resolves to what went wrong, or null if it worked. */
+  chooseName: (name: string) => Promise<string | null>;
   /** Saves whatever is still unsaved, then signs out. Asks first if something would be lost. */
   leave: () => Promise<void>;
   community: CommunityStats;
@@ -319,19 +321,16 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     [toast],
   );
 
-  const setName = useCallback(
-    async (name: string) => {
-      try {
-        const d = await api("/api/account", "PATCH", { name });
-        setUser((u) => (u ? { ...u, name: d.name } : u));
-        return d.name as string;
-      } catch (e: any) {
-        toast(e.message, "⚠️");
-        return null;
-      }
-    },
-    [toast],
-  );
+  const chooseName = useCallback(async (name: string) => {
+    try {
+      const d = await api("/api/account/name", "POST", { name });
+      setUser((u) => (u ? { ...u, name: d.name } : u));
+      return null;
+    } catch (e) {
+      const { status, message } = e as ApiError;
+      return status ? message : "Couldn't reach Pepper. Check your connection and try again.";
+    }
+  }, []);
 
   const noteMap = useRef(notes);
   noteMap.current = notes;
@@ -362,7 +361,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     status, signedIn, guest: status === "guest", loaded, error, online, user, progress, notes, xp, level,
-    setProgress, clearProgress, saveNote, deleteNote, setName, leave, toast, community, vote,
+    setProgress, clearProgress, saveNote, deleteNote, chooseName, leave, toast, community, vote,
   };
 
   return (

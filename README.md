@@ -69,7 +69,7 @@ domain), not just in the Google account picker.
 Exactly four things per student, in the Postgres database:
 
 1. the DS **email** address (to know it's you),
-2. a **display name** (from Google, editable — shown top-right and on tips you share),
+2. a **display name** (picked once on the first visit, unique, never changed — shown top-right and on tips you share),
 3. your **notes** and **progress**,
 4. your **thumbs up / down** on classmates' tips (only totals are ever shown).
 

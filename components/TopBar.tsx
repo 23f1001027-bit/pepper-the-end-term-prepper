@@ -16,11 +16,11 @@ const MAIN: Item[] = [
   { href: "/reflections", label: "Reflections", icon: "❏", tour: "reflections" },
   { href: "/end-term", label: "End-term practice", icon: "✦", tour: "endterm" },
   { href: "/notes", label: "My notes", icon: "✎", tour: "notes" },
+  { href: "/community", label: "Community", icon: "☺", members: true, tour: "community" },
+  { href: "/achievements", label: "Achievements", icon: "★", tour: "achievements" },
 ];
 const MORE: Item[] = [
-  { href: "/community", label: "Community tips", icon: "☺", members: true },
   { href: "/keyboard", label: "Broken keyboard", icon: "⌨" },
-  { href: "/achievements", label: "Achievements", icon: "★" },
   { href: "/how-to-use", label: "How to use", icon: "☞" },
   { href: "/about", label: "About", icon: "?" },
   { href: "/feedback", label: "Ideas and feedback", icon: "✉" },
@@ -50,6 +50,7 @@ export function TopBar() {
   }, []);
   if (path === "/") return null; // the landing page has its own, quieter header
 
+  const hello = user?.name ? `hey ${user.name} 👋` : "hey there 👋";
   const initials = (user?.name ?? "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const active = (href: string) => path === href || path.startsWith(href + "/") || (href === "/shelf" && path.startsWith("/w/"));
   const link = (n: Item) => (
@@ -58,7 +59,6 @@ export function TopBar() {
       {n.label}
     </Link>
   );
-  const moreItems = MORE.filter((n) => signedIn || !n.members);
 
   return (
     <header className="topbar">
@@ -68,14 +68,14 @@ export function TopBar() {
           <span className="brand-text word">Pepper</span>
         </Link>
         <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
-          {signedIn && <div className="nav-hello">Welcome back, hey {user?.name} 👋</div>}
-          {MAIN.map(link)}
+          {signedIn && <div className="nav-hello">Welcome back, {hello}</div>}
+          {MAIN.filter((n) => signedIn || !n.members).map(link)}
           <div className={`nav-more ${more ? "open" : ""}`} ref={moreRef}>
-            <button type="button" className="nav-more-btn" aria-expanded={more} aria-controls="nav-more" onClick={() => setMore((m) => !m)} data-current={moreItems.some((n) => active(n.href)) || undefined}>
+            <button type="button" className="nav-more-btn" aria-expanded={more} aria-controls="nav-more" onClick={() => setMore((m) => !m)} data-current={MORE.some((n) => active(n.href)) || undefined}>
               More <span aria-hidden>▾</span>
             </button>
             <div className="nav-more-list" id="nav-more" data-tour="more">
-              {moreItems.map(link)}
+              {MORE.map(link)}
               <button type="button" onClick={() => { setMore(false); setOpen(false); window.dispatchEvent(new Event(OPEN_REPORT)); }}>
                 <span className="nav-icon" aria-hidden>⚑</span>Report an issue
               </button>
@@ -92,7 +92,7 @@ export function TopBar() {
           <>
             <Link href="/profile" className="userchip" title="Your profile" data-tour="me">
               <span className="av" aria-hidden>{initials}</span>
-              <span className="nm"><small>Welcome back</small><b>hey {user?.name} 👋</b></span>
+              <span className="nm"><small>Welcome back</small><b>{hello}</b></span>
             </Link>
             <button type="button" className="signout" onClick={signOut} disabled={bye} title="Sign out" aria-label="Sign out">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9.5" /></svg>

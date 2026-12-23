@@ -15,9 +15,11 @@ const steps = (signedIn: boolean): Step[] => [
   { target: "reflections", menu: "main", title: "Reflections", body: <>Every GA, project and ROE question lives here. Open one and write down what it taught you.</> },
   { target: "endterm", menu: "main", title: "End-term practice", body: <>Three scenario papers. Take your time in practice mode, or race the clock in exam mode.</> },
   { target: "notes", menu: "main", title: "Your notes", body: <>There’s a note box on every page, and this collects them all, ready to print as a PDF. Notes autosave every 10 seconds while you type.</> },
-  { target: "more", menu: "more", title: "The extras", body: <>Rehearse on a broken keyboard, collect achievements{signedIn ? ", read and rate classmates’ tips" : ""}, or replay this tour whenever you like.</> },
+  ...(signedIn ? [{ target: "community", menu: "main", title: "Community tips", body: <>Tips classmates chose to share. Give the useful ones a thumbs up. Only signed-in students can see this page.</> } as Step] : []),
+  { target: "achievements", menu: "main", title: "Achievements", body: <>Everything you can unlock, and how close you are.</> },
+  { target: "more", menu: "more", title: "The extras", body: <>Rehearse on a broken keyboard, send me an idea, report a problem, or replay this tour whenever you like.</> },
   signedIn
-    ? { target: "me", title: "That’s you", body: <>Change your name, download your notes or delete your account here. Everything you do is saved from now on.</> }
+    ? { target: "me", title: "That’s you", body: <>Download your notes or delete your account here. Everything you do is saved from now on.</> }
     : { target: "me", title: "Sign in to keep things", body: <>You can read everything as a guest, but nothing you do is saved until you sign in.</> },
 ];
 
@@ -26,7 +28,7 @@ const PAD = 8;
 
 /** A short spotlight tour. Runs once after someone's first sign-in, and whenever they ask for it again. */
 export function Tour() {
-  const { signedIn, loaded, progress, setProgress } = usePepper();
+  const { signedIn, loaded, user, progress, setProgress } = usePepper();
   const path = usePathname();
   const router = useRouter();
   const [i, setI] = useState<number | null>(null);
@@ -45,10 +47,10 @@ export function Tour() {
 
   // First sign-in: starts on the shelf, and never pulls anyone away from another page.
   useEffect(() => {
-    if (!signedIn || !loaded || offered.current || path !== "/shelf") return;
+    if (!signedIn || !loaded || offered.current || path !== "/shelf" || !user?.name) return; // the name comes first
     offered.current = true;
     if (!progress[K.tour]) begin();
-  }, [signedIn, loaded, path, progress, begin]);
+  }, [signedIn, loaded, user?.name, path, progress, begin]);
 
   const end = useCallback(() => {
     setI(null);

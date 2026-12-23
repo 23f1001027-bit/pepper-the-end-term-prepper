@@ -11,9 +11,9 @@ export const GET = guarded(async () => {
   const me = await currentMe();
   if (!me) return NextResponse.json({ user: null }, { headers }); // guests never touch the database
   let data = await steady(() => getMyData(me.email));
-  if (!data.name) {
-    await steady(() => upsertUser(me.email, me.name));
-    data = { ...data, name: me.name, createdAt: new Date().toISOString() };
+  if (!data.createdAt) {
+    await steady(() => upsertUser(me.email));
+    data = { ...data, createdAt: new Date().toISOString() };
   }
   return NextResponse.json(
     { user: { email: me.email, name: data.name, createdAt: data.createdAt }, notes: data.notes, progress: data.progress, community: data.community },

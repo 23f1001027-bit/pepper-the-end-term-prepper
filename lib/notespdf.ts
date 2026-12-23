@@ -11,7 +11,7 @@ export type PdfNote = { week: string; label: string; body: string; shared: boole
 type PdfWeek = { title: string; notes: (PdfNote & { id: string })[] };
 type Family = keyof typeof GLYPHS;
 export const PDF_FONTS: Record<Family | "Word", { normal: string; bold?: string; italics?: string; bolditalics?: string }> = {
-  Text: { normal: "hanken-regular.ttf", bold: "hanken-bold.ttf", italics: "hanken-italic.ttf", bolditalics: "hanken-bolditalic.ttf" },
+  Text: { normal: "albert-regular.ttf", bold: "albert-bold.ttf", italics: "albert-italic.ttf", bolditalics: "albert-bolditalic.ttf" },
   Heading: { normal: "heading.otf" }, Word: { normal: "word.ttf" }, Code: { normal: "code.ttf" }, Symbols: { normal: "symbols.ttf" }, Emoji: { normal: "emoji.ttf" },
   Devanagari: { normal: "devanagari.ttf" }, Tamil: { normal: "tamil.ttf" }, Telugu: { normal: "telugu.ttf" }, Malayalam: { normal: "malayalam.ttf" }, Kannada: { normal: "kannada.ttf" },
   Bengali: { normal: "bengali.ttf" }, Gujarati: { normal: "gujarati.ttf" }, Gurmukhi: { normal: "gurmukhi.ttf" }, Oriya: { normal: "oriya.ttf" },

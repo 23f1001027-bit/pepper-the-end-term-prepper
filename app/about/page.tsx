@@ -119,7 +119,7 @@ export default function About() {
             <p>Sign-in is limited to <span className="mono">@ds.study.iitm.ac.in</span> Google accounts. For signed-in students Pepper stores only:</p>
             <ul>
               <li>your DS email address,</li>
-              <li>a display name (from Google; editable — a nickname is fine),</li>
+              <li>the display name you pick on your first visit (a nickname is fine; your Google name isn’t used),</li>
               <li>your notes and your progress,</li>
               <li>your thumbs up and down on classmates’ tips. Everyone sees the totals, nobody sees who voted.</li>
             </ul>

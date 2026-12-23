@@ -417,7 +417,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
 .userchip .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-sub); font-weight: 700; font-size: 0.78rem; background: var(--pink); color: #161513; border: 1.5px solid var(--ink); flex: none; }
 .userchip .nm { display: grid; line-height: 1.15; font-family: var(--f-sub); }
 .userchip .nm small { font-size: .62rem; color: var(--ink-2); }
-.userchip .nm b { font-size: .84rem; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.userchip .nm b { font-family: var(--f-body); font-size: .84rem; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .signout {
   display: inline-flex; align-items: center; gap: 6px; flex: none; height: 36px; padding: 0 11px; cursor: pointer;
   font-family: var(--f-sub); font-weight: 700; font-size: .78rem; white-space: nowrap;
@@ -438,7 +438,11 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   .nav a > span[aria-hidden] { display: inline; }
   .menu-toggle { display: inline-grid; }
 }
-@media (max-width: 1260px) and (min-width: 1181px) { .signout span { display: none; } .signout { padding: 0 8px; } }
+.topbar-inner { width: min(1400px, calc(100% - 32px)); }
+/* Seven links share this bar with the countdown and the name chip, so the least useful words go first. */
+@media (max-width: 1420px) { .signout span { display: none; } .signout { padding: 0 8px; } }
+@media (max-width: 1320px) { .countdown .lbl { display: none; } }
+@media (max-width: 1250px) and (min-width: 1181px) { .countdown .secs { display: none; } .userchip .nm small { display: none; } .userchip .nm b { max-width: 84px; } }
 @media (max-width: 720px) {
   .userchip .nm, .signout span { display: none; }
   .userchip { padding: 2px; }

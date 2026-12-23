@@ -15,7 +15,7 @@ export const POST = guarded(async (req: Request) => {
   if (typeof text !== "string") return bad("Invalid note");
   const norm = normaliseBody(text);
   if (!norm.ok) return bad(norm.error);
-  const updatedAt = await withUserRow(me.email, me.name, () => saveNote(me.email, scope, norm.body, isPublic === true));
+  const updatedAt = await withUserRow(me.email, () => saveNote(me.email, scope, norm.body, isPublic === true));
   return NextResponse.json({ ok: true, updatedAt });
 });
 

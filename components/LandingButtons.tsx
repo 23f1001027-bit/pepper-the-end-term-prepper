@@ -22,7 +22,7 @@ export function LandingButtons() {
         {!signedIn && <Link href="/signin?next=/shelf" className="land-btn">Sign in</Link>}
       </div>
       <p className="land-hint">
-        {signedIn ? <>Welcome back, {user?.name}. Everything is where you left it.</> : guest ? <>Sign in to save your notes, answers and progress. Without it, nothing is saved.</> : <>&nbsp;</>}
+        {signedIn ? <>Welcome back{user?.name ? `, ${user.name}` : ""}. Everything is where you left it.</> : guest ? <>Sign in to save your notes, answers and progress. Without it, nothing is saved.</> : <>&nbsp;</>}
       </p>
     </div>
   );
