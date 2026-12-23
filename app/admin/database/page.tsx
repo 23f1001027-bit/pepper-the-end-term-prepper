@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { AdminNav } from "@/components/AdminNav";
 import { requireAdmin } from "@/lib/admin";
-import { COMPUTE_SIZE, computeHours, LAST_MOMENT, saverEvery, SENT_LIMIT } from "@/lib/budget";
+import { COMPUTE_SIZE, computeHours, LAST_MOMENT, saverEvery, SENT_LIMIT, USUAL } from "@/lib/budget";
 import { computeLimit, correctUsage, readUsage, steady } from "@/lib/db";
 
 export const metadata = { title: "Database", robots: { index: false } };
@@ -51,7 +51,7 @@ export default async function Database() {
         {bar("Stored right now", u.stored / 1e9, 1, "GB")}
       </div>
       <div className="callout" style={{ marginTop: 20 }}>
-        <strong>{every ? every > 15 ? `Saver mode is on: saves go out together every ${every} minutes.` : "Saves go out together every 15 minutes, as planned." : "Saves are instant."}</strong>{" "}
+        <strong>{every ? every > USUAL ? `Saver mode is on: saves go out together every ${every} minutes.` : `Saves go out together every ${every} minutes, as planned.` : "Saves are instant."}</strong>{" "}
         {perDay === null ? "Come back in a few hours for a forecast."
           : runsOut ? `At ${perDay.toFixed(1)} CU-hours a day it would run out around ${day(runsOut)}. Saver mode steps in before that.`
           : `At ${perDay.toFixed(1)} CU-hours a day it will be at about ${Math.round(atEnd!)} of ${limit} when Pepper shuts down.`}

@@ -14,7 +14,7 @@ const steps = (signedIn: boolean): Step[] => [
   { target: "shelf", title: "This is the shelf", body: <>Every week is a case. Tap one to pull it out, or use ← → on a keyboard, then press <b>Play</b>. Go on, it works right now.</> },
   { target: "reflections", menu: "main", title: "Reflections", body: <>Every GA, project and ROE question lives here. Open one and write down what it taught you.</> },
   { target: "endterm", menu: "main", title: "End-term practice", body: <>Three scenario papers. Take your time in practice mode, or race the clock in exam mode.</> },
-  { target: "notes", menu: "main", title: "Your notes", body: <>There’s a note box on every page, and this collects them all, ready to print as a PDF. Notes autosave as you type, and reach your other devices within about 15 minutes, or right away with “save now”.</> },
+  { target: "notes", menu: "main", title: "Your notes", body: <>There’s a note box on every page, and this collects them all, ready to print as a PDF. Notes autosave as you type, and reach your other devices within about half an hour, or right away with “save now”.</> },
   ...(signedIn ? [{ target: "community", menu: "main", title: "Community tips", body: <>Tips classmates chose to share. Give the useful ones a thumbs up. Only signed-in students can see this page.</> } as Step] : []),
   { target: "keyboard", menu: "main", title: "Broken keyboard", body: <>Exam-centre keyboards can be dodgy. Practise typing with only the on-screen one.</> },
   { target: "achievements", menu: "main", title: "Achievements", body: <>Everything you can unlock, and how close you are.</> },

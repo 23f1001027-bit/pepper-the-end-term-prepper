@@ -23,7 +23,7 @@ const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: "2-digit", mi
  * a closed tab or an outage doesn't lose anything: the draft comes back next time.
  */
 export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: { scope: string; title?: string; prompt?: string; showTips?: boolean }) {
-  const { notes, saveNote, every, signedIn, guest, user, progress, setProgress } = usePepper();
+  const { notes, saveNote, isShared, every, signedIn, guest, user, progress, setProgress } = usePepper();
   const path = usePathname();
   const bk = useBrokenKeyboard();
   const ops = useRef<EditorOps | null>(null);
@@ -69,7 +69,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     if (!noteFits(sent.body, saved.current)) return setStatus("long");
     setStatus("saving");
     lastSent.current = sent.body;
-    const ok = await saveNote(scope, sent.body, sent.isPublic, true, now);
+    const ok = await saveNote(scope, sent.body, sent.isPublic, true, now || (isShared(scope) && !sent.body.trim()));
     if (ok === "held") { setRestored(false); if (latest.current === sent) return setStatus("held"); setStatus("dirty"); return arm(); }
     if (!ok) { setStatus("retry"); return arm(); }
     setSavedAt(new Date());
@@ -103,7 +103,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     const draft = readJSON<Draft>(localStorage, key);
     if (draft) base.current = draft.base;
     const differs = draft && typeof draft.body === "string" && (draft.body !== (stored?.body ?? "") || draft.isPublic !== (stored?.isPublic ?? false));
-    if (draft && !differs && !stored?.held) writeJSON(localStorage, key, null);
+    if (draft && !differs && !stored?.held && draft.body) writeJSON(localStorage, key, null);
     if (draft && stored?.held && slotWait()) { show(draft); dirty.current = true; return setStatus("held"); }
     if (draft && (differs || stored?.held) && (stored?.held || supersedes(draft, stored))) {
       show(draft);
@@ -113,7 +113,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
       arm();
       return;
     }
-    base.current = stored?.updatedAt;
+    base.current = stored?.updatedAt ?? draft?.base;
     if (differs) setOlderDraft(draft); // the account has something newer (another device): let them choose
     show({ body: stored?.body ?? "", isPublic: stored?.isPublic ?? false });
   }, [signedIn, key, notes, scope]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -180,7 +180,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     setPublic(next);
     if (!body) { latest.current = { body, isPublic: next }; return; }
     change({ body: latest.current.body, isPublic: next });
-    persist(true);
+    persist(!next && isShared(scope)); // unsharing can't wait
   };
 
   const label =

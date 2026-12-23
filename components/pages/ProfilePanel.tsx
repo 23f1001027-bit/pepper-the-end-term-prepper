@@ -8,10 +8,19 @@ import { ReplayTour } from "../Tour";
 import { SHUTDOWN_LABEL } from "@/lib/dates";
 
 export function ProfilePanel({ email }: { email: string }) {
-  const { user, forget, leave, notes, progress } = usePepper();
+  const { user, forget, leave, saveNow, notes, progress } = usePepper();
   const [confirm, setConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  // The file comes from the account, so anything still waiting on this device has to get there first.
+  const [packing, setPacking] = useState(false);
+  const download = async () => {
+    setPacking(true);
+    await saveNow().catch(() => {});
+    setPacking(false);
+    window.location.assign("/api/account/export");
+  };
 
   const del = async () => {
     setDeleting(true);
@@ -58,7 +67,7 @@ export function ProfilePanel({ email }: { email: string }) {
         <div className="row" style={{ gap: 8 }}>
           <DownloadPdf label="Download my notes (PDF)" />
           <DownloadNotes />
-          <a className="btn ghost sm" href="/api/account/export" download>Download all my data (JSON)</a>
+          <button type="button" className="btn ghost sm" disabled={packing} onClick={download}>{packing ? "Getting it ready…" : "Download all my data (JSON)"}</button>
         </div>
         <p className="faint" style={{ fontSize: ".85rem" }}>Everything here is deleted automatically when Pepper shuts down on {SHUTDOWN_LABEL}.</p>
       </div>

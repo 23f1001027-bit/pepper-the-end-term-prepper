@@ -7,6 +7,9 @@ export const draftKey = (email: string, scope: string) => `pepper-draft:${email}
 /** This account's notes and progress as last seen, so Pepper opens (and keeps working) without the database. */
 export const copyKey = (email: string) => `pepper-copy:${email}`;
 export const votesKey = (email: string) => `pepper-votes:${email}`;
+/** Our votes on tips. waiting = the account hasn't got it yet; was = what it has instead. */
+export type OwnVote = { my: number; at: number; waiting?: boolean; was?: number };
+export const ownVotes = (email: string) => readJSON<Record<string, OwnVote>>(localStorage, votesKey(email)) ?? {};
 const isCopy = (k: string) => k.startsWith("pepper-copy:");
 /** The one account this browser has a copy for (the newest, if a shared computer has several). */
 export function findCopy<T extends { syncedAt: string; user: { email: string } }>(): T | null {

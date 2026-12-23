@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { steady } from "@/lib/db";
 import { answer, currentMe, guarded } from "@/lib/api";
+import { refreshTips } from "@/lib/tips";
 import { getMyData, upsertUser } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export const GET = guarded(async (req: Request) => {
     await steady(() => upsertUser(me.email));
     data = { ...data, createdAt: new Date().toISOString() };
   }
+  refreshTips();
   const { name, createdAt, ...rest } = data;
   return answer({ user: { email: me.email, name, createdAt }, ...rest, partial: !!since }, { headers });
 });

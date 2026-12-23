@@ -25,7 +25,7 @@ export default async function Stats() {
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>only visible to admins</span>
         <h1 className="display page-title">Who’s using Pepper</h1>
         <AdminNav on="stats" />
-        <p className="muted" style={{ maxWidth: 640, margin: 0 }}>Totals only, including you. Notes and answers can take 15 minutes to count.</p>
+        <p className="muted" style={{ maxWidth: 640, margin: 0 }}>Totals only, including you. Notes and answers can take half an hour to count.</p>
       </div>
       <div style={grid}>
         {card("Signed up", s.people, `${s.today} today, ${s.week} in the last 7 days`)}

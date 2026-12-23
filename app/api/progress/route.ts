@@ -16,7 +16,10 @@ export const POST = guarded(async (req: Request) => {
       .filter((it): it is { key: string; value: unknown } =>
         !!it && typeof it === "object" && typeof it.key === "string" && KEY_RE.test(it.key) && it.value !== undefined && JSON.stringify(it.value).length <= 8000);
     const unique = [...new Map(items.map((it) => [it.key, it])).values()];
-    await withUserRow(me.email, () => setProgressMany(me.email, unique));
+    // null = reset or undone
+    const gone = unique.filter((it) => it.value === null).map((it) => it.key);
+    await withUserRow(me.email, () => setProgressMany(me.email, unique.filter((it) => it.value !== null)));
+    if (gone.length) await steady(() => deleteProgress(me.email, gone));
     return answer({ ok: true, saved: unique.length });
   }
   if (JSON.stringify(body).length > 16_000) return bad("Too large");

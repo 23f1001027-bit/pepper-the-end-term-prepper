@@ -7,26 +7,26 @@ export const COMPUTE_SIZE = 0.25; // of a compute unit: Neon's smallest size, an
 export const SENT_LIMIT = 5e9;
 /** Pepper shuts down at 1:10 PM IST on this day; the database has to last until then. */
 export const LAST_MOMENT = Date.parse("2027-01-11T07:40:00Z");
-/** Until midnight IST before this day, saves are always grouped. After that they're instant again if there's enough left. */
-export const LAST_STRETCH = Date.parse("2027-01-08T00:00:00+05:30");
 const KEEP_BACK = 0.08; // never plan to use the last 8%: the count is an estimate
 
 export const computeHours = (awakeSeconds: number) => (awakeSeconds / 3600) * COMPUTE_SIZE;
 
+/** What the free plan gives each month. A bigger PEPPER_COMPUTE_LIMIT means the plan was upgraded. */
+export const FREE_LIMIT = 100;
+/** The usual gap between save times on the free plan, planned for about 800 students. */
+export const USUAL = 30;
+
 /**
- * 0 = save as you go, which only happens in the last days before the exam. Otherwise everyone's saves go out together every N minutes, and the database sleeps in between:
- * awake about 7 minutes in every 15 (or 30, or 60) instead of all the time.
+ * Everyone's saves go out together every N minutes, and the database sleeps in between: awake about 7 minutes in every
+ * 30 (or 60) instead of all the time. 0 = save as you go, which only happens on a paid plan.
  */
-export function saverEvery(used: { awakeSeconds: number; sent: number }, limit = 100, now = Date.now()): 0 | 15 | 30 | 60 {
+export function saverEvery(used: { awakeSeconds: number; sent: number }, limit = FREE_LIMIT, now = Date.now()): 0 | 30 | 60 {
   const hours = Math.max(0, LAST_MOMENT - now) / 3_600_000;
   if (!hours) return 0;
   const left = limit * (1 - KEEP_BACK) - computeHours(used.awakeSeconds);
   if (used.sent > SENT_LIMIT * 0.9) return 60;
-  // Cost per hour of being awake 100% / 50% / 27% of the time. The first line is "can't run out, whatever happens".
-  const usual = now < LAST_STRETCH ? 15 : 0;
-  if (left >= hours * COMPUTE_SIZE) return used.sent > SENT_LIMIT * 0.75 ? 15 : usual;
-  if (left < hours * COMPUTE_SIZE * 0.27) return 60;
-  if (left < hours * COMPUTE_SIZE * 0.45) return 30;
-  if (left < hours * COMPUTE_SIZE * 0.52 || used.sent > SENT_LIMIT * 0.75) return 15;
-  return usual;
+  // Enough left to stay awake the whole time.
+  if (left >= hours * COMPUTE_SIZE) return limit > FREE_LIMIT && used.sent < SENT_LIMIT * 0.75 ? 0 : USUAL;
+  // Things that can't wait (new sign-ins, "save now") wake it too, so this leaves room for being awake 45% of the time.
+  return left < hours * COMPUTE_SIZE * 0.45 ? 60 : USUAL;
 }

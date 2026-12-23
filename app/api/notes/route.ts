@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { steady } from "@/lib/db";
 import { answer, bad, guarded, readJson, requireMe } from "@/lib/api";
 import { deleteNote, savedNote, saveNote, withUserRow } from "@/lib/store";
-import { forgetTips } from "@/lib/tips";
+import { forgetTips, refreshTips } from "@/lib/tips";
 import { SCOPE_RE } from "@/lib/validate";
 import { countWords, NOTE_BODY_MAX, noteFits, NOTE_WORDS_MAX, normaliseBody } from "@/lib/richnote";
 
@@ -20,6 +20,7 @@ export const POST = guarded(async (req: Request) => {
   if (countWords(norm.text) > NOTE_WORDS_MAX && !noteFits(norm.body, await steady(() => savedNote(me.email, scope)))) return bad(`Notes can be at most ${NOTE_WORDS_MAX} words.`);
   const { updatedAt, hidden } = await withUserRow(me.email, () => saveNote(me.email, scope, norm.body, isPublic === true));
   if (hidden) forgetTips();
+  else refreshTips();
   return answer({ ok: true, updatedAt });
 });
 

@@ -8,7 +8,7 @@ import { signOutAction } from "@/app/actions";
 import { noteFits } from "@/lib/richnote";
 import { HEAL_EVENT } from "@/lib/boot";
 import { afterThis, getEvery, hearEvery, onEvery, slotWait } from "@/lib/saver";
-import { carryKey, clearPrivate, copyKey, draftKey, drafts, findCopy, type Draft, LEGACY_GUEST, pendingKey, readJSON, supersedes, votesKey, writeJSON } from "@/lib/browser";
+import { carryKey, clearPrivate, copyKey, draftKey, drafts, findCopy, type Draft, LEGACY_GUEST, ownVotes, pendingKey, readJSON, supersedes, votesKey, writeJSON } from "@/lib/browser";
 
 /** name is null until they've picked one (see NamePrompt). */
 type User = { email: string; name: string | null; createdAt: string | null };
@@ -37,18 +37,22 @@ type Ctx = {
   xp: number;
   level: ReturnType<typeof levelFor>;
   setProgress: (key: string, value: unknown) => void;
-  clearProgress: (opts: { keys?: string[]; prefix?: string }) => Promise<void>;
+  clearProgress: (opts: { keys?: string[]; prefix?: string }) => void;
   /** "held" = safe on this device, goes to the account at the next shared save time. now = don't wait for that. */
   saveNote: (scope: string, body: string, isPublic: boolean, quiet?: boolean, now?: boolean) => Promise<boolean | "held">;
   deleteNote: (scope: string) => Promise<void>;
   /** Picks a display name, for good. Resolves to what went wrong, or null if it worked. */
   chooseName: (name: string) => Promise<string | null>;
+  /** Sends everything waiting on this device without waiting for the next save time. */
+  saveNow: () => Promise<void>;
   /** Saves whatever is still unsaved, then signs out. Asks first if something would be lost. */
   leave: () => Promise<void>;
   forget: () => void;
   community: CommunityStats;
-  /** Thumbs up (1), down (-1) or taken back (0) on a classmate's tip. Resolves to the new totals, or null if it failed. */
-  vote: (id: string, value: number) => Promise<Votes | null>;
+  /** Classmates can see this one, as far as the account knows. */
+  isShared: (scope: string) => boolean;
+  /** Thumbs up (1), down (-1) or taken back (0) on a classmate's tip; before = what it was. Sent at the next save time. */
+  vote: (id: string, value: number, before: number) => void;
   toast: (msg: string, icon?: string) => void;
 };
 
@@ -103,12 +107,13 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   const email = useRef<string | null>(null);
   const noteMap = useRef(notes);
   noteMap.current = notes;
-  const communityRef = useRef(community);
-  communityRef.current = community;
+  /** What the account has, without anything still waiting on this device. */
+  const account = useRef<{ notes: NoteMap; community: CommunityStats }>({ notes: {}, community: NO_COMMUNITY });
   const saveNoteRef = useRef<Ctx["saveNote"]>(async () => false);
+  const sendVoteRef = useRef<(id: string) => Promise<boolean>>(async () => false);
   const leaving = useRef(false);
   const gone = useRef(false);
-  const pending = useRef(new Map<string, unknown>());
+  const pending = useRef(new Map<string, unknown>()); // null = delete it
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tries = useRef(0);
   const chain = useRef<Promise<unknown>>(Promise.resolve()); // keeps saves and deletes in order
@@ -179,6 +184,9 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   const userRef = useRef(user);
   userRef.current = user;
 
+  const waitingVotes = () => (email.current ? Object.entries(ownVotes(email.current)).filter(([, v]) => v.waiting) : []);
+  const withVotes = (c: CommunityStats) => ({ ...c, cast: waitingVotes().reduce((n, [, v]) => n + +(v.my !== 0) - +!!v.was, c.cast) });
+
   /** Puts someone's data on screen: what the server (or this browser's copy) has, with anything not saved yet on top. */
   const show = useCallback((c: Copy) => {
     const map = { ...c.progress };
@@ -195,7 +203,8 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       sessionStorage.removeItem(carryKey);
       backup();
     }
-    for (const [k, v] of pending.current) map[k] = { value: v, updatedAt: now };
+    for (const [k, v] of pending.current) { if (v === null) delete map[k]; else map[k] = { value: v, updatedAt: now }; }
+    account.current = { notes: c.notes, community: c.community };
     const all = { ...c.notes };
     for (const { scope, draft } of drafts(c.user.email)) {
       if (!supersedes(draft, all[scope])) continue; // written over on another device
@@ -206,7 +215,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     setUser(c.user);
     setProgressState(map);
     setNotes(all);
-    setCommunity(c.community);
+    setCommunity(withVotes(c.community));
     setError(null);
     setStatus("member");
   }, [backup]);
@@ -216,15 +225,16 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     const d = await api(`/api/me${have ? `?since=${encodeURIComponent(have.syncedAt)}` : ""}`, "GET");
     if (!d.user) return null;
     if (d.partial && have?.user.email !== d.user.email) return fetchCopy(null);
-    const notes: NoteMap = d.partial ? Object.fromEntries(Object.entries(have!.notes).filter(([, n]) => !n.held)) : {};
+    const notes: NoteMap = d.partial ? { ...have!.notes } : {};
     const progress: ProgressMap = d.partial ? { ...have!.progress } : {};
     for (const n of d.notes) notes[n.scope] = { body: n.body, isPublic: n.isPublic, updatedAt: n.updatedAt };
     for (const p of d.progress) progress[p.key] = { value: p.value, updatedAt: p.updatedAt };
     // Different totals mean something was deleted on another device (or our copy is off): start from scratch.
     // Answers still waiting to be sent may or may not be in the server's total yet, so they get some slack.
-    const waiting = Object.keys(readJSON<object>(localStorage, pendingKey(d.user.email)) ?? {}).filter((k) => progress[k]).length;
+    const unsaved = Object.entries(readJSON<object>(localStorage, pendingKey(d.user.email)) ?? {});
+    const waiting = unsaved.filter(([k]) => progress[k]).length, undone = unsaved.filter(([k, v]) => v === null && !progress[k]).length;
     const extra = Object.keys(progress).length - d.totals.progress;
-    if (d.partial && (Object.keys(notes).length !== d.totals.notes || extra < 0 || extra > waiting)) return fetchCopy(null);
+    if (d.partial && (Object.keys(notes).length !== d.totals.notes || extra < -undone || extra > waiting)) return fetchCopy(null);
     return { user: d.user, notes, progress, community: d.community ?? NO_COMMUNITY, syncedAt: d.now };
   }, []);
 
@@ -244,7 +254,8 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       const done = await saveNoteRef.current(scope, draft.body, draft.isPublic, true, now);
       if (done === true && readJSON<Draft>(localStorage, key)?.at === draft.at) writeJSON(localStorage, key, null);
     }
-  }, [flush, unsent]);
+    if (now || !slotWait()) for (const [id] of waitingVotes()) if (!(await sendVoteRef.current(id))) break;
+  }, [flush, unsent]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let cancelled = false;
@@ -271,8 +282,8 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       const copy = findCopy<Copy>();
       const usable = copy?.user.name ? copy : null;
       try {
-        // Between save times the copy will do, unless it's more than a day old.
-        const fresh = usable && Date.now() - Date.parse(usable.syncedAt) < 24 * 3_600_000;
+        // Between save times the copy will do, unless it's more than three days old.
+        const fresh = usable && Date.now() - Date.parse(usable.syncedAt) < 72 * 3_600_000;
         if (fresh && slotWait() && (await useCopy(usable))) { behind.current = true; return; }
         if (cancelled) return;
         const got = await fetchCopy(copy);
@@ -299,9 +310,8 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   const remember = useCallback(() => {
     const u = userRef.current;
     if (!u || !syncedAt.current || gone.current) return;
-    // Notes the server hasn't got yet live in their own drafts, not in here.
-    const saved = Object.fromEntries(Object.entries(noteMap.current).filter(([, n]) => !n.held));
-    writeJSON(localStorage, copyKey(u.email), { user: u, notes: saved, progress: guestProgress.current, community: communityRef.current, syncedAt: syncedAt.current });
+    // Notes and votes the server hasn't got yet are kept separately, not in here.
+    writeJSON(localStorage, copyKey(u.email), { user: u, notes: account.current.notes, progress: guestProgress.current, community: account.current.community, syncedAt: syncedAt.current });
   }, []);
   useEffect(() => {
     if (status !== "member") return;
@@ -332,7 +342,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       if (!slotWait()) {
         let latest: NoteMap | undefined;
         const had = userRef.current && readJSON<Copy>(localStorage, copyKey(userRef.current.email));
-        const waiting = pending.current.size > 0 || unsent().length > 0;
+        const waiting = pending.current.size > 0 || unsent().length > 0 || waitingVotes().length > 0;
         if (had && document.visibilityState === "visible" && (waiting || behind.current)) {
           const got = await fetchCopy(had).catch(() => null);
           if (got && got.user.email === email.current) { behind.current = false; show(got); latest = got.notes; writeJSON(localStorage, copyKey(got.user.email), got); }
@@ -343,7 +353,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     };
     t = setTimeout(run, slotWait() || 2000);
     return () => clearTimeout(t);
-  }, [every, status, sendWaiting, unsent, fetchCopy, show]);
+  }, [every, status, sendWaiting, unsent, fetchCopy, show]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A guest leaving through the sign-in page takes this visit's progress with them.
   useEffect(() => {
@@ -393,22 +403,16 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   }, [backup, schedule]);
 
   const clearProgress = useCallback(
-    async (opts: { keys?: string[]; prefix?: string }) => {
+    (opts: { keys?: string[]; prefix?: string }) => {
       const hit = (k: string) => !!opts.keys?.includes(k) || (!!opts.prefix && k.startsWith(opts.prefix));
+      const gone = new Set([...Object.keys(guestProgress.current), ...pending.current.keys()].filter(hit));
       setProgressState((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !hit(k))));
-      for (const k of [...pending.current.keys()]) if (hit(k)) pending.current.delete(k);
+      if (!email.current || !gone.size) return;
+      for (const k of gone) pending.current.set(k, null);
       backup();
-      if (!email.current) return;
-      const del = async () => {
-        try {
-          await api("/api/progress", "DELETE", opts);
-        } catch (e: any) {
-          toast(`Couldn't reset: ${e.message}`, "⚠️");
-        }
-      };
-      await (chain.current = chain.current.then(del));
+      schedule(FLUSH_MS);
     },
-    [backup, toast],
+    [backup, schedule],
   );
 
   const saveNote = useCallback(
@@ -425,6 +429,8 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       }
       try {
         const d = await api("/api/notes", "POST", { scope, text: body, isPublic }, quiet && body.length < 50_000);
+        const { [scope]: _, ...others } = account.current.notes;
+        account.current.notes = body.trim() ? { ...others, [scope]: { body, isPublic, updatedAt: d.updatedAt ?? new Date().toISOString() } } : others;
         setNotes((n) => {
           const next = { ...n };
           if (!body.trim()) delete next[scope];
@@ -444,38 +450,55 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   );
   saveNoteRef.current = saveNote;
 
-  const deleteNote = useCallback(
-    async (scope: string) => {
-      setNotes((n) => {
-        const next = { ...n };
-        delete next[scope];
-        return next;
-      });
-      if (email.current) writeJSON(localStorage, draftKey(email.current, scope), null);
-      try {
-        await api("/api/notes", "DELETE", { scope });
-      } catch (e: any) {
-        toast(`Couldn't delete: ${e.message}`, "⚠️");
-      }
-    },
-    [toast],
-  );
+  const isShared = useCallback((scope: string) => !!account.current.notes[scope]?.isPublic, []);
 
-  const vote = useCallback(
-    async (id: string, value: number) => {
-      try {
-        const { cast, ...votes } = (await api("/api/notes/vote", "POST", { id, value })) as Votes & { cast: number };
-        setCommunity((c) => ({ ...c, cast }));
-        // The shared list of tips can be a while behind: remember our own vote until it catches up.
-        if (email.current) writeJSON(localStorage, votesKey(email.current), { ...readJSON<object>(localStorage, votesKey(email.current)), [id]: { ...votes, at: Date.now() } });
-        return votes;
-      } catch (e) {
-        toast((e as Error).message, "⚠️");
-        return null;
-      }
-    },
-    [toast],
-  );
+  const deleteNote = useCallback(async (scope: string) => {
+    setNotes((n) => {
+      const next = { ...n };
+      delete next[scope];
+      return next;
+    });
+    const who = email.current, stored = account.current.notes[scope];
+    if (!who) return;
+    // An empty draft means "delete it" and waits its turn like any other change. A shared tip goes at once.
+    const key = draftKey(who, scope);
+    writeJSON(localStorage, key, stored ? { body: "", isPublic: false, at: new Date().toISOString(), base: stored.updatedAt } : null);
+    if (stored && (await saveNote(scope, "", false, true, stored.isPublic)) === true) writeJSON(localStorage, key, null);
+  }, [saveNote]);
+
+  const sendVote = useCallback(async (id: string) => {
+    const who = email.current, v = who ? ownVotes(who)[id] : null;
+    if (!who || !v) return true;
+    const settle = (after: object | null) => {
+      const all = ownVotes(who);
+      if (all[id]?.at !== v.at) return; // changed their mind while it was being sent
+      if (after) all[id] = { my: v.my, at: v.at, ...after }; else delete all[id];
+      writeJSON(localStorage, votesKey(who), all);
+    };
+    try {
+      const { cast } = (await api("/api/notes/vote", "POST", { id, value: v.my })) as { cast: number };
+      settle({});
+      account.current.community = { ...account.current.community, cast };
+      setCommunity((c) => ({ ...c, cast: withVotes(account.current.community).cast }));
+      return true;
+    } catch (e) {
+      const s = (e as ApiError).status;
+      if (s !== 400 && s !== 404) return false; // still waiting
+      settle(null); // the tip is gone
+      return true;
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  sendVoteRef.current = sendVote;
+
+  const vote = useCallback((id: string, value: number, before: number) => {
+    const who = email.current;
+    if (!who) return;
+    const all = ownVotes(who), old = all[id];
+    all[id] = { my: value, at: Date.now(), waiting: true, was: old?.waiting ? old.was : before };
+    writeJSON(localStorage, votesKey(who), all);
+    setCommunity((c) => ({ ...c, cast: withVotes(account.current.community).cast }));
+    if (!slotWait()) void sendVote(id);
+  }, [sendVote]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chooseName = useCallback(async (name: string) => {
     try {
@@ -490,13 +513,14 @@ export function PepperProvider({ children }: { children: ReactNode }) {
 
   /** Wipes this account from the browser, for good: nothing gets written back while the page closes. */
   const forget = useCallback(() => { gone.current = true; if (email.current) clearPrivate(email.current); }, []);
+  const saveNow = useCallback(() => sendWaiting(true), [sendWaiting]);
   const leave = useCallback(async () => {
     const who = email.current;
     if (leaving.current || !who) return;
     leaving.current = true;
     try {
       await sendWaiting(true);
-      const left = drafts(who).length + pending.current.size;
+      const left = drafts(who).length + pending.current.size + waitingVotes().length;
       if (left && !window.confirm("Some of your latest changes couldn't be saved. If you sign out now, they'll be lost. Sign out anyway?")) return;
       forget();
       await signOutAction();
@@ -508,7 +532,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     status, signedIn, guest: status === "guest", loaded, error, online, every, user, progress, notes, xp, level,
-    setProgress, clearProgress, saveNote, deleteNote, chooseName, leave, forget, toast, community, vote,
+    setProgress, clearProgress, saveNote, deleteNote, chooseName, saveNow, leave, forget, toast, community, vote, isShared,
   };
 
   return (

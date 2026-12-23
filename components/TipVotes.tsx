@@ -14,17 +14,12 @@ const Thumb = ({ down = false, on }: { down?: boolean; on: boolean }) => (
 export function TipVotes({ tip }: { tip: Tip }) {
   const { vote } = usePepper();
   const [v, setV] = useState<Votes>({ up: tip.up, down: tip.down, my: tip.my });
-  const [busy, setBusy] = useState(false);
   useEffect(() => setV({ up: tip.up, down: tip.down, my: tip.my }), [tip.up, tip.down, tip.my]);
 
-  const press = async (value: 1 | -1) => {
-    if (busy) return;
+  const press = (value: 1 | -1) => {
     const next = v.my === value ? 0 : value;
-    const before = v;
-    setV({ up: v.up - +(v.my === 1) + +(next === 1), down: v.down - +(v.my === -1) + +(next === -1), my: next }); // show it straight away
-    setBusy(true);
-    setV((await vote(tip.id, next)) ?? before);
-    setBusy(false);
+    setV({ up: v.up - +(v.my === 1) + +(next === 1), down: v.down - +(v.my === -1) + +(next === -1), my: next });
+    vote(tip.id, next, v.my);
   };
   const why = tip.mine ? "Your own tip: classmates do the voting" : undefined;
   return (

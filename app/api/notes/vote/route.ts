@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { bad, guarded, readJson, requireMe } from "@/lib/api";
+import { answer, bad, guarded, readJson, requireMe } from "@/lib/api";
 import { voteTip, withUserRow } from "@/lib/store";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -13,5 +13,5 @@ export const POST = guarded(async (req: Request) => {
   const { id, value } = body;
   if (value !== 1 && value !== -1 && value !== 0) return bad("Invalid vote");
   const now = await withUserRow(me.email, () => voteTip(me.email, id as string, value));
-  return now ? NextResponse.json(now) : bad("You can't vote on this tip.", 404);
+  return now ? answer(now) : bad("You can't vote on this tip.", 404);
 });
