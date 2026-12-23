@@ -8,7 +8,7 @@ export default function HowToUse() {
   return (
     <div className="wrap narrow-wide about">
       <div className="page-head">
-        <span className="hand muted" style={{ fontSize: "1.4rem" }}>a note from ana</span>
+        <span className="hand muted" style={{ fontSize: "1.4rem" }}>a note from Ana</span>
         <h1 className="display page-title">How you should use this site</h1>
       </div>
       <div className="sheet lined about-sheet">

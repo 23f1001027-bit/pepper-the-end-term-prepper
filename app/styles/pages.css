@@ -726,10 +726,12 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .gaq-lens-note { margin: 12px 0 0; font-size: .78rem; }
 
 /* Ana's welcome note */
-.letter p { margin: 0 0 1em; }
-.letter-hi { font-family: var(--f-sub); font-size: 1.6rem; line-height: 1.4; }
-.letter-h { font-family: var(--f-sub); font-size: 1.6rem; font-weight: 400; margin: 1.4em 0 .4em; }
-.letter-quote { font-style: italic; background: color-mix(in srgb, var(--yellow) 30%, transparent); padding: 0 4px; border-radius: 4px; }
+.about-sheet:has(.letter) { padding-top: 32px; }
+/* Everything is a multiple of the paper's 32px ruling, so the words sit on the lines. */
+.letter { position: relative; top: 8px; }
+.letter p { margin: 0 0 32px; line-height: 32px; }
+.letter .letter-hi { font-family: var(--f-sub); font-size: 1.6rem; }
+.letter-h { font-family: var(--f-sub); font-size: 1.6rem; font-weight: 400; line-height: 32px; margin: 0; }
 .letter-ps { font-family: var(--f-sub); font-size: 1.25rem; }
 
 /* Previous paper link on the home page */
