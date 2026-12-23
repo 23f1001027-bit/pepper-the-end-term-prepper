@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { usePepper } from "./PepperProvider";
 import { computeAchievements, LEVELS } from "@/lib/progress";
-import { CONTENT } from "@/content/registry";
+import { OUTLINE } from "@/content/outline.gen";
 
 export function HeatMeter({ compact = false }: { compact?: boolean }) {
   const { xp, level } = usePepper();
@@ -24,17 +24,17 @@ export function HeatMeter({ compact = false }: { compact?: boolean }) {
 
 /** Slim "welcome back" strip that sits just under the top bar on every page. */
 export function WelcomeStrip() {
-  const { signedIn, loaded, progress, notes, user, xp, level } = usePepper();
+  const { signedIn, loaded, online, progress, notes, user, xp, level } = usePepper();
   const path = usePathname();
-  if (path === "/signin") return null;
-  const ach = computeAchievements(progress, notes, Object.values(CONTENT));
+  if (path === "/" || path === "/signin") return null;
+  const ach = computeAchievements(progress, notes, Object.values(OUTLINE));
   const got = ach.filter((a) => a.unlocked).length;
   const first = user?.name?.split(" ")[0] ?? "there";
   return (
     <div className="wstrip" aria-label="Your progress">
       <div className="wrap wstrip-inner">
         <span className="wstrip-hi">
-          <span className="eyebrow">{signedIn ? "Welcome back" : "Guest"}</span>
+          <span className="eyebrow">{!loaded ? "Hello" : signedIn ? "Welcome back" : "Guest"}</span>
           <span className="hand wstrip-name">{!loaded ? "…" : `hey ${signedIn ? first : "there"} 👋`}</span>
         </span>
         <Link href="/achievements" className="wstrip-heat" title={level.next ? `${level.next.xp - xp} XP to ${level.next.name}` : "Maximum heat"}>
@@ -46,14 +46,15 @@ export function WelcomeStrip() {
         <span className="wstrip-meta mono">
           {signedIn ? (
             <>
+              {!online && <span className="wstrip-off" title="Pepper can't reach the server. Your changes are kept on this device and sent when it's back.">saving paused, retrying · </span>}
               <Link href="/notes">{Object.keys(notes).length} notes</Link>
               <span aria-hidden> · </span>
               <Link href="/achievements">★ {got}/{ach.length}</Link>
             </>
           ) : (
             <>
-              <span className="wstrip-guest">progress stays in this browser · </span>
-              <Link href="/signin">sign in for notes</Link>
+              <span className="wstrip-guest">{loaded && <>nothing is saved · </>}</span>
+              {loaded && <Link href={`/signin?next=${encodeURIComponent(path)}`}>sign in to save<span className="wstrip-guest"> your progress</span></Link>}
             </>
           )}
         </span>

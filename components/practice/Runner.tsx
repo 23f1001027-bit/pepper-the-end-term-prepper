@@ -1,10 +1,11 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { Rich, RichP } from "../Rich";
 import { K } from "@/lib/progress";
-import { CONTENT } from "@/content/registry";
+import type { PracticeQuestion } from "@/content/types";
+import { SaveNudge } from "../SaveNudge";
 import { Palette } from "./Palette";
 import { PaperControls, usePaper } from "./PaperControls";
 import { SECTION_LABEL, TYPE_LABEL, minutesFor } from "./paper";
@@ -24,9 +25,7 @@ function Elapsed({ since, budget }: { since?: string; budget: number }) {
   return <span className={`mono timer ${over ? "over" : ""}`} title={`Suggested: ${budget} min`}>⏱ {txt} <span className="faint">/ {budget}m</span></span>;
 }
 
-export function PracticeRunner({ slug, n }: { slug: string; n: number }) {
-  const wc = CONTENT[slug];
-  const qs = wc.practice;
+export function PracticeRunner({ slug, n, questions: qs }: { slug: string; n: number; questions: PracticeQuestion[] }) {
   const q = qs[n - 1];
   const total = qs.length;
   const { progress, setProgress, loaded } = usePepper();
@@ -133,6 +132,7 @@ export function PracticeRunner({ slug, n }: { slug: string; n: number }) {
         <div className="card" style={{ marginTop: 14 }}>
           <PaperControls slug={slug} questions={qs} compact />
         </div>
+        <SaveNudge what="answers" compact />
         <p className="faint side-disclaimer">Practice written by Claude, an AI. Not official. If something looks wrong, check the docs yourself.</p>
       </aside>
     </div>

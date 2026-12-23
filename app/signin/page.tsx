@@ -6,7 +6,7 @@ import { ShutdownNote } from "@/components/Shutdown";
 export const metadata = { title: "Sign in" };
 
 function safeNext(n: unknown) {
-  return typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/";
+  return typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/shelf";
 }
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -33,8 +33,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>insert coin to continue</span>
         <h1 className="pixel signin-title">PLAYER 1<br />SIGN IN</h1>
         <p className="muted">
-          All the lessons, GA pages and practice papers are open to everyone, no account needed. Sign in with your <strong>@{domain}</strong> Google
-          account (IIT Madras BS students only) to <strong>write notes</strong>, <strong>read and share classmates’ tips</strong>, and keep your progress across devices.
+          Everything is open to read without an account, but <strong>nothing you do is saved unless you sign in</strong>. Sign in with your <strong>@{domain}</strong> Google
+          account (IIT Madras BS students only) to save your <strong>notes, answers, scores and progress</strong>, pick up where you left off on any device, and read classmates’ tips.
         </p>
 
         {err && (
@@ -65,7 +65,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
         )}
 
         <div className="signin-fine">
-          <div className="eyebrow">What we store — and nothing else</div>
+          <div className="eyebrow">What I store, and nothing else</div>
           <ul>
             <li>Your DS email (to know it's you) and a display name you can change.</li>
             <li>Your notes and your progress (quiz answers, practice attempts, what you've marked done).</li>

@@ -1,13 +1,20 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
-import { CONTENT, shelfItem } from "@/content/registry";
+import { CONTENT, SHELF, conceptSources, shelfItem } from "@/content/registry";
 import { Rich, RichP } from "@/components/Rich";
 import { Visual } from "@/components/visuals";
 import { MiniQuiz } from "@/components/week/MiniQuiz";
 import { MarkDone } from "@/components/week/MarkDone";
 import { LearnTOC } from "@/components/week/LearnTOC";
 import { NoteBox } from "@/components/NoteBox";
+import { Sources } from "@/components/Sources";
+import { SaveNudge } from "@/components/SaveNudge";
 import { K } from "@/lib/progress";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return SHELF.filter((s) => CONTENT[s.slug]?.concepts.length).map((s) => ({ slug: s.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -77,10 +84,12 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
           {c.quiz.map((q, qi) => <MiniQuiz key={q.id} week={slug} quiz={q} n={qi + 1} />)}
         </div>
 
+        <Sources items={conceptSources(slug, c.id)} />
+
         <div className="concept-foot">
           <MarkDone pkey={K.learn(slug, c.id)} label="Got it" doneLabel="Got it ✓" />
-          <a href={next ? `#${next.id}` : `/w/${slug}#ga`} className="linkbtn">
-            {next ? `Next: ${next.title} ↓` : "On to the GA questions →"}
+          <a href={next ? `#${next.id}` : `/w/${slug}/practice`} className="linkbtn">
+            {next ? `Next: ${next.title} ↓` : "On to the practice paper →"}
           </a>
         </div>
         <NoteBox scope={`${slug}/learn/${c.id}`} title={`Notes · ${c.title}`} prompt="In your own words…" />
@@ -92,7 +101,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
     <div className="wrap">
       <div className="page-head">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href="/">Shelf</Link><span className="sep">/</span>
+          <Link href="/shelf">Shelf</Link><span className="sep">/</span>
           <Link href={`/w/${slug}`}>Week {item.spineNumber}</Link><span className="sep">/</span><span>Explainer</span>
         </nav>
         <div className="learn-hero">
@@ -103,13 +112,14 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             Start with the <strong>must-knows</strong> (about {mins(must)} minutes). The rest is a bonus for when you have time.
           </p>
           <p className="faint" style={{ maxWidth: 680, fontSize: ".85rem" }}>
-            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. Not checked by the course team: verify anything that matters.
+            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. Not checked by the course team. Every idea links to its sources, so verify anything that matters.
           </p>
+          <SaveNudge what="progress" />
         </div>
       </div>
 
       <div className="learn-layout">
-        <aside className="learn-aside"><LearnTOC week={slug} concepts={ordered} mustCount={must.length} /></aside>
+        <aside className="learn-aside"><LearnTOC week={slug} concepts={ordered.map((c) => ({ id: c.id, title: c.title, color: c.color }))} mustCount={must.length} /></aside>
         <div className="learn-main">
           <div className="tier-head"><span className="tag red">MUST KNOW</span><span className="faint mono">{must.length} ideas · ~{mins(must)} min</span></div>
           {must.map((c, i) => renderConcept(c, i))}
@@ -124,10 +134,10 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
           )}
           <div className="learn-end card hard">
             <h3 className="display" style={{ fontSize: "1.8rem" }}>That's the week.</h3>
-            <p className="muted">Next, look back at the GA questions and jot down what each one taught you — or try the practice questions.</p>
+            <p className="muted">Next, try the practice questions, or look back at the GA and jot down what each question taught you.</p>
             <div className="row">
-              <Link href={`/w/${slug}#ga`} className="btn yellow">GA questions →</Link>
-              <Link href={`/w/${slug}/practice`} className="btn ghost">Practice →</Link>
+              <Link href={`/w/${slug}/practice`} className="btn yellow">Practice →</Link>
+              <Link href={`/reflections/${slug}`} className="btn ghost">Reflect on the GA →</Link>
             </div>
           </div>
         </div>

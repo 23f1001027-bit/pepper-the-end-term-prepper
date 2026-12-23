@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA0 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA0 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "use-devtools": L(
     "A page shows you far less than it actually contains, and DevTools lets you look underneath.",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { bad, ensureUserRow, readJson, requireMe } from "@/lib/api";
-import { deleteNote, saveNote } from "@/lib/store";
+import { bad, readJson, requireMe } from "@/lib/api";
+import { deleteNote, saveNote, withUserRow } from "@/lib/store";
 import { SCOPE_RE } from "@/lib/validate";
 import { NOTE_BODY_MAX, normaliseBody } from "@/lib/richnote";
 
@@ -14,8 +14,7 @@ export async function POST(req: Request) {
   if (typeof text !== "string") return bad("Invalid note");
   const norm = normaliseBody(text);
   if (!norm.ok) return bad(norm.error);
-  await ensureUserRow(me);
-  const updatedAt = await saveNote(me.email, scope, norm.body, isPublic === true);
+  const updatedAt = await withUserRow(me.email, me.name, () => saveNote(me.email, scope, norm.body, isPublic === true));
   return NextResponse.json({ ok: true, updatedAt });
 }
 

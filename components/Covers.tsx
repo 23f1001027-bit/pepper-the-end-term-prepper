@@ -1,7 +1,7 @@
 import type { CoverArt, ShelfItem } from "@/content/types";
 
 /** Each title on the shelf gets its own little animated cover. Pure SVG + CSS. */
-function Art({ art }: { art: CoverArt }) {
+export function Art({ art }: { art: CoverArt }) {
   switch (art) {
     case "bootcamp":
       return (

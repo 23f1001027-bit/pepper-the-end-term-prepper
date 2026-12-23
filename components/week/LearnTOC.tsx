@@ -2,9 +2,8 @@
 import { useEffect, useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { K } from "@/lib/progress";
-import type { Concept } from "@/content/types";
 
-export function LearnTOC({ week, concepts, mustCount }: { week: string; concepts: Concept[]; mustCount: number }) {
+export function LearnTOC({ week, concepts, mustCount }: { week: string; concepts: { id: string; title: string; color: string }[]; mustCount: number }) {
   const { progress } = usePepper();
   const [current, setCurrent] = useState(concepts[0]?.id);
   useEffect(() => {

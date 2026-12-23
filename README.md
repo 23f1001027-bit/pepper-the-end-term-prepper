@@ -1,16 +1,14 @@
 # 🌶️ Pepper — TDS end-term prep
 
-An unofficial, student-made, **no-AI** study shelf for the IITM BS *Tools in Data Science* course (Sep 2026 term),
-built to prep for the in-person end term on **10 January 2027**.
+An unofficial study shelf for the IITM BS *Tools in Data Science* course (Sep 2026 term), built to prep for the
+in-person end term on **10 January 2027**. Concept and design by a student; code and content written by Claude, an AI.
 
-Every graded assignment and project lives on a game-case shelf. Each week has:
-
-- **An explainer** — every core concept in plain words *and* technically, with an interactive picture, key terms and mini-quizzes.
-- **Learning outcomes** — what doing that week's assignment was supposed to teach you.
-- **Every GA question on its own page** — the ask, what it was really testing, how to think about it, the traps, and the end-term angle.
-- **A practice paper** — end-term style (scenario MCQs, MSQs, numeric, written), one question per page, answer key at the end.
-- **Notes everywhere** — private by default, optionally shared as public tips for classmates.
-- **Broken keyboard mode** — rehearse typing written answers on an on-screen keyboard, like many students had to last term.
+- **The shelf** (`/shelf`): one game case per week, with an explainer (plain words, an interactive picture, quick checks, sources) and a short MCQ/MSQ practice paper.
+- **Reflections** (`/reflections`): every GA, project and ROE question as a one-line summary with space for your own notes.
+- **End-term practice** (`/end-term`): three scenario papers (30 questions, 39 marks) in practice mode or as a 90-minute timed exam, with a breakdown, reasons and sources at the end.
+- **Notes everywhere**: autosaved every 10 seconds, private by default, optionally shared as tips for classmates.
+- **Broken keyboard mode**: rehearse with an on-screen keyboard only.
+- **Guests save nothing.** Signing in with a DS account keeps notes, answers and progress.
 - Progress bars, a Scoville-scale heat level, achievements, a countdown, light & dark mode.
 
 > ⚠️ **Not official.** The practice questions are AI-generated for self-practice and may contain mistakes. Classmates'
@@ -101,5 +99,6 @@ npm run build
 
 1. Create `content/<slug>/` with `concepts.ts`, `ga-questions.ts`, `practice.ts` and `index.ts` (copy `content/ga0`).
 2. Register it in `content/registry.ts` (`CONTENT`) and flip that shelf item's `status` to `"available"`.
-3. If a concept needs an interactive picture, add a component in `components/visuals/` and map it in `index.tsx`.
-4. Run `npm run check:content`.
+3. Add its sources to `content/sources.ts` (the content check fails without them).
+4. If a concept needs an interactive picture, add a component in `components/visuals/` and map it in `index.tsx`.
+5. Run `npm run gen` (titles the browser needs) and `npm run check:content`.

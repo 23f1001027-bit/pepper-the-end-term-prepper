@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // GA questions used to live under each week.
+    return [{ source: "/w/:slug/ga/:qid", destination: "/reflections/:slug/:qid", permanent: true }];
+  },
   async headers() {
     return [
       {

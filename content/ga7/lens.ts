@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA7 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA7 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "diamond-mean": L(
     "Anything that runs in your browser can be inspected and changed, so client-side checks aren't real security.",

@@ -26,7 +26,7 @@ export function SemanticCacheVisual() {
       <VizHead
         title="reuse answers by meaning"
         how={<>Three answers are cached. Seven new questions arrive. Slide the{" "}
-          <Tip tip="How similar (cosine) a new question must be to a cached one before we reuse its answer.">similarity threshold</Tip> and watch hits, misses and wrong answers.</>}
+          <Tip tip="How similar (cosine) a new question must be to a cached one before its answer is reused.">similarity threshold</Tip> and watch hits, misses and wrong answers.</>}
       />
       <label className="vx-row" style={{ gap: 10 }}>
         <span className="vx-h">threshold</span>

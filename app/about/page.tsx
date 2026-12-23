@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { BKToggle } from "@/components/practice/BrokenKeyboard";
 import { ET_LABEL, SHUTDOWN_LABEL } from "@/lib/dates";
 import { ReportLink } from "@/components/ReportIssue";
@@ -15,16 +15,16 @@ export default function About() {
 
       <div className="sheet lined about-sheet">
         <p className="lead">
-          Pepper is a study room for the IITM BS <em>Tools in Data Science</em> course (Sep 2026 term), built to help us
+          Pepper is a study room for the IITM BS <em>Tools in Data Science</em> course (Sep 2026 term), built to help me
           prep for the end-term on <strong>{ET_LABEL}</strong>. Vision, brand, design and concept by Ana, a TDS student; site code, explainers and practice questions by Claude, an AI.
-          Every graded assignment, week by week, explained and turned into exam-style practice, plus the projects and ROE with a space for your notes.
+          Each week gets an explainer and a practice paper, every GA, project and ROE question gets a place to reflect, and there are three full end-term practice papers.
         </p>
         <p>
           The idea is simple: in the exam hall there is no ChatGPT. So here there isn’t either. Read, think, poke the interactive diagrams, write notes in your own
           words, and test yourself under exam-like conditions.
         </p>
         <p>
-          Everything you can read is open without an account. Signing in with a DS account adds notes, classmates’ tips and progress that follows you between devices.
+          Everything you can read is open without an account. Nothing you do is saved unless you sign in with a DS account: that adds notes, classmates’ tips, and progress that follows you between devices.
         </p>
       </div>
 
@@ -55,6 +55,10 @@ export default function About() {
           <strong>The course content belongs to the TDS course team.</strong> Pepper does not copy or paraphrase the TDS lessons or GA questions; they are used only
           as a map of what each week covers. Every explainer, diagram, GA summary and practice question here was written from scratch by Claude, at Ana’s request. For the real thing, follow the
           links to the official course pages and GA pages.
+        </div>
+        <div className="callout" style={{ marginTop: 12 }} id="sources">
+          <strong>Where the facts come from.</strong> Every explainer section and every practice answer lists its sources: official documentation, standards, research papers
+          and similar pages where you can check the claim yourself. The wording here is Claude’s, so if a source and Pepper disagree, trust the source.
         </div>
         <div className="callout" style={{ marginTop: 12 }}>
           <strong>Found a mistake?</strong> Use the <ReportLink>Report an issue</ReportLink> button (bottom-right of every page) and add a screenshot if it helps.
@@ -98,8 +102,7 @@ export default function About() {
             <div className="eyebrow">Want to keep your notes?</div>
             <p>Download them before the shutdown from <Link href="/notes">My notes</Link> or your <Link href="/profile">profile</Link>. They come as one Markdown file you can open anywhere.</p>
             <p className="faint" style={{ fontSize: ".85rem" }}>
-              You don’t have to wait: you can delete your account and everything in it yourself, any time, from your profile. Progress you made without signing in
-              lives only in your browser; clearing the site’s data in your browser removes it.
+              You don’t have to wait: you can delete your account and everything in it yourself, any time, from your profile. If you never signed in, nothing was saved in the first place.
             </p>
           </div>
         </div>
@@ -110,8 +113,8 @@ export default function About() {
         <div className="grid-2">
           <div className="prose">
             <p>
-              You can read everything without an account. If you don’t sign in, your quiz and practice progress is kept <strong>only in your browser</strong> and
-              never sent to Pepper. If you later sign in, it is copied into your account and removed from the browser.
+              You can read everything without an account. If you don’t sign in, <strong>nothing you do is saved</strong>: quiz answers and practice progress disappear
+              when you refresh or leave. If you sign in partway through, what you did in that visit moves into your account.
             </p>
             <p>Sign-in is limited to <span className="mono">@ds.study.iitm.ac.in</span> Google accounts. For signed-in students Pepper stores only:</p>
             <ul>
@@ -124,11 +127,11 @@ export default function About() {
               you choose to include your DS email. Images are shrunk in your browser before upload, which also strips hidden photo data such as location.
             </p>
             <p>
-              No profile photos, no analytics, no ads, no tracking cookies. There are two cookies: the sign-in session, and a tiny “seen the welcome note” flag so the intro shows only once. Theme and Broken Keyboard preferences
-              are stored in your browser only. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
+              No profile photos, no analytics, no ads, no tracking cookies. The only cookies are the ones that handle signing in. Theme and Broken Keyboard preferences
+              are stored in your browser only. While you’re signed in, unsaved notes and answers are also kept in your browser until they reach your account; signing out clears them. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
             </p>
             <p>
-              You can download everything we hold about you, or permanently delete your account (email, name, notes, tips and progress) any time from your{" "}
+              You can download everything I hold about you, or permanently delete your account (email, name, notes, tips and progress) any time from your{" "}
               <Link href="/profile">profile</Link>.
             </p>
           </div>

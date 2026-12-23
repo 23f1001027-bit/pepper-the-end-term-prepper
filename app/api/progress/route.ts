@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { bad, ensureUserRow, readJson, requireMe } from "@/lib/api";
-import { deleteProgress, deleteProgressPrefix, setProgress, setProgressMany } from "@/lib/store";
+import { bad, readJson, requireMe } from "@/lib/api";
+import { deleteProgress, deleteProgressPrefix, setProgress, setProgressMany, withUserRow } from "@/lib/store";
 import { KEY_RE } from "@/lib/validate";
 
 export async function POST(req: Request) {
@@ -9,22 +9,20 @@ export async function POST(req: Request) {
   const body = await readJson(req, 400_000);
   if (!body) return bad("Invalid JSON");
   if (Array.isArray(body.items)) {
-    // Bulk upload of progress made while signed out (see PepperProvider).
+    // Batched saves: the browser collects changes for a moment and sends them together (see PepperProvider).
     const items = body.items
       .slice(0, 400)
       .filter((it): it is { key: string; value: unknown } =>
         !!it && typeof it === "object" && typeof it.key === "string" && KEY_RE.test(it.key) && it.value !== undefined && JSON.stringify(it.value).length <= 8000);
     const unique = [...new Map(items.map((it) => [it.key, it])).values()];
-    await ensureUserRow(me);
-    await setProgressMany(me.email, unique);
+    await withUserRow(me.email, me.name, () => setProgressMany(me.email, unique));
     return NextResponse.json({ ok: true, saved: unique.length });
   }
   if (JSON.stringify(body).length > 16_000) return bad("Too large");
   const { key, value } = body;
   if (typeof key !== "string" || !KEY_RE.test(key)) return bad("Invalid key");
   if (value === undefined || JSON.stringify(value).length > 8000) return bad("Invalid value");
-  await ensureUserRow(me);
-  const updatedAt = await setProgress(me.email, key, value);
+  const updatedAt = await withUserRow(me.email, me.name, () => setProgress(me.email, key, value));
   return NextResponse.json({ ok: true, updatedAt });
 }
 

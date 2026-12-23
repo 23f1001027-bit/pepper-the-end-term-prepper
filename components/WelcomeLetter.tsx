@@ -1,13 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
-/** Ana's welcome note, written by her (kept word for word). Shown on first visit and at /how-to-use. */
+/** Ana's welcome note, written by her (kept word for word). Lives at /how-to-use. */
 export function WelcomeLetter() {
   return (
     <div className="letter">
       <p className="letter-hi">hi, i&apos;m ana. welcome to pepper (....the end term prepper, heh).</p>
       <p>
         i was making breakfast one morning whilst simultaneously worrying about how the heck i was going to prep for the upcoming end term.
-        i&apos;m in the same boat as most of us - used AI for the assignments and projects (as intended, i believe) and called it a day.
       </p>
       <p>
         then, a silly idea popped in my head and this temporary site was born. vision, brand, design and concept by me. site code by claude.
@@ -44,10 +43,10 @@ export function WelcomeLetter() {
       </p>
       <p>
         oh, and read all the articles relating to the ideation sessions, projects and GAs on{" "}
-        <a href="https://tds.s-anand.net/2026-09/" target="_blank" rel="noopener noreferrer">Anand Sir&apos;s website</a>.
+        <a href="https://talks.s-anand.net/" target="_blank" rel="noopener noreferrer">Anand Sir&apos;s website</a>.
       </p>
       <p>
-        best of luck to you for the <Link href="/#endterm">final boss</Link>, dear peer. the end term exam is spicy, but remember that you&apos;re
+        best of luck to you for the <Link href="/shelf#endterm">final boss</Link>, dear peer. the end term exam is spicy, but remember that you&apos;re
         spicier :D
       </p>
       <p className="letter-ps">(p.s. i wrote this myself, by the way. not ai-generated!)</p>

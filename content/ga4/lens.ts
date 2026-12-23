@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA4 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA4 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "face-review": L(
     "Judging others' work sharpens your own sense of what 'good' looks like.",

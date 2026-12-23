@@ -1,67 +1,71 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { computeAchievements, computeXP, levelFor, type NoteMap, type ProgressMap } from "@/lib/progress";
-import { CONTENT } from "@/content/registry";
+import { OUTLINE } from "@/content/outline.gen";
+import { carryKey, clearPrivate, LEGACY_GUEST, pendingKey, readJSON, writeJSON } from "@/lib/browser";
 
 type User = { email: string; name: string; createdAt: string | null };
+/** Pages are static, so the browser finds out who you are after loading. "error" = signed-in state unknown. */
+type Status = "loading" | "guest" | "member";
 
 type Ctx = {
+  status: Status;
+  /** Definitely signed in / definitely not. Both are false while loading. */
   signedIn: boolean;
+  guest: boolean;
   loaded: boolean;
   error: string | null;
+  /** False while a save is failing and being retried. */
+  online: boolean;
   user: User | null;
   progress: ProgressMap;
   notes: NoteMap;
   xp: number;
   level: ReturnType<typeof levelFor>;
-  setProgress: (key: string, value: unknown) => Promise<void>;
+  setProgress: (key: string, value: unknown) => void;
   clearProgress: (opts: { keys?: string[]; prefix?: string }) => Promise<void>;
-  saveNote: (scope: string, body: string, isPublic: boolean) => Promise<boolean>;
+  saveNote: (scope: string, body: string, isPublic: boolean, quiet?: boolean) => Promise<boolean>;
   deleteNote: (scope: string) => Promise<void>;
   setName: (name: string) => Promise<string | null>;
+  /** Push out unsaved progress and wipe this browser's private copies. Call before signing out. */
+  beforeSignOut: () => Promise<void>;
   toast: (msg: string, icon?: string) => void;
 };
 
 const PepperCtx = createContext<Ctx | null>(null);
 
-/** Signed-out visitors: progress lives only in this browser (never sent anywhere until they sign in). */
-const GUEST_KEY = "pepper-guest-progress";
-function readGuest(): ProgressMap {
-  try {
-    const v = JSON.parse(localStorage.getItem(GUEST_KEY) || "{}");
-    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  } catch {
-    return {};
-  }
-}
-function writeGuest(p: ProgressMap) {
-  try {
-    localStorage.setItem(GUEST_KEY, JSON.stringify(p));
-  } catch {
-    /* storage full or blocked — progress just won't persist */
-  }
+const FLUSH_MS = 4000; // collect a few seconds of clicks into one request (a copy waits in this browser meanwhile)
+const RETRY_MS = [3000, 6000, 12000, 30000];
+
+class ApiError extends Error {
+  constructor(msg: string, public status: number) { super(msg); }
 }
 
-async function api(path: string, method: string, body?: unknown) {
+async function api(path: string, method: string, body?: unknown, keepalive = false) {
   const res = await fetch(path, {
     method,
+    keepalive,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(data.error || `Request failed (${res.status})`, res.status);
   return data;
 }
 
-export function PepperProvider({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
-  const [loaded, setLoaded] = useState(false);
+export function PepperProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<Status>("loading");
   const [error, setError] = useState<string | null>(null);
+  const [online, setOnline] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [progress, setProgressState] = useState<ProgressMap>({});
   const [notes, setNotes] = useState<NoteMap>({});
   const [toastState, setToast] = useState<{ msg: string; icon?: string; id: number } | null>(null);
   const seenAchievements = useRef<Set<string> | null>(null);
+  const loaded = status !== "loading";
+  const signedIn = status === "member";
 
   const toast = useCallback((msg: string, icon?: string) => setToast({ msg, icon, id: Date.now() }), []);
 
@@ -71,45 +75,131 @@ export function PepperProvider({ signedIn, children }: { signedIn: boolean; chil
     return () => clearTimeout(t);
   }, [toastState]);
 
-  useEffect(() => {
-    if (!signedIn) {
-      setProgressState(readGuest());
-      setLoaded(true);
-      return;
-    }
-    let cancelled = false;
-    api("/api/me", "GET")
-      .then(async (d) => {
-        if (cancelled) return;
-        setUser(d.user);
-        const server: ProgressMap = Object.fromEntries(d.progress.map((p: any) => [p.key, { value: p.value, updatedAt: p.updatedAt }]));
-        // Carry over anything done while signed out, then forget the local copy.
-        const guest = readGuest();
-        const carry = Object.entries(guest).filter(([k, v]) => !server[k] || server[k].updatedAt < v.updatedAt);
-        if (carry.length) {
-          try {
-            await api("/api/progress", "POST", { items: carry.map(([key, v]) => ({ key, value: v.value })) });
-            for (const [k, v] of carry) server[k] = v;
-          } catch {
-            /* keep the local copy for next time */
-          }
-        }
-        if (Object.keys(guest).length) localStorage.removeItem(GUEST_KEY);
-        if (cancelled) return;
-        setProgressState(server);
-        setNotes(Object.fromEntries(d.notes.map((n: any) => [n.scope, { body: n.body, isPublic: n.isPublic, updatedAt: n.updatedAt }])));
-        setLoaded(true);
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          setError(e.message);
-          setLoaded(true);
-        }
-      });
-    return () => {
-      cancelled = true;
+  // ---------- Saving progress: queued, batched, retried ----------
+  const email = useRef<string | null>(null);
+  const pending = useRef(new Map<string, unknown>());
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tries = useRef(0);
+  const chain = useRef<Promise<unknown>>(Promise.resolve()); // keeps saves and deletes in order
+
+  /** A copy of what hasn't reached the server yet, so a crash or outage doesn't lose it. */
+  const backup = useCallback(() => {
+    if (email.current) writeJSON(localStorage, pendingKey(email.current), pending.current.size ? Object.fromEntries(pending.current) : null);
+  }, []);
+
+  const flush = useCallback((keepalive = false) => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const batch = [...pending.current].slice(0, 200);
+    if (!email.current || !batch.length) return chain.current;
+    const send = async () => {
+      // Skip anything cleared or changed while we were waiting our turn.
+      const items = batch.filter(([k, v]) => pending.current.get(k) === v).map(([key, value]) => ({ key, value }));
+      if (!items.length) return;
+      try {
+        await api("/api/progress", "POST", { items }, keepalive);
+        for (const it of items) if (pending.current.get(it.key) === it.value) pending.current.delete(it.key);
+        tries.current = 0;
+        setOnline(true);
+        backup();
+        if (pending.current.size) schedule(FLUSH_MS);
+      } catch (e) {
+        const s = (e as ApiError).status;
+        if (s === 401) setToast({ msg: "You've been signed out. Sign in again to keep saving.", icon: "⚠️", id: Date.now() });
+        setOnline(false);
+        schedule(RETRY_MS[Math.min(tries.current++, RETRY_MS.length - 1)]);
+      }
     };
-  }, [signedIn]);
+    // Leaving the page: don't wait in the queue, there's no time.
+    return keepalive ? send() : (chain.current = chain.current.then(send));
+  }, [backup]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const schedule = useCallback((ms: number) => {
+    if (!timer.current) timer.current = setTimeout(() => { timer.current = null; flush(); }, ms);
+  }, [flush]);
+
+  useEffect(() => {
+    const leave = () => { if (document.visibilityState === "hidden") flush(true); };
+    const back = () => { tries.current = 0; flush(); };
+    document.addEventListener("visibilitychange", leave);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("online", back);
+    return () => {
+      document.removeEventListener("visibilitychange", leave);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("online", back);
+    };
+  }, [flush]);
+
+  // ---------- Who am I? ----------
+  const guestProgress = useRef(progress);
+  guestProgress.current = progress;
+  const path = usePathname();
+  const lastPath = useRef(path);
+  const [asks, setAsks] = useState(0);
+  // Coming back from the sign-in page without a full page load: ask again, and bring this visit's progress along.
+  useEffect(() => {
+    if (lastPath.current === "/signin" && path !== "/signin" && !email.current) setAsks((n) => n + 1);
+    lastPath.current = path;
+  }, [path]);
+  useEffect(() => {
+    let cancelled = false;
+    let attempt = 0;
+    const load = () => {
+      api("/api/me", "GET")
+        .then((d) => {
+          if (cancelled) return;
+          // Older versions of Pepper kept guest progress in the browser; "carry" is a guest who is signing in right now.
+          const legacy = readJSON<ProgressMap>(localStorage, LEGACY_GUEST) ?? {};
+          const carried = { ...legacy, ...(readJSON<ProgressMap>(sessionStorage, carryKey) ?? {}), ...guestProgress.current };
+          if (!d.user) {
+            if (asks) return; // still a guest: nothing to change
+            // Mid sign-in (or a failed one): keep what they did. Any other fresh load starts empty.
+            const signing = location.pathname === "/signin";
+            if (!signing) sessionStorage.removeItem(carryKey);
+            setProgressState(signing ? carried : legacy);
+            setStatus("guest");
+            return;
+          }
+          email.current = d.user.email;
+          const map: ProgressMap = Object.fromEntries(d.progress.map((p: any) => [p.key, { value: p.value, updatedAt: p.updatedAt }]));
+          const now = new Date().toISOString();
+          for (const [k, v] of Object.entries(carried)) {
+            if (!map[k] || map[k].updatedAt < v.updatedAt) { map[k] = v; pending.current.set(k, v.value); }
+          }
+          for (const [k, v] of Object.entries(readJSON<Record<string, unknown>>(localStorage, pendingKey(d.user.email)) ?? {})) {
+            map[k] = { value: v, updatedAt: now };
+            pending.current.set(k, v);
+          }
+          backup();
+          localStorage.removeItem(LEGACY_GUEST);
+          sessionStorage.removeItem(carryKey);
+          setUser(d.user);
+          setProgressState(map);
+          setNotes(Object.fromEntries(d.notes.map((n: any) => [n.scope, { body: n.body, isPublic: n.isPublic, updatedAt: n.updatedAt }])));
+          setError(null);
+          setStatus("member");
+          if (pending.current.size) flush();
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          setError(e.message);
+          // Don't pretend someone is a guest because the network blinked: try again.
+          setTimeout(() => !cancelled && load(), Math.min(30_000, 1500 * 2 ** attempt++) * (0.7 + Math.random() * 0.6));
+        });
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [asks]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A guest leaving through the sign-in page takes this visit's progress with them.
+  useEffect(() => {
+    if (status !== "guest") return;
+    const stash = () => {
+      if (location.pathname === "/signin" && Object.keys(guestProgress.current).length) writeJSON(sessionStorage, carryKey, guestProgress.current);
+    };
+    window.addEventListener("pagehide", stash);
+    return () => window.removeEventListener("pagehide", stash);
+  }, [status]);
 
   const xp = useMemo(() => computeXP(progress, notes), [progress, notes]);
   const level = useMemo(() => levelFor(xp), [xp]);
@@ -117,7 +207,7 @@ export function PepperProvider({ signedIn, children }: { signedIn: boolean; chil
   // Celebrate newly unlocked achievements (not the ones you already had on load).
   useEffect(() => {
     if (!loaded) return;
-    const unlocked = computeAchievements(progress, notes, Object.values(CONTENT)).filter((a) => a.unlocked);
+    const unlocked = computeAchievements(progress, notes, Object.values(OUTLINE)).filter((a) => a.unlocked);
     if (!seenAchievements.current) {
       seenAchievements.current = new Set(unlocked.map((a) => a.id));
       return;
@@ -137,51 +227,37 @@ export function PepperProvider({ signedIn, children }: { signedIn: boolean; chil
     prevLevel.current = level.index;
   }, [level.index, level.name, loaded, toast]);
 
-  const setProgress = useCallback(
-    async (key: string, value: unknown) => {
-      const now = new Date().toISOString();
-      if (!signedIn) {
-        setProgressState((p) => {
-          const next = { ...p, [key]: { value, updatedAt: now } };
-          writeGuest(next);
-          return next;
-        });
-        return;
-      }
-      setProgressState((p) => ({ ...p, [key]: { value, updatedAt: now } }));
-      try {
-        await api("/api/progress", "POST", { key, value });
-      } catch (e: any) {
-        toast(`Couldn't save: ${e.message}`, "⚠️");
-      }
-    },
-    [signedIn, toast],
-  );
+  const setProgress = useCallback((key: string, value: unknown) => {
+    setProgressState((p) => ({ ...p, [key]: { value, updatedAt: new Date().toISOString() } }));
+    if (!email.current) return; // guests: in memory only, gone on refresh
+    pending.current.set(key, value);
+    backup();
+    schedule(FLUSH_MS);
+  }, [backup, schedule]);
 
   const clearProgress = useCallback(
     async (opts: { keys?: string[]; prefix?: string }) => {
-      setProgressState((p) => {
-        const n = { ...p };
-        for (const k of Object.keys(n)) {
-          if ((opts.keys && opts.keys.includes(k)) || (opts.prefix && k.startsWith(opts.prefix))) delete n[k];
+      const hit = (k: string) => !!opts.keys?.includes(k) || (!!opts.prefix && k.startsWith(opts.prefix));
+      setProgressState((p) => Object.fromEntries(Object.entries(p).filter(([k]) => !hit(k))));
+      for (const k of [...pending.current.keys()]) if (hit(k)) pending.current.delete(k);
+      backup();
+      if (!email.current) return;
+      const del = async () => {
+        try {
+          await api("/api/progress", "DELETE", opts);
+        } catch (e: any) {
+          toast(`Couldn't reset: ${e.message}`, "⚠️");
         }
-        if (!signedIn) writeGuest(n);
-        return n;
-      });
-      if (!signedIn) return;
-      try {
-        await api("/api/progress", "DELETE", opts);
-      } catch (e: any) {
-        toast(`Couldn't reset: ${e.message}`, "⚠️");
-      }
+      };
+      await (chain.current = chain.current.then(del));
     },
-    [signedIn, toast],
+    [backup, toast],
   );
 
   const saveNote = useCallback(
-    async (scope: string, body: string, isPublic: boolean) => {
+    async (scope: string, body: string, isPublic: boolean, quiet = false) => {
       try {
-        const d = await api("/api/notes", "POST", { scope, text: body, isPublic });
+        const d = await api("/api/notes", "POST", { scope, text: body, isPublic }, quiet && body.length < 50_000);
         setNotes((n) => {
           const next = { ...n };
           if (!body.trim()) delete next[scope];
@@ -190,7 +266,7 @@ export function PepperProvider({ signedIn, children }: { signedIn: boolean; chil
         });
         return true;
       } catch (e: any) {
-        toast(`Note not saved: ${e.message}`, "⚠️");
+        if (!quiet) toast(`Note not saved: ${e.message}`, "⚠️");
         return false;
       }
     },
@@ -218,7 +294,6 @@ export function PepperProvider({ signedIn, children }: { signedIn: boolean; chil
       try {
         const d = await api("/api/account", "PATCH", { name });
         setUser((u) => (u ? { ...u, name: d.name } : u));
-        window.dispatchEvent(new CustomEvent("pepper:name", { detail: d.name }));
         return d.name as string;
       } catch (e: any) {
         toast(e.message, "⚠️");
@@ -228,9 +303,14 @@ export function PepperProvider({ signedIn, children }: { signedIn: boolean; chil
     [toast],
   );
 
+  const beforeSignOut = useCallback(async () => {
+    await flush();
+    if (email.current) clearPrivate(email.current);
+  }, [flush]);
+
   const value: Ctx = {
-    signedIn, loaded, error, user, progress, notes, xp, level,
-    setProgress, clearProgress, saveNote, deleteNote, setName, toast,
+    status, signedIn, guest: status === "guest", loaded, error, online, user, progress, notes, xp, level,
+    setProgress, clearProgress, saveNote, deleteNote, setName, beforeSignOut, toast,
   };
 
   return (

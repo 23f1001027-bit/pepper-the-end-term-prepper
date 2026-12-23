@@ -8,7 +8,7 @@ const QUIPS = [
   "There are 10 kinds of students: those who read the logs, and those who will.",
   "A pinch of revision a day keeps the panic away. 🌶️",
   "Status 418: I'm a teapot. Status you: I'm a legend.",
-  "Embeddings say “exam” and “snacks” are very close in meaning. We agree.",
+  "Embeddings say “exam” and “snacks” are very close in meaning. I agree.",
   "Today's vibe: temperature 0. Calm, focused, deterministic.",
   "Chunk your revision like a good RAG pipeline: small pieces, a little overlap.",
   "Ctrl+S your progress. Ctrl+Z your doubts.",

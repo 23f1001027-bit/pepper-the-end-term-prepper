@@ -1,10 +1,10 @@
 import type { WeekContent } from "../types";
 
-/** Project 1: just its questions (summarised in our own words) and a notes space. */
+/** Project 1: just its questions (summarised in plain words) and a notes space. */
 export const p1: WeekContent = {
   slug: "p1",
   intro: [
-    "Project 1 was a mix of hands-on tasks and live games with classmates. Here you'll find a one-line summary of each, plus a space for your notes.",
+    "Project 1 was a mix of hands-on tasks and live games with classmates. A one-line summary of each question is in Reflections, and there's space for your notes below.",
     "There's no explainer or practice paper for projects. The official page has the real questions.",
   ],
   outcomes: [],

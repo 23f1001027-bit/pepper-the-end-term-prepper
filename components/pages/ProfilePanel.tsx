@@ -4,10 +4,12 @@ import { signOutAction } from "@/app/actions";
 import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
 import { DownloadNotes } from "../DownloadNotes";
+import { clearPrivate } from "@/lib/browser";
+import { ReplayTour } from "../Tour";
 import { SHUTDOWN_LABEL } from "@/lib/dates";
 
 export function ProfilePanel({ email }: { email: string }) {
-  const { user, setName, notes, progress, toast } = usePepper();
+  const { user, beforeSignOut, setName, notes, progress, toast } = usePepper();
   const [name, setNameInput] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState("");
@@ -34,7 +36,7 @@ export function ProfilePanel({ email }: { email: string }) {
     }
     localStorage.removeItem("pepper-bk");
     localStorage.removeItem("pepper-bk-seen");
-    localStorage.removeItem("pepper-guest-progress");
+    if (user) clearPrivate(user.email);
     await signOutAction("/?deleted=1");
   };
 
@@ -50,7 +52,8 @@ export function ProfilePanel({ email }: { email: string }) {
         <div className="eyebrow" style={{ marginTop: 18 }}>Signed in as</div>
         <p className="mono">{email}</p>
         <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn ghost sm" onClick={() => signOutAction("/")}>Sign out</button>
+          <button className="btn ghost sm" onClick={async () => { await beforeSignOut(); await signOutAction("/"); }}>Sign out</button>
+          <ReplayTour />
         </div>
       </div>
 

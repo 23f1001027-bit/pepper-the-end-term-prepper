@@ -1,59 +1,91 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Countdown } from "./Countdown";
 import { ThemeToggle } from "./ThemeToggle";
 import { PepperMark } from "./Logo";
+import { usePepper } from "./PepperProvider";
+import { startTour, TOUR_MENU } from "./Tour";
 
-const NAV = [
-  { href: "/", label: "Shelf", icon: "▦" },
-  { href: "/notes", label: "My notes", icon: "✎" },
-  { href: "/community", label: "Community", icon: "☺", members: true },
-  { href: "/keyboard", label: "Keyboard", icon: "⌨" },
+type Item = { href: string; label: string; icon: string; members?: boolean; tour?: string };
+const MAIN: Item[] = [
+  { href: "/shelf", label: "Shelf", icon: "▦" },
+  { href: "/reflections", label: "Reflections", icon: "❏", tour: "reflections" },
+  { href: "/end-term", label: "End-term practice", icon: "✦", tour: "endterm" },
+  { href: "/notes", label: "My notes", icon: "✎", tour: "notes" },
+];
+const MORE: Item[] = [
+  { href: "/community", label: "Community tips", icon: "☺", members: true },
+  { href: "/keyboard", label: "Broken keyboard", icon: "⌨" },
   { href: "/achievements", label: "Achievements", icon: "★" },
   { href: "/how-to-use", label: "How to use", icon: "☞" },
   { href: "/about", label: "About", icon: "?" },
 ];
 
-export function TopBar({ signedIn, name }: { signedIn: boolean; name: string | null }) {
+export function TopBar() {
+  const { status, signedIn, user } = usePepper();
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const [displayName, setDisplayName] = useState(name);
-  useEffect(() => setOpen(false), [path]);
+  const [open, setOpen] = useState(false); // the whole menu, on small screens
+  const [more, setMore] = useState(false); // the "More" dropdown, on wide ones
+  const moreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setOpen(false); setMore(false); }, [path]);
   useEffect(() => {
-    const on = (e: Event) => setDisplayName((e as CustomEvent).detail);
-    window.addEventListener("pepper:name", on);
-    return () => window.removeEventListener("pepper:name", on);
+    const on = (e: Event) => { const v = (e as CustomEvent).detail; setOpen(!!v); setMore(v === "more"); };
+    const away = (e: Event) => { if (e.isTrusted && !moreRef.current?.contains(e.target as Node) && !document.querySelector(".tour")) setMore(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setMore(false); setOpen(false); } };
+    window.addEventListener(TOUR_MENU, on);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener(TOUR_MENU, on);
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
   }, []);
-  const initials = (displayName ?? "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const active = (href: string) => (href === "/" ? path === "/" || path.startsWith("/w/") : path.startsWith(href));
+  if (path === "/") return null; // the landing page has its own, quieter header
+
+  const initials = (user?.name ?? "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const active = (href: string) => path === href || path.startsWith(href + "/") || (href === "/shelf" && path.startsWith("/w/"));
+  const link = (n: Item) => (
+    <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} data-tour={n.tour}>
+      <span className="nav-icon" aria-hidden>{n.icon}</span>
+      {n.label}
+    </Link>
+  );
+  const moreItems = MORE.filter((n) => signedIn || !n.members);
 
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
-        <Link href="/" className="brand" aria-label="Pepper home">
+        <Link href="/" className="brand" aria-label="Pepper, front page">
           <span className="brand-mark"><PepperMark /></span>
           <span className="brand-text">PEPPER</span>
         </Link>
         <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
-          {NAV.filter((n) => signedIn || !n.members).map((n) => (
-            <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}>
-              <span aria-hidden>{n.icon}</span>
-              {n.label}
-            </Link>
-          ))}
+          {MAIN.map(link)}
+          <div className={`nav-more ${more ? "open" : ""}`} ref={moreRef}>
+            <button type="button" className="nav-more-btn" aria-expanded={more} aria-controls="nav-more" onClick={() => setMore((m) => !m)} data-current={moreItems.some((n) => active(n.href)) || undefined}>
+              More <span aria-hidden>▾</span>
+            </button>
+            <div className="nav-more-list" id="nav-more" data-tour="more">
+              {moreItems.map(link)}
+              <button type="button" onClick={() => { setMore(false); setOpen(false); startTour(); }}>
+                <span className="nav-icon" aria-hidden>↻</span>Replay the tour
+              </button>
+            </div>
+          </div>
         </nav>
         <span className="spacer" />
         <Countdown />
         <ThemeToggle />
         {signedIn ? (
-          <Link href="/profile" className="userchip" title="Your profile">
+          <Link href="/profile" className="userchip" title="Your profile" data-tour="me">
             <span className="av" aria-hidden>{initials}</span>
-            <span className="nm">{displayName}</span>
+            <span className="nm">{user?.name}</span>
           </Link>
         ) : (
-          <Link href="/signin" className="btn sm yellow">Sign in</Link>
+          <Link href={`/signin?next=${encodeURIComponent(path === "/signin" ? "/shelf" : path)}`} className="btn sm yellow signin-link" data-tour="me" style={status === "loading" ? { visibility: "hidden" } : undefined}>Sign in</Link>
         )}
         <button className="iconbtn menu-toggle" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>

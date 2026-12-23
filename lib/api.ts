@@ -2,20 +2,17 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { cleanName, isAllowedEmail } from "./validate";
-import { upsertUser } from "./store";
 
 export type Me = { email: string; name: string };
 
-export async function requireMe(): Promise<Me | NextResponse> {
+export async function currentMe(): Promise<Me | null> {
   const s = await auth();
   const email = s?.user?.email?.toLowerCase();
-  if (!isAllowedEmail(email)) return NextResponse.json({ error: "Sign in with your DS email first." }, { status: 401 });
-  return { email, name: cleanName(s?.user?.name) ?? email.split("@")[0] };
+  return isAllowedEmail(email) ? { email, name: cleanName(s?.user?.name) ?? email.split("@")[0] } : null;
 }
 
-/** Writes need the user row to exist (e.g. a cookie that outlived a DB reset). */
-export async function ensureUserRow(me: Me) {
-  await upsertUser(me.email, me.name);
+export async function requireMe(): Promise<Me | NextResponse> {
+  return (await currentMe()) ?? NextResponse.json({ error: "Sign in with your DS email first." }, { status: 401 });
 }
 
 export async function readJson(req: Request, maxBytes = 16_000): Promise<Record<string, unknown> | null> {

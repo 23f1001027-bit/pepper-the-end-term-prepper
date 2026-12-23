@@ -1,153 +1,71 @@
-import Link from "next/link";
-import { Shelf } from "@/components/Shelf";
-import { BigCountdown } from "@/components/Countdown";
-import { auth } from "@/auth";
-import { ShutdownBanner } from "@/components/Shutdown";
-import { DailyQuip } from "@/components/DailyQuip";
-import { Carlos } from "@/components/Carlos";
-import { cookies } from "next/headers";
-import { WelcomeLetter } from "@/components/WelcomeLetter";
-import { enterPepper } from "./actions";
+import Link from "@/components/Link";
+import { LandingButtons } from "@/components/LandingButtons";
+import { DeletedNotice } from "@/components/DeletedNotice";
+import { PepperMark } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { SHUTDOWN_SHORT } from "@/lib/dates";
 
-const PYQ_URL = "https://btechi.in/pyqs/diploma/tools-in-data-science/end-term-sep-2026-forenoon";
+export const metadata = { title: { absolute: "Pepper, the end-term prepper" } };
 
-export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const session = await auth();
-  const deleted = (await searchParams).deleted === "1";
-  const seenHello = (await cookies()).get("pepper_hello")?.value === "1";
-  if (!seenHello && !deleted) return <Landing />;
+/** The front door: a few notes on a desk and two buttons. The top bar and footer stay out of the way here. */
+export default function Landing() {
   return (
-    <>
-      {deleted && (
-        <div className="wrap" style={{ marginTop: 20 }}>
-          <div className="callout green"><strong>Account deleted.</strong> Your email, name, notes, tips and progress have been permanently removed. Good luck on the end term! 🌶️</div>
+    <div className="desk">
+      <header className="desk-top">
+        <span className="desk-brand"><span className="brand-mark"><PepperMark /></span>Pepper</span>
+        <ThemeToggle />
+      </header>
+
+      <DeletedNotice />
+
+      <div className="desk-notes">
+        <div className="desk-note mint" aria-label="What's inside">
+          <span className="desk-small">what&apos;s inside</span>
+          <ul>
+            <li>weekly explainers</li>
+            <li>reflections</li>
+            <li>end-term practice</li>
+          </ul>
         </div>
-      )}
-      <section className="hero wrap">
-        <div className="hero-paper sheet lined rise">
-          <span className="tape tl" /><span className="tape tr pink" />
-          <div className="hero-name">
-            <span className="hand hero-my">this is</span>
-            <div className="hero-box">
-              <h1 className="pixel hero-title">PEPPER</h1>
-              <span className="tag green hero-t1">by ana × claude</span>
-              <span className="tag hero-t2">think first</span>
-              <span className="tag pink hero-t3">TDS · Sep 2026</span>
-              <span className="tag blue hero-t4">end term prep</span>
-            </div>
-            <p className="mono hero-status"><span className="status-dot" /> studying for 10 Jan 2027 · in person · no GPT allowed</p>
-          </div>
-          <h2 className="hero-line">
-            Spice up your end-term prep <span className="hero-emoji">🌶️</span><br />
-            by thinking it through <span className="squiggle">yourself.</span>
-          </h2>
-          <p className="hero-copy muted">
-            Every GA and project, week by week. A from-zero explainer for each week, every question on its own page,
-            and end-term-style practice papers built around <strong>reasoning, not recall</strong> — with a space for your notes everywhere.
-          </p>
-          <div className="row" style={{ justifyContent: "center" }}>
-            <Link href="#shelf" className="btn">▶ Pick a week</Link>
-            {!session?.user && <Link href="/signin" className="btn ghost">Sign in for notes</Link>}
-            <Link href="/how-to-use" className="btn ghost">How to use</Link>
-            <Link href="/about" className="btn ghost">Read the fine print</Link>
-          </div>
+
+        <div className="desk-note sun">
+          <span className="desk-small">hi, i&apos;m ana —</span>
+          <h1 className="desk-title">Pepper, the end&#8209;term prepper.</h1>
+          <span className="desk-foot mono">TDS · Sep 2026 term</span>
         </div>
-        <figure className="polaroid hero-pol hero-pol-l rise d2" aria-hidden>
-          <span className="tape tc" />
-          <div className="pol-img pol-term"><span className="mono">$ cat notes.md</span><span className="mono">✓ curl -i</span><span className="mono">✓ git push</span></div>
-          <figcaption>week 0, survived</figcaption>
+
+        <figure className="desk-pol" aria-hidden>
+          <span className="desk-tape" />
+          <svg viewBox="0 0 160 150">
+            <rect width="160" height="150" fill="#f7c6d9" />
+            <g transform="translate(80 80) rotate(18)">
+              <path d="M-22 -36 C-40 -10 -34 34 6 52 C20 58 26 50 18 42 C2 26 30 0 22 -34 C16 -46 -14 -48 -22 -36Z" fill="#e5484d" stroke="#161513" strokeWidth="3.5" strokeLinejoin="round" />
+              <path d="M-14 -24 C-22 -4 -18 16 -8 28" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity=".7" />
+              <path d="M-20 -36 C-8 -52 12 -50 20 -36 C12 -30 6 -36 0 -30 C-6 -36 -12 -30 -20 -36Z" fill="#1fa463" stroke="#161513" strokeWidth="3.5" strokeLinejoin="round" />
+              <path d="M0 -46 C0 -58 8 -62 14 -64" stroke="#161513" strokeWidth="5" fill="none" strokeLinecap="round" />
+              <circle cx="-8" cy="-8" r="2.8" fill="#161513" /><circle cx="8" cy="-8" r="2.8" fill="#161513" />
+              <path d="M-5 0 Q0 6 5 0" stroke="#161513" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            </g>
+          </svg>
+          <figcaption className="mono">exam: 10 Jan 2027</figcaption>
         </figure>
-        <figure className="polaroid hero-pol hero-pol-r rise d3" aria-hidden>
-          <span className="tape tc blue" />
-          <div className="pol-img pol-kbd">
-            {"QWERTYUIOP".split("").map((k, i) => <i key={i} className={i === 3 || i === 7 ? "broken" : ""}>{k}</i>)}
-          </div>
-          <figcaption>broken keyboard mode</figcaption>
-        </figure>
-      </section>
 
-      <section className="wrap pyq-wrap">
-        <a className="pyq-card" href={PYQ_URL} target="_blank" rel="noopener noreferrer">
-          <span className="pyq-icon" aria-hidden>📝</span>
-          <span className="pyq-text">
-            <span className="tag red">REAL PAPER</span>
-            <strong className="pyq-title">Try the previous term&apos;s end-term paper</strong>
-            <span className="muted pyq-sub">The real thing, on btechi.in ↗ · an external site, not part of Pepper</span>
-          </span>
-          <span className="pyq-go" aria-hidden>→</span>
-        </a>
-      </section>
-
-      <section className="wrap section" id="shelf">
-        <div className="section-title">
-          <h2>The shelf</h2>
-          <span className="hand muted" style={{ fontSize: "1.3rem" }}>pick a title, press start →</span>
-        </div>
-        <Shelf />
-      </section>
-
-      <section className="wrap section">
-        <div className="section-title"><h2>How a week plays</h2></div>
-        <div className="steps">
-          {[
-            { n: "01", t: "Learn it from zero", d: "Short, plain-words explainers with pictures and one tiny quiz each. Must-knows first; the rest is optional.", c: "yellow" },
-            { n: "02", t: "Revisit every GA question", d: "Each question gets its own page, with a space to write what you took from it.", c: "pink" },
-            { n: "03", t: "Sit a practice paper", d: "A gentle warm-up, then a few exam-style MCQs and MSQs. Short explanations at the end.", c: "blue" },
-            { n: "04", t: "Leave a note", d: "Jot what you learnt next to anything. Keep it private, or share it as a tip for classmates.", c: "green" },
-          ].map((s, i) => (
-            <div key={s.n} className={`step card rise d${i + 1}`}>
-              <span className={`tag ${s.c}`}>STEP {s.n}</span>
-              <h3>{s.t}</h3>
-              <p className="muted">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap section" id="endterm">
-        <div className="boss-panel">
-          <span className="tag red">FINAL BOSS</span>
-          <h2 className="display boss-title">End term · Sun 10 Jan 2027</h2>
-          <BigCountdown />
-          <DailyQuip />
-          <Carlos />
-        </div>
-      </section>
-
-      <section className="wrap section">
-        <div className="grid-2">
-          <div className="callout red">
-            <div className="callout-title">⚠ Not official. Not even official practice.</div>
-            <p>Every explainer and practice question here was <strong>written by Claude, an AI</strong>, at Ana's request, for good ol' self-initiated practice. Nobody from the course team or any expert has checked them, so some may still be wrong. If you doubt an answer, look it up in the docs yourself — <strong>don't ask an AI again</strong>.</p>
-          </div>
-          <div className="callout yellow">
-            <div className="callout-title">✎ Notes are classmates' opinions</div>
-            <p>Shared tips are subjective and unverified. Do your own research, thinking and homework. Don't take anything here as correct just because it's on a nice-looking website.</p>
-          </div>
-        </div>
-      </section>
-
-      <ShutdownBanner />
-    </>
-  );
-}
-
-/** First visit: Ana's note, then into the shelf. */
-function Landing() {
-  return (
-    <div className="wrap narrow-wide about landing">
-      <div className="page-head">
-        <span className="hand muted" style={{ fontSize: "1.4rem" }}>before you start</span>
-        <h1 className="display page-title">Welcome to Pepper 🌶️</h1>
+        <svg className="desk-doodle d-mug" viewBox="0 0 60 60" aria-hidden>
+          <path d="M12 22h28v20a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z M40 27h5a6 6 0 0 1 0 14h-5 M20 8q-4 4 0 8 M30 8q-4 4 0 8" />
+        </svg>
+        <svg className="desk-doodle d-pencil" viewBox="0 0 60 60" aria-hidden>
+          <path d="M10 50l4-14L42 8l10 10-28 28z M14 36l10 10 M37 13l10 10" />
+        </svg>
       </div>
-      <div className="sheet lined about-sheet">
-        <WelcomeLetter />
-      </div>
-      <form action={enterPepper} className="row" style={{ justifyContent: "center", margin: "24px 0 8px" }}>
-        <button type="submit" className="btn yellow">▶ Enter Pepper</button>
-      </form>
-      <p className="faint" style={{ textAlign: "center", fontSize: ".82rem" }}>
-        You&apos;ll see this once. It lives on at <Link href="/how-to-use">How you should use this site</Link>.
+
+      <LandingButtons />
+
+      <p className="desk-fine">
+        <Link href="/how-to-use">a note from ana</Link>
+        <span aria-hidden> · </span>
+        <Link href="/about">fine print</Link>
+        <br />
+        Unofficial, and not checked by the course team. Closes {SHUTDOWN_SHORT}.
       </p>
     </div>
   );

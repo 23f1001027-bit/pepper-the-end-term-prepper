@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePepper } from "../PepperProvider";
 import { K, hasAnswer } from "@/lib/progress";
 import { SECTION_LABEL, TYPE_LABEL } from "./paper";

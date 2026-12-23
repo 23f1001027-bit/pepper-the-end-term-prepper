@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { SHUTDOWN_DATE, SHUTDOWN_LABEL, SHUTDOWN_SHORT } from "@/lib/dates";
 import { usePepper } from "./PepperProvider";

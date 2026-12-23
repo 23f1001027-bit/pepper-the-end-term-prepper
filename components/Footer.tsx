@@ -1,10 +1,14 @@
-import Link from "next/link";
-import { auth } from "@/auth";
+"use client";
+import Link from "@/components/Link";
+import { usePathname } from "next/navigation";
+import { usePepper } from "./PepperProvider";
+import { startTour } from "./Tour";
 import { ReportLink } from "./ReportIssue";
 import { SHUTDOWN_SHORT } from "@/lib/dates";
 
-export async function Footer() {
-  const signedIn = !!(await auth())?.user;
+export function Footer() {
+  const { signedIn } = usePepper();
+  if (usePathname() === "/") return null;
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
@@ -20,11 +24,14 @@ export async function Footer() {
         <div>
           <div className="eyebrow">Pepper</div>
           <ul style={{ listStyle: "none", padding: 0, margin: "8px 0", lineHeight: 2 }}>
-            <li><Link href="/">The shelf</Link></li>
+            <li><Link href="/shelf">The shelf</Link></li>
+            <li><Link href="/reflections">Reflections</Link></li>
+            <li><Link href="/end-term">End-term practice</Link></li>
             <li><Link href="/notes">My notes</Link></li>
             {signedIn && <li><Link href="/community">Community tips</Link></li>}
             <li><Link href="/how-to-use">How you should use this site</Link></li>
             <li><Link href="/about">About & disclaimers</Link></li>
+            <li><button type="button" className="linklike" onClick={startTour}>Replay the tour</button></li>
             <li><ReportLink /></li>
           </ul>
         </div>
@@ -32,6 +39,7 @@ export async function Footer() {
           <div className="eyebrow">Official</div>
           <ul style={{ listStyle: "none", padding: 0, margin: "8px 0", lineHeight: 2 }}>
             <li><a href="https://tds.s-anand.net/2026-09/" target="_blank" rel="noopener noreferrer">TDS course site ↗</a></li>
+            <li><a href="https://talks.s-anand.net/" target="_blank" rel="noopener noreferrer">Anand Sir’s talks ↗</a></li>
             <li><a href="https://discourse.onlinedegree.iitm.ac.in/c/courses/tds-kb/34" target="_blank" rel="noopener noreferrer">TDS Discourse ↗</a></li>
             <li><Link href="/about#privacy">Privacy</Link></li>
           </ul>

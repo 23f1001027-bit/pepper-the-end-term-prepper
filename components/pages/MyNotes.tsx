@@ -1,6 +1,6 @@
 "use client";
 import { NoteView } from "@/components/NoteView";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { describeScope } from "@/lib/scopes";
@@ -30,8 +30,8 @@ export function MyNotes() {
     return (
       <div className="empty-state sheet lined">
         <p className="hand" style={{ fontSize: "1.8rem" }}>No notes yet!</p>
-        <p className="muted">Every week hub, explainer section and GA question has a ✎ note box. Whatever you write there shows up here.</p>
-        <Link href="/" className="btn yellow">Pick a week from the shelf →</Link>
+        <p className="muted">Every week, explainer section and reflection has a ✎ note box. Whatever you write there shows up here.</p>
+        <Link href="/shelf" className="btn yellow">Pick a week from the shelf →</Link>
       </div>
     );
 

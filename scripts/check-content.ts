@@ -3,7 +3,10 @@
  * unique ids, answers that point at real options, valid concept / GA references,
  * sensible marks, sections that come in order. Run: npm run check:content
  */
-import { CONTENT, SHELF } from "../content/registry";
+import { CONTENT, SHELF, conceptSources, sourcesFor } from "../content/registry";
+import { SOURCES } from "../content/sources";
+import { PAPERS, questionsOf } from "../content/endterm";
+import { isFresh } from "./gen-outline";
 
 const errors: string[] = [];
 const warn: string[] = [];
@@ -12,7 +15,7 @@ const err = (w: string, m: string) => errors.push(`[${w}] ${m}`);
 const dup = (ids: string[]) => ids.filter((x, i) => ids.indexOf(x) !== i);
 
 for (const s of SHELF) {
-  if (s.status === "available" && !CONTENT[s.slug]) err(s.slug, "shelf item is 'available' but has no content");
+  if (s.status === "available" && s.slug !== "endterm" && !CONTENT[s.slug]) err(s.slug, "shelf item is 'available' but has no content");
 }
 if (dup(SHELF.map((s) => s.slug)).length) err("shelf", `duplicate slugs: ${dup(SHELF.map((s) => s.slug))}`);
 
@@ -28,12 +31,16 @@ for (const [slug, w] of Object.entries(CONTENT)) {
     if (!c.simple.length) err(slug, `concept ${c.id} needs plain-words text`);
     if (!c.remember.length || c.remember.length > 3) err(slug, `concept ${c.id} needs 1–3 "remember" lines`);
     if (!(c.minutes > 0)) err(slug, `concept ${c.id} needs a reading time`);
+    const src = conceptSources(slug, c.id);
+    if (!src.length) err(slug, `concept ${c.id} cites no sources (content/sources.ts)`);
+    for (const x of src) if (!/^https:\/\//.test(x.url) || !x.label.trim()) err(slug, `concept ${c.id} has a bad source: ${x.url}`);
     if (!c.quiz.length) err(slug, `concept ${c.id} needs at least one quiz`);
     for (const q of c.quiz) {
       if (q.answer < 0 || q.answer >= q.options.length) err(slug, `quiz ${q.id} answer index out of range`);
       if (new Set(q.options).size !== q.options.length) err(slug, `quiz ${q.id} has duplicate options`);
     }
   }
+  for (const id of Object.keys(SOURCES[slug] ?? {})) if (!conceptIds.includes(id)) err(slug, `sources listed for unknown concept ${id}`);
   const isGA = SHELF.find((s) => s.slug === slug)?.kind === "ga";
   for (const id of Object.keys(w.lenses ?? {})) if (!w.gaQuestions.some((q) => q.id === id)) err(slug, `lens for unknown GA ${id}`);
   for (const q of w.gaQuestions) {
@@ -46,6 +53,7 @@ for (const [slug, w] of Object.entries(CONTENT)) {
   for (const p of w.practice) {
     for (const c of p.concepts) if (!conceptIds.includes(c)) err(slug, `practice ${p.id} references unknown concept ${c}`);
     for (const g of p.relatedGA ?? []) if (!gaIds.includes(g)) err(slug, `practice ${p.id} references unknown GA ${g}`);
+    if (!sourcesFor(w, p).length) err(slug, `practice ${p.id} cites no sources`);
     if (!p.explanation.length) err(slug, `practice ${p.id} has no explanation`);
     const opt = p.options.map((o) => o.id);
     if (dup(opt).length) err(slug, `practice ${p.id} duplicate option ids`);
@@ -64,7 +72,24 @@ for (const [slug, w] of Object.entries(CONTENT)) {
   console.log(`${slug}: ${w.concepts.length} concepts, ${quizIds.length} quizzes, ${gaIds.length} GA, ${w.practice.length} practice (${marks} marks); MCQ answers ${JSON.stringify(counts)}`);
 }
 
+if (!isFresh()) err("outline", "content/outline.gen.ts is out of date: run npm run gen");
 for (const m of warn) console.warn("warn:", m);
+// End-term papers
+const etIds = new Set<string>();
+for (const p of PAPERS) {
+  const qs = questionsOf(p);
+  const marks = qs.reduce((n, q) => n + q.marks, 0);
+  if (qs.length !== 30 || marks !== 39) err(p.slug, `has ${qs.length} questions and ${marks} marks, expected 30 and 39`);
+  for (const q of qs) {
+    if (etIds.has(q.id)) err(p.slug, `duplicate id ${q.id}`);
+    etIds.add(q.id);
+    if (!CONTENT[q.week]?.concepts.some((c) => c.id === q.concept)) err(p.slug, `${q.id} points at unknown idea ${q.week}/${q.concept}`);
+    if (q.type === "mcq" ? q.answer.length !== 1 || q.options.length !== 4 : !q.answer.length || q.answer.length === q.options.length || q.options.length !== 5) err(p.slug, `${q.id} has a bad number of options or answers`);
+    if (q.options.some((o) => !o.why.trim() || !o.text.trim())) err(p.slug, `${q.id} has an option without text or a reason`);
+    if (!q.sources.length || q.sources.some((x) => !x || !/^https:\/\//.test(x.url))) err(p.slug, `${q.id} needs a valid source`);
+  }
+}
+
 if (errors.length) {
   for (const e of errors) console.error("✗", e);
   process.exit(1);

@@ -11,7 +11,7 @@ const TABS = [
   {
     t: "Console",
     tip: "A box where you can type JavaScript to ask the page questions.",
-    story: "In the Console you type a question in JavaScript (after the >) and the page answers (after the <). Here we asked for the hidden input's value, then counted items on sale.",
+    story: "In the Console you type a question in JavaScript (after the >) and the page answers (after the <). This one asks for the hidden input's value, then counted items on sale.",
   },
   {
     t: "Network",

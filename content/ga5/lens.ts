@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA5 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA5 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "rag-gauntlet": L(
     "A RAG system is judged as much on what it refuses as on what it answers.",

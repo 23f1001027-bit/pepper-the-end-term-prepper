@@ -23,11 +23,11 @@ export function Countdown() {
   const p = useCountdown();
   const done = p && p.d + p.h + p.m + p.s === 0;
   return (
-    <a className="countdown" href="/#endterm" title="End term: Sunday 10 January 2027 (in person)">
+    <a className="countdown" href="/shelf#endterm" title="End term: Sunday 10 January 2027 (in person)">
       <span className="dot" aria-hidden />
       <span className="lbl">END TERM</span>
       <span className="digits" suppressHydrationWarning>
-        {p ? (done ? "TODAY!" : `${p.d}D ${pad(p.h)}:${pad(p.m)}:${pad(p.s)}`) : "--D --:--:--"}
+        {p ? (done ? "TODAY!" : <>{p.d}D <span className="hms">{pad(p.h)}:{pad(p.m)}<span className="secs">:{pad(p.s)}</span></span></>) : <>--D <span className="hms">--:--<span className="secs">:--</span></span></>}
       </span>
     </a>
   );

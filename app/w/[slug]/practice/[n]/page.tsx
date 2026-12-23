@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { CONTENT, SHELF, shelfItem } from "@/content/registry";
 import { PracticeRunner } from "@/components/practice/Runner";
 
+export const dynamicParams = false;
 export function generateStaticParams() {
   return SHELF.filter((s) => CONTENT[s.slug]).flatMap((s) => CONTENT[s.slug].practice.map((_, i) => ({ slug: s.slug, n: String(i + 1) })));
 }
@@ -22,12 +23,12 @@ export default async function PracticeQ({ params }: { params: Promise<{ slug: st
     <div className="wrap">
       <div className="page-head tight">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href="/">Shelf</Link><span className="sep">/</span>
+          <Link href="/shelf">Shelf</Link><span className="sep">/</span>
           <Link href={`/w/${slug}`}>Week {item.spineNumber}</Link><span className="sep">/</span>
           <Link href={`/w/${slug}/practice`}>Practice paper</Link><span className="sep">/</span><span>Q{num}</span>
         </nav>
       </div>
-      <PracticeRunner key={num} slug={slug} n={num} />
+      <PracticeRunner key={num} slug={slug} n={num} questions={wc.practice} />
     </div>
   );
 }

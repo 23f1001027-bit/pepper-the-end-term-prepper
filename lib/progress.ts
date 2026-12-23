@@ -1,4 +1,4 @@
-import type { WeekContent } from "@/content/types";
+import type { WeekOutline } from "@/content/types";
 
 export type ProgressMap = Record<string, { value: any; updatedAt: string }>;
 export type NoteMap = Record<string, { body: string; isPublic: boolean; updatedAt: string }>;
@@ -9,6 +9,11 @@ export const K = {
   ga: (w: string, q: string) => `ga:${w}:${q}`,
   pq: (w: string, p: string) => `pq:${w}:${p}`,
   paper: (w: string) => `paper:${w}`,
+  /** One end-term practice attempt (answers, timer, result) per paper. */
+  et: (paper: string) => `et:${paper}`,
+  etRough: (paper: string) => `rough:${paper}`,
+  /** The first sign-in tour has been seen. */
+  tour: "tour:done",
   /** Set once a note is typed with the on-screen keyboard. */
   bk: "bk:notes",
 };
@@ -35,6 +40,7 @@ export function computeXP(progress: ProgressMap, notes: NoteMap) {
     else if (k.startsWith("ga:") && val.reviewed) xp += 10;
     else if (k.startsWith("pq:") && hasAnswer(val.answer)) xp += 5;
     else if (k.startsWith("paper:") && val.submittedAt) xp += 50 + 5 * (val.correctCount ?? 0);
+    else if (k.startsWith("et:") && val.best) xp += 100 + 5 * (val.best.correctCount ?? 0);
   }
   for (const n of Object.values(notes)) xp += n.isPublic ? 25 : 15;
   return xp;
@@ -55,37 +61,43 @@ export function hasAnswer(a: unknown) {
   return a !== undefined && a !== null;
 }
 
-export function weekStats(week: WeekContent, progress: ProgressMap) {
+/** Learning progress for a week: explainer, quick checks and the practice paper. Reflections are counted separately. */
+export function weekStats(week: WeekOutline, progress: ProgressMap) {
   const w = week.slug;
   const learnDone = week.concepts.filter((c) => progress[K.learn(w, c.id)]?.value?.done).length;
   const quizzes = week.concepts.flatMap((c) => c.quiz);
-  const quizAnswered = quizzes.filter((q) => progress[K.quiz(w, q.id)]).length;
-  const quizCorrect = quizzes.filter((q) => progress[K.quiz(w, q.id)]?.value?.correct).length;
-  const gaDone = week.gaQuestions.filter((q) => progress[K.ga(w, q.id)]?.value?.reviewed).length;
-  const pqAnswered = week.practice.filter((p) => hasAnswer(progress[K.pq(w, p.id)]?.value?.answer)).length;
+  const quizAnswered = quizzes.filter((q) => progress[K.quiz(w, q)]).length;
+  const quizCorrect = quizzes.filter((q) => progress[K.quiz(w, q)]?.value?.correct).length;
+  const pqAnswered = week.pq.filter((p) => hasAnswer(progress[K.pq(w, p.id)]?.value?.answer)).length;
   const paper = progress[K.paper(w)]?.value;
-  const total = week.concepts.length + quizzes.length + week.gaQuestions.length + week.practice.length;
-  const done = learnDone + quizAnswered + gaDone + pqAnswered;
+  const total = week.concepts.length + quizzes.length + week.pq.length;
+  const done = learnDone + quizAnswered + pqAnswered;
   return {
     learnDone, learnTotal: week.concepts.length,
     quizAnswered, quizCorrect, quizTotal: quizzes.length,
-    gaDone, gaTotal: week.gaQuestions.length,
-    pqAnswered, pqTotal: week.practice.length,
-    paper,
+    pqAnswered, pqTotal: week.pq.length,
+    paper, total,
     pct: total ? done / total : 0,
   };
 }
 
+/** How many of a week's (or project's) GA questions have been reflected on. */
+export function reflectionStats(week: WeekOutline, progress: ProgressMap, notes: NoteMap) {
+  const done = week.ga.filter((q) => progress[K.ga(week.slug, q.id)]?.value?.reviewed).length;
+  const noted = week.ga.filter((q) => notes[`${week.slug}/ga/${q.id}`]).length;
+  return { done, noted, total: week.ga.length };
+}
+
 export type Achievement = { id: string; title: string; desc: string; icon: string; color: string; unlocked: boolean };
 
-export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks: WeekContent[]): Achievement[] {
+export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks: WeekOutline[]): Achievement[] {
   const noteList = Object.values(notes);
   const quizCorrect = Object.entries(progress).filter(([k, v]) => k.startsWith("quiz:") && v.value?.correct).length;
   const papers = Object.entries(progress).filter(([k, v]) => k.startsWith("paper:") && v.value?.submittedAt);
   const bestPaper = Math.max(0, ...papers.map(([, v]) => (v.value.autoMax ? v.value.autoScore / v.value.autoMax : 0)));
   const brokenKeyboard = !!progress[K.bk]?.value?.used;
   const days = new Set([...Object.values(progress), ...noteList].map((v) => v.updatedAt.slice(0, 10)));
-  const anyWeek = (fn: (w: WeekContent) => boolean) => weeks.some(fn);
+  const anyWeek = (fn: (w: WeekOutline) => boolean) => weeks.some(fn);
 
   const a = (id: string, title: string, desc: string, icon: string, color: string, unlocked: boolean): Achievement => ({ id, title, desc, icon, color, unlocked });
   return [
@@ -97,11 +109,13 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
       weeks.some((w) => w.slug === "ga0" && w.concepts.every((c) => progress[K.learn(w.slug, c.id)]?.value?.done))),
     a("quiz-whiz", "Quiz Whiz", "Got 10 mini-quizzes right.", "⚡", "yellow", quizCorrect >= 10),
     a("flawless", "Flawless Run", "Every mini-quiz in a week answered correctly.", "💎", "teal",
-      anyWeek((w) => w.concepts.length > 0 && w.concepts.flatMap((c) => c.quiz).every((q) => progress[K.quiz(w.slug, q.id)]?.value?.correct))),
-    a("completionist", "Completionist", "Reviewed every GA question in a week.", "🗂️", "pink",
-      anyWeek((w) => w.gaQuestions.length > 0 && w.gaQuestions.every((q) => progress[K.ga(w.slug, q.id)]?.value?.reviewed))),
+      anyWeek((w) => w.concepts.length > 0 && w.concepts.flatMap((c) => c.quiz).every((q) => progress[K.quiz(w.slug, q)]?.value?.correct))),
+    a("completionist", "Completionist", "Reflected on every GA question in a week.", "🗂️", "pink",
+      anyWeek((w) => w.ga.length > 0 && w.ga.every((q) => progress[K.ga(w.slug, q.id)]?.value?.reviewed))),
     a("paper-trail", "Paper Trail", "Submitted a full practice paper.", "📝", "blue", papers.length >= 1),
     a("sharpshooter", "Sharpshooter", "Scored 80%+ on the auto-graded part of a paper.", "🎯", "red", bestPaper >= 0.8),
+    a("dress-rehearsal", "Dress Rehearsal", "Finished an end-term practice paper in timed mode.", "⏱️", "pink",
+      Object.entries(progress).some(([k, v]) => k.startsWith("et:") && v.value?.timedDone)),
     a("unbroken", "Broken, Not Beaten", "Wrote a note with the on-screen keyboard in Broken Keyboard Mode.", "⌨️", "lilac", brokenKeyboard),
     a("streak-3", "Three-Day Simmer", "Studied on 3 different days.", "🔥", "orange", days.size >= 3),
   ];

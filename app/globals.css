@@ -360,7 +360,7 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1.5px solid var(--line-2);
 }
-.topbar-inner { display: flex; align-items: center; gap: 10px; height: 60px; }
+.topbar-inner { display: flex; align-items: center; gap: 10px; height: 60px; min-width: 0; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-family: var(--f-pixel); font-weight: 700; font-size: 1.2rem; letter-spacing: 0.02em; }
 .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; background: var(--red); border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--hard); transform: rotate(-6deg); transition: transform .3s; }
 .brand:hover .brand-mark { transform: rotate(8deg) scale(1.06); }

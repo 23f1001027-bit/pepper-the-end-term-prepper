@@ -39,7 +39,7 @@ export function getSql(): Sql {
     const url = connectionString();
     const isLocal = /@(localhost|127\.0\.0\.1)(:|\/)/.test(url) || url.includes("host=/");
     globalForDb.__pepperSql = postgres(url, {
-      max: 3,
+      max: 5, // per server instance; the pooled Neon URL shares real connections between instances
       idle_timeout: 20,
       connect_timeout: 10,
       prepare: false, // safe with pooled (pgbouncer) connection strings such as Neon's
@@ -54,6 +54,10 @@ export function ensureSchema(): Promise<void> {
   if (!globalForDb.__pepperSchema) {
     const sql = getSql();
     globalForDb.__pepperSchema = (async () => {
+      // Every cold start used to run all the DDL below. One cheap look tells us if it's already there.
+      const [{ ok }] = await sql<{ ok: boolean }[]>`
+        select to_regclass('public.progress') is not null and to_regclass('public.report_images') is not null as ok`;
+      if (ok) return;
       await sql`
         create table if not exists users (
           email text primary key,

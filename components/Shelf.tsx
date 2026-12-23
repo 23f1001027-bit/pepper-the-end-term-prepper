@@ -1,11 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SHELF, CONTENT } from "@/content/registry";
+import { SHELF } from "@/content/shelf";
+import { OUTLINE } from "@/content/outline.gen";
 import type { ShelfItem } from "@/content/types";
 import { CoverFront } from "./Covers";
 import { usePepper } from "./PepperProvider";
-import { weekStats } from "@/lib/progress";
+import { reflectionStats, weekStats } from "@/lib/progress";
 
 type Filter = "all" | "ga" | "project" | "exam";
 const GROUP: Record<ShelfItem["kind"], string> = { ga: "Weeks", project: "Projects", exam: "Exams" };
@@ -18,7 +19,16 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 export function Shelf() {
   const router = useRouter();
-  const { progress } = usePepper();
+  const { progress, notes } = usePepper();
+  /** Weeks track learning; projects and the ROE only have reflections. */
+  const pctOf = (slug: string) => {
+    const w = OUTLINE[slug];
+    if (!w) return null;
+    const st = weekStats(w, progress);
+    if (st.total) return st.pct;
+    const r = reflectionStats(w, progress, notes);
+    return r.total ? r.done / r.total : null;
+  };
   const [filter, setFilter] = useState<Filter>("all");
   const items = useMemo(() => SHELF.filter((s) => filter === "all" || s.kind === filter), [filter]);
   const [active, setActive] = useState(0);
@@ -41,10 +51,11 @@ export function Shelf() {
   useEffect(() => center(active), [active, center]);
 
   const item = items[active] ?? items[0];
-  const stats = item && CONTENT[item.slug] ? weekStats(CONTENT[item.slug], progress) : null;
+  const pct = item ? pctOf(item.slug) : null;
 
   const open = (it: ShelfItem) => {
-    if (it.status === "available") router.push(`/w/${it.slug}`);
+    if (it.slug === "endterm") router.push("/end-term");
+    else if (it.status === "available") router.push(`/w/${it.slug}`);
   };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -56,7 +67,7 @@ export function Shelf() {
   useEffect(() => caseRefs.current[active]?.focus({ preventScroll: true }), [active]);
 
   return (
-    <section className="cabinet" aria-label="The shelf: every week, project and exam">
+    <section className="cabinet" data-tour="shelf" aria-label="The shelf: every week, project and exam">
       <div className="cabinet-top">
         <span className="mono cab-label">SHELF / 棚</span>
         <div className="tabs cab-tabs" role="group" aria-label="Filter the shelf">
@@ -74,7 +85,7 @@ export function Shelf() {
           <div className="track-pad" />
           {items.map((it, i) => {
             const isActive = i === active;
-            const st = CONTENT[it.slug] ? weekStats(CONTENT[it.slug], progress) : null;
+            const st = pctOf(it.slug);
             const divider = i > 0 && items[i - 1].kind !== it.kind;
             return (
               <Fragment key={it.slug}>
@@ -99,7 +110,7 @@ export function Shelf() {
                   <span className="spine-kind mono">{it.spineLabel}</span>
                   <span className="spine-title">{it.title}</span>
                   <span className="spine-logo pixel">PPR</span>
-                  {st && <span className="spine-led" style={{ ["--p" as string]: `${Math.round(st.pct * 100)}%` }} />}
+                  {st !== null && <span className="spine-led" style={{ ["--p" as string]: `${Math.round(st * 100)}%` }} />}
                 </span>
                 <span className="front" aria-hidden={!isActive}>
                   <CoverFront item={it} />
@@ -122,10 +133,10 @@ export function Shelf() {
               {item.kind === "ga" ? `WEEK ${item.spineNumber}` : item.kind === "project" ? `PROJECT ${item.spineNumber}` : item.spineLabel} · {item.subtitle}
             </div>
             {item.schedule && <div className="cab-sched mono">{item.schedule}</div>}
-            {stats && (
+            {pct !== null && (
               <div className="cab-progress">
-                <div className="hud-bar sm" style={{ ["--p" as string]: `${Math.round(stats.pct * 100)}%`, ["--c" as string]: "var(--yellow)" }} />
-                <span className="mono">{Math.round(stats.pct * 100)}% cleared</span>
+                <div className="hud-bar sm" style={{ ["--p" as string]: `${Math.round(pct * 100)}%`, ["--c" as string]: "var(--yellow)" }} />
+                <span className="mono">{Math.round(pct * 100)}% cleared</span>
               </div>
             )}
             <div className="cab-actions">

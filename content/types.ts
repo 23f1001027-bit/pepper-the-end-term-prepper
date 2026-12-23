@@ -66,6 +66,9 @@ export type LensPoint = { point: Rich; example: Rich };
 /** Two angles on a GA question: as a student, and in real work. Guesses, not the course's stated aims. */
 export type GALens = { student: LensPoint; world: LensPoint };
 
+/** A page the claim can be checked against. */
+export type Source = { label: string; url: string };
+
 export type Option = { id: string; text: Rich };
 
 type PQBase = {
@@ -79,6 +82,8 @@ type PQBase = {
   options: Option[];
   explanation: Rich[];
   relatedGA?: string[];
+  /** Overrides the sources taken from the question's concepts (content/sources.ts). */
+  sources?: Source[];
 };
 /** One correct option. */
 export type MCQ = PQBase & { type: "mcq"; answer: [string] };
@@ -87,6 +92,14 @@ export type MSQ = PQBase & { type: "msq"; answer: string[] };
 export type PracticeQuestion = MCQ | MSQ;
 
 export type LinkGroup = { group: string; items: { label: string; url: string; note?: string }[] };
+
+/** The light version the browser keeps: ids and titles only (see scripts/gen-outline.ts). */
+export type WeekOutline = {
+  slug: string;
+  concepts: { id: string; title: string; quiz: string[] }[];
+  ga: { id: string; title: string }[];
+  pq: { id: string; topic: string }[];
+};
 
 export type WeekContent = {
   slug: string;

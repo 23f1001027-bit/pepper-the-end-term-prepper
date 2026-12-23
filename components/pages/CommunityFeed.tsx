@@ -1,14 +1,15 @@
 "use client";
 import { NoteView } from "@/components/NoteView";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { describeScope } from "@/lib/scopes";
-import { SHELF, CONTENT } from "@/content/registry";
+import { SHELF, itemName } from "@/content/shelf";
+import { OUTLINE } from "@/content/outline.gen";
 
 type Tip = { scope: string; body: string; author: string; updatedAt: string; mine: boolean };
 
 export function CommunityFeed() {
-  const weeks = SHELF.filter((s) => CONTENT[s.slug]);
+  const weeks = SHELF.filter((s) => OUTLINE[s.slug]);
   const [week, setWeek] = useState<string>("");
   const [tips, setTips] = useState<Tip[] | null>(null);
   const [err, setErr] = useState(false);
@@ -28,7 +29,7 @@ export function CommunityFeed() {
         <button role="tab" aria-selected={week === ""} className={week === "" ? "on" : ""} onClick={() => setWeek("")}>All</button>
         {weeks.map((w) => (
           <button key={w.slug} role="tab" aria-selected={week === w.slug} className={week === w.slug ? "on" : ""} onClick={() => setWeek(w.slug)}>
-            {w.kind === "ga" ? `Week ${w.spineNumber}` : w.title}
+            {itemName(w)}
           </button>
         ))}
       </div>
@@ -37,7 +38,7 @@ export function CommunityFeed() {
       {tips && tips.length === 0 && (
         <div className="empty-state sheet lined">
           <p className="hand" style={{ fontSize: "1.8rem" }}>The board’s empty — be the first!</p>
-          <p className="muted">Write a note on any GA question, then flip the switch to “share as tip”.</p>
+          <p className="muted">Write a note on any question in Reflections, then flip the switch to “share as tip”.</p>
         </div>
       )}
       {tips && tips.length > 0 && (

@@ -20,7 +20,7 @@ export function WatchListVisual() {
       <VizHead
         title="what's next, and how ready it is"
         how={<>Three directions to keep an eye on. The bars are a rough{" "}
-          <Tip tip="Our rough read of how production-ready each area is today. Claims in this area are often from vendors or early papers, so treat them as 'reported'.">maturity guess</Tip>, not a measurement. Then give a shopping agent some money and see what one poisoned page does.</>}
+          <Tip tip="Claude's rough read of how production-ready each area is today. Claims in this area are often from vendors or early papers, so treat them as 'reported'.">maturity guess</Tip>, not a measurement. Then give a shopping agent some money and see what one poisoned page does.</>}
       />
       <div style={{ display: "grid", gap: 6 }}>
         {AREAS.map((a) => (

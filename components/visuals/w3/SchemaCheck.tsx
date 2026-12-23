@@ -48,7 +48,7 @@ export function SchemaCheckVisual() {
       <Toggle on={strict} set={setStrict}>strict structured output (API enforces the schema's shape)</Toggle>
       <div className="vx-cols">
         <div className="vx-box">
-          <span className="vx-h">schema (what we asked for)</span>
+          <span className="vx-h">schema (what was asked for)</span>
           <pre className="vx-code">{`vendor:   string
 amount:   number
 currency: "INR" | "USD"

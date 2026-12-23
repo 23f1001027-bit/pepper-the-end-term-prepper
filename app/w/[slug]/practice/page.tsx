@@ -1,9 +1,15 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
-import { CONTENT, shelfItem } from "@/content/registry";
+import { CONTENT, SHELF, shelfItem } from "@/content/registry";
 import { Palette } from "@/components/practice/Palette";
 import { PaperControls } from "@/components/practice/PaperControls";
+import { SaveNudge } from "@/components/SaveNudge";
 import { minutesFor } from "@/components/practice/paper";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return SHELF.filter((s) => CONTENT[s.slug]?.practice.length).map((s) => ({ slug: s.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -25,7 +31,7 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
     <div className="wrap">
       <div className="page-head">
         <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href="/">Shelf</Link><span className="sep">/</span>
+          <Link href="/shelf">Shelf</Link><span className="sep">/</span>
           <Link href={`/w/${slug}`}>Week {item.spineNumber}</Link><span className="sep">/</span><span>Practice paper</span>
         </nav>
       </div>
@@ -56,13 +62,15 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
           run the command. Don’t ask AI again.</strong>
         </div>
 
+        <SaveNudge what="answers" />
+
         <div className="grid-2 exam-rules">
           <div>
             <h3 className="boxed-title">How it works</h3>
             <ol className="steps-list">
               <li>One question per page. Use the palette to jump around, and ☆ mark anything you want to come back to.</li>
               <li><strong>MCQ</strong>: pick one. <strong>MSQ</strong>: pick every right option — marks only for the exact set.</li>
-              <li>Answers save as you go. Submit when you’re done to see your score and a short explanation for each one.</li>
+              <li>Submit when you’re done to see your score, a short explanation for each answer and its sources. If you’re signed in, answers save as you go.</li>
               <li>The timer is only a guide. Going slower is completely fine.</li>
             </ol>
           </div>

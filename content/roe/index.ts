@@ -1,10 +1,10 @@
 import type { WeekContent } from "../types";
 
-/** The Remote Online Exam: just its questions (summarised in our own words) and a notes space. */
+/** The Remote Online Exam: just its questions (summarised in plain words) and a notes space. */
 export const roe: WeekContent = {
   slug: "roe",
   intro: [
-    "The ROE was a 45-minute online exam built around a maze of tasks and a few playful webcam and audio games. Here's a one-line summary of each part, plus a space for your notes.",
+    "The ROE was a 45-minute online exam built around a maze of tasks and a few playful webcam and audio games. A one-line summary of each part is in Reflections, and there's space for your notes below.",
     "There's no explainer or practice paper here. The official page has the real questions.",
   ],
   outcomes: [],

@@ -165,7 +165,7 @@ function ReportModal({ onClose }: { onClose: () => void }) {
         ) : (
           <form onSubmit={submit}>
             <h2 id="report-title" className="display">Report an issue</h2>
-            <p className="muted report-intro">Spotted a wrong answer, a typo, or something that doesn’t work? Tell us what happened.</p>
+            <p className="muted report-intro">Spotted a wrong answer, a typo, or something that doesn’t work? Tell me what happened.</p>
 
             <fieldset className="report-kinds">
               <legend className="eyebrow">What kind of issue?</legend>

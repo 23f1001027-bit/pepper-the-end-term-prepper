@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA1 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA1 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "vs-code-version": L(
     "Your editor has a command line too, and it can report its own health.",

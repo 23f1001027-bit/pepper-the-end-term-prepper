@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA6 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA6 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "singing-review": L(
     "Some qualities, like 'funny', can only be judged by people, and lots of pairwise votes make that judgement fair.",

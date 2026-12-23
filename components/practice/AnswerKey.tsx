@@ -1,9 +1,11 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { Rich, RichP } from "../Rich";
-import { CONTENT } from "@/content/registry";
+import type { PracticeQuestion, Source } from "@/content/types";
+import { Sources } from "../Sources";
+import { SaveNudge } from "../SaveNudge";
 import { scorePaper, verdict, type Verdict } from "@/lib/scoring";
 import { PaperControls, usePaper } from "./PaperControls";
 import { SECTION_LABEL, TYPE_LABEL } from "./paper";
@@ -14,9 +16,7 @@ const V: Record<Verdict, { label: string; cls: string }> = {
   unanswered: { label: "Not answered", cls: "outline" },
 };
 
-export function AnswerKey({ slug }: { slug: string }) {
-  const wc = CONTENT[slug];
-  const qs = wc.practice;
+export function AnswerKey({ slug, questions: qs, sources, gaTitles }: { slug: string; questions: PracticeQuestion[]; sources: Record<string, Source[]>; gaTitles: Record<string, string> }) {
   const { loaded } = usePepper();
   const { paper, answers } = usePaper(slug, qs);
   const [peek, setPeek] = useState(false);
@@ -54,6 +54,7 @@ export function AnswerKey({ slug }: { slug: string }) {
 
   return (
     <div className="answers">
+      <SaveNudge what="answers" />
       {submitted ? (
         <div className="scorecard">
           <div className="score-big">
@@ -82,7 +83,7 @@ export function AnswerKey({ slug }: { slug: string }) {
             <PaperControls slug={slug} questions={qs} onAnswers />
           </div>
           <p className="faint" style={{ fontSize: ".82rem", marginTop: 10 }}>
-            No negative marking here (we don’t know this term’s rule). MSQs count only when your set of options is exactly right.
+            No negative marking here (I don’t know this term’s rule). MSQs count only when your set of options is exactly right.
           </p>
         </div>
       ) : (
@@ -125,10 +126,11 @@ export function AnswerKey({ slug }: { slug: string }) {
               <div className="ans-why">
                 <div className="eyebrow">Why</div>
                 <RichP items={q.explanation} />
+                <Sources items={sources[q.id] ?? []} />
                 {q.relatedGA?.length ? (
                   <p className="faint" style={{ fontSize: ".85rem" }}>
-                    Related GA: {q.relatedGA.map((g, gi) => (
-                      <span key={g}>{gi ? ", " : ""}<Link href={`/w/${slug}/ga/${g}`}>{wc.gaQuestions.find((x) => x.id === g)?.title ?? g}</Link></span>
+                    Reflect on: {q.relatedGA.map((g, gi) => (
+                      <span key={g}>{gi ? ", " : ""}<Link href={`/reflections/${slug}/${g}`}>{gaTitles[g] ?? g}</Link></span>
                     ))}
                   </p>
                 ) : null}

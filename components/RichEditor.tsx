@@ -59,6 +59,8 @@ export function RichEditor({ initial, onChange, onBlur, placeholder, label, lock
   const onBlurRef = useRef(onBlur);
   onBlurRef.current = onBlur;
 
+  const waiting = useRef<string | null>(null);
+
   const blocked = () => lockedRef.current && !bypass.current;
   const placeholderRef = useRef(placeholder);
   placeholderRef.current = placeholder;
@@ -114,10 +116,17 @@ export function RichEditor({ initial, onChange, onBlur, placeholder, label, lock
   useImperativeHandle(
     setContentRef,
     () => (body: string) => {
-      editor?.commands.setContent(toDoc(body), { emitUpdate: false });
+      if (editor) editor.commands.setContent(toDoc(body), { emitUpdate: false });
+      else waiting.current = body;
     },
     [editor],
   );
+  // The editor starts a moment after the page does. A note that arrived before it must not be dropped.
+  useEffect(() => {
+    if (!editor || waiting.current === null) return;
+    editor.commands.setContent(toDoc(waiting.current), { emitUpdate: false });
+    waiting.current = null;
+  }, [editor]);
 
   useImperativeHandle(
     opsRef,

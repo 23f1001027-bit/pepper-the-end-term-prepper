@@ -1,7 +1,7 @@
 import type { GALens } from "../types";
 import { L } from "../lens";
 
-/** Our guesses at what each GA2 question could be teaching. Not the course team's stated aims. */
+/** Claude's guesses at what each GA2 question could be teaching. Not the course team's stated aims. */
 export const lenses: Record<string, GALens> = {
   "termlog-httpbin": L(
     "curl lets you speak HTTP directly, without an app getting in the way.",
