@@ -156,7 +156,7 @@ export function CoverFront({ item, compact = false }: { item: ShelfItem; compact
   return (
     <div className={`cover ${compact ? "compact" : ""}`} style={{ ["--cbg" as string]: item.colors.bg, ["--cfg" as string]: item.colors.fg, ["--cac" as string]: item.colors.accent }}>
       <div className="cover-banner">
-        <span className="pixel">PEPPER</span>
+        <span className="word">Pepper</span>
         <span>▸ TDS · SEP 26</span>
       </div>
       <div className="cover-art"><Art art={item.art} /></div>

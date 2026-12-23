@@ -8,10 +8,9 @@ import { RichEditor, type EditorOps } from "./RichEditor";
 import { BKToggle, OnScreenKeyboard, useBrokenKeyboard } from "./practice/BrokenKeyboard";
 import { K } from "@/lib/progress";
 import { NOTE_TEXT_MAX, noteText } from "@/lib/richnote";
-import { draftKey, readJSON, writeJSON } from "@/lib/browser";
+import { draftKey, readJSON, writeJSON, type Draft } from "@/lib/browser";
 
 const AUTOSAVE_MS = 10_000;
-type Draft = { body: string; isPublic: boolean; at: string };
 type Status = "idle" | "dirty" | "saving" | "saved" | "retry" | "long";
 const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 

@@ -22,21 +22,16 @@ export function HeatMeter({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Slim "welcome back" strip that sits just under the top bar on every page. */
+/** Level and progress, just under the top bar. The two stay put together while the page scrolls. */
 export function WelcomeStrip() {
-  const { signedIn, loaded, online, progress, notes, user, xp, level } = usePepper();
+  const { signedIn, loaded, online, progress, notes, xp, level } = usePepper();
   const path = usePathname();
   if (path === "/" || path === "/signin") return null;
   const ach = computeAchievements(progress, notes, Object.values(OUTLINE));
   const got = ach.filter((a) => a.unlocked).length;
-  const first = user?.name?.split(" ")[0] ?? "there";
   return (
     <div className="wstrip" aria-label="Your progress">
       <div className="wrap wstrip-inner">
-        <span className="wstrip-hi">
-          <span className="eyebrow">{!loaded ? "Hello" : signedIn ? "Welcome back" : "Guest"}</span>
-          <span className="hand wstrip-name">{!loaded ? "…" : `hey ${signedIn ? first : "there"} 👋`}</span>
-        </span>
         <Link href="/achievements" className="wstrip-heat" title={level.next ? `${level.next.xp - xp} XP to ${level.next.name}` : "Maximum heat"}>
           <span className="mono wstrip-lvl">LV {level.index + 1}/{LEVELS.length}</span>
           <strong className="wstrip-lname">{level.name}</strong>

@@ -26,7 +26,7 @@ export default async function Answers({ params }: { params: Promise<{ slug: stri
           <Link href={`/w/${slug}`}>Week {item.spineNumber}</Link><span className="sep">/</span>
           <Link href={`/w/${slug}/practice`}>Practice paper</Link><span className="sep">/</span><span>Answers</span>
         </nav>
-        <h1 className="display" style={{ fontSize: "clamp(2.2rem,5vw,3.6rem)", margin: "6px 0 0" }}>Answer key & explanations</h1>
+        <h1 className="display" style={{ fontSize: "clamp(1.7rem,4.2vw,2.7rem)", margin: "6px 0 0" }}>Answer key & explanations</h1>
       </div>
       <AnswerKey
         slug={slug}

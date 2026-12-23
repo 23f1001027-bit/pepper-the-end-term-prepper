@@ -1,18 +1,29 @@
 "use client";
 import Link from "@/components/Link";
+import { useRouter } from "next/navigation";
+import { CLOSE_MS, rollIn } from "./Motion";
 import { usePepper } from "./PepperProvider";
 
 export function LandingButtons() {
   const { signedIn, guest, user } = usePepper();
+  const router = useRouter();
+  // Fetch the shelf while the curtain closes, and swap pages only once it's hidden behind it.
+  const go = (e: { preventDefault: () => void }) => {
+    if (!rollIn()) return;
+    e.preventDefault();
+    router.prefetch("/shelf");
+    setTimeout(() => router.push("/shelf"), CLOSE_MS);
+  };
   return (
-    <div className="desk-cta">
-      <div className="desk-btns">
-        <Link href="/shelf" className="desk-btn main">Go to shelf <span aria-hidden>↘</span></Link>
-        {!signedIn && <Link href="/signin?next=/shelf" className="desk-btn">Sign in</Link>}
+    <div className="land-cta">
+      <div className="land-btns">
+        {/* onNavigate skips new-tab clicks, so the curtain only closes when this page is about to change. */}
+        <Link href="/shelf" className="land-btn main" onNavigate={go}>Go to shelf <span aria-hidden>→</span></Link>
+        {!signedIn && <Link href="/signin?next=/shelf" className="land-btn">Sign in</Link>}
       </div>
-      {signedIn && <p className="desk-hint">Welcome back, {user?.name?.split(" ")[0]}. Everything is where you left it.</p>}
-      {guest && <p className="desk-hint">Sign in to save your notes, answers and progress. Without it, nothing is saved.</p>}
-      {!signedIn && !guest && <p className="desk-hint">&nbsp;</p>}
+      <p className="land-hint">
+        {signedIn ? <>Welcome back, {user?.name}. Everything is where you left it.</> : guest ? <>Sign in to save your notes, answers and progress. Without it, nothing is saved.</> : <>&nbsp;</>}
+      </p>
     </div>
   );
 }

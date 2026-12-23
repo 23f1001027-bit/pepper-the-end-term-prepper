@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from "next/navigation";
 import { computeAchievements, computeXP, levelFor, type NoteMap, type ProgressMap } from "@/lib/progress";
 import { OUTLINE } from "@/content/outline.gen";
-import { carryKey, clearPrivate, LEGACY_GUEST, pendingKey, readJSON, writeJSON } from "@/lib/browser";
+import { signOutAction } from "@/app/actions";
+import { carryKey, clearPrivate, drafts, type Draft, LEGACY_GUEST, pendingKey, readJSON, writeJSON } from "@/lib/browser";
 
 type User = { email: string; name: string; createdAt: string | null };
 /** Pages are static, so the browser finds out who you are after loading. "error" = signed-in state unknown. */
@@ -30,7 +31,8 @@ type Ctx = {
   deleteNote: (scope: string) => Promise<void>;
   setName: (name: string) => Promise<string | null>;
   /** Push out unsaved progress and wipe this browser's private copies. Call before signing out. */
-  beforeSignOut: () => Promise<void>;
+  /** Saves whatever is still unsaved, then signs out. Asks first if something would be lost. */
+  leave: () => Promise<void>;
   toast: (msg: string, icon?: string) => void;
 };
 
@@ -303,14 +305,36 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     [toast],
   );
 
-  const beforeSignOut = useCallback(async () => {
-    await flush();
-    if (email.current) clearPrivate(email.current);
-  }, [flush]);
+  const noteMap = useRef(notes);
+  noteMap.current = notes;
+  const leaving = useRef(false);
+  const leave = useCallback(async () => {
+    const who = email.current;
+    if (leaving.current || !who) return;
+    leaving.current = true;
+    try {
+      for (let before = -1; pending.current.size && pending.current.size !== before; ) {
+        before = pending.current.size;
+        await flush();
+      }
+      for (const { key, scope, draft } of drafts(who)) {
+        const stored = noteMap.current[scope];
+        if (stored && draft.at <= stored.updatedAt) continue; // written over on another device: not ours to overwrite
+        if ((await saveNote(scope, draft.body, draft.isPublic, true)) && readJSON<Draft>(localStorage, key)?.at === draft.at) writeJSON(localStorage, key, null);
+      }
+      const left = drafts(who).length + pending.current.size;
+      if (left && !window.confirm("Some of your latest changes couldn't be saved. If you sign out now, they'll be lost. Sign out anyway?")) return;
+      clearPrivate(who);
+      await signOutAction();
+      window.location.assign("/");
+    } finally {
+      leaving.current = false;
+    }
+  }, [flush, saveNote]);
 
   const value: Ctx = {
     status, signedIn, guest: status === "guest", loaded, error, online, user, progress, notes, xp, level,
-    setProgress, clearProgress, saveNote, deleteNote, setName, beforeSignOut, toast,
+    setProgress, clearProgress, saveNote, deleteNote, setName, leave, toast,
   };
 
   return (

@@ -37,18 +37,67 @@ export function Shelf() {
 
   useEffect(() => setActive(0), [filter]);
 
-  const center = useCallback((i: number, smooth = true) => {
+  // Glide the open case to the middle. Cases change width as they open and close, so aim at where it is right now,
+  // frame by frame, instead of at a spot worked out before anything moved.
+  const glide = useRef(0);
+  const center = useCallback((i: number, smooth: boolean) => {
+    cancelAnimationFrame(glide.current);
     const track = trackRef.current;
-    const el = caseRefs.current[i];
-    if (!track || !el) return;
-    // wait a frame for the width transition to start, then centre
-    requestAnimationFrame(() => {
-      const target = el.offsetLeft + 125 - track.clientWidth / 2;
-      track.scrollTo({ left: Math.max(0, target), behavior: smooth ? "smooth" : "auto" });
-    });
+    if (!track) return;
+    const started = performance.now();
+    let x = track.scrollLeft, before = started;
+    const step = (now: number) => {
+      const el = caseRefs.current[i];
+      if (!el) return;
+      const to = Math.max(0, Math.min(track.scrollWidth - track.clientWidth, el.offsetLeft + el.offsetWidth / 2 - track.clientWidth / 2));
+      x = smooth ? x + (to - x) * (1 - Math.exp(-(now - before) / 95)) : to;
+      before = now;
+      track.scrollLeft = x;
+      if (now - started < 600 || Math.abs(to - x) > 0.5) glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
   }, []);
 
-  useEffect(() => center(active), [active, center]);
+  const placed = useRef(false);
+  useEffect(() => {
+    center(active, placed.current && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+    placed.current = true;
+    return () => cancelAnimationFrame(glide.current);
+  }, [active, items, center]);
+
+  // Scrolling over the shelf flicks through the cases. At either end the page takes over again.
+  const cabRef = useRef<HTMLElement>(null);
+  const at = useRef({ active, last: 0 });
+  at.current = { active, last: items.length - 1 };
+  useEffect(() => {
+    const cab = cabRef.current;
+    if (!cab) return;
+    let sum = 0, stepped = 0, event = 0;
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // zooming
+      const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
+      const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+      if (!d) return;
+      const now = performance.now();
+      const { active, last } = at.current;
+      const fresh = now - event > 250; // a new flick, not the tail of the last one
+      event = now;
+      if (d > 0 ? active >= last : active <= 0) {
+        if (!fresh && now - stepped < 500) e.preventDefault(); // don't let the same flick run on into the page
+        sum = 0;
+        return;
+      }
+      e.preventDefault();
+      if (fresh || sum * d < 0) sum = 0;
+      sum += d;
+      if (Math.abs(sum) < 50 || now - stepped < 110) return;
+      sum = 0;
+      stepped = now;
+      setActive((a) => Math.max(0, Math.min(at.current.last, a + Math.sign(d))));
+    };
+    cab.addEventListener("wheel", wheel, { passive: false });
+    return () => cab.removeEventListener("wheel", wheel);
+  }, []);
 
   const item = items[active] ?? items[0];
   const pct = item ? pctOf(item.slug) : null;
@@ -67,7 +116,7 @@ export function Shelf() {
   useEffect(() => caseRefs.current[active]?.focus({ preventScroll: true }), [active]);
 
   return (
-    <section className="cabinet" data-tour="shelf" aria-label="The shelf: every week, project and exam">
+    <section className="cabinet" ref={cabRef} data-tour="shelf" aria-label="The shelf: every week, project and exam">
       <div className="cabinet-top">
         <span className="mono cab-label">SHELF / 棚</span>
         <div className="tabs cab-tabs" role="group" aria-label="Filter the shelf">
@@ -81,7 +130,7 @@ export function Shelf() {
       </div>
 
       <div className="track-wrap">
-        <div className="track" ref={trackRef} onKeyDown={onKey} role="listbox" aria-label="Titles" aria-activedescendant={`case-${item?.slug}`}>
+        <div className="track" ref={trackRef} onKeyDown={onKey} onTouchStart={() => cancelAnimationFrame(glide.current)} role="listbox" aria-label="Titles" aria-activedescendant={`case-${item?.slug}`}>
           <div className="track-pad" />
           {items.map((it, i) => {
             const isActive = i === active;
@@ -151,7 +200,7 @@ export function Shelf() {
         </div>
       )}
       <div className="cabinet-foot mono">
-        <span>← → to browse · Enter to open</span>
+        <span>scroll or ← → to browse · Enter to open</span>
         <span>by ana × claude · unofficial</span>
       </div>
     </section>

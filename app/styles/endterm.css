@@ -63,7 +63,7 @@
 .xm-tools button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 11px; border: 0; border-radius: 9px; background: none; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .xm-tools button:hover { background: var(--paper-2); }
 .xm-tools button[aria-pressed="true"] { background: var(--yellow); color: var(--on-accent); }
-.xm-tools i { font-style: normal; font-family: var(--f-mono); }
+.xm-tools i { font-style: normal; font-family: var(--f-sub); }
 .xm-clock { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; margin-left: 6px; padding: 0 13px; border-radius: 9px; background: #161513; color: #f4c22b; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .xm-clock small { color: #d9d2c0; font-size: .76rem; font-weight: 500; }
 .xm-clock.low { background: var(--stop); color: #fff; } .xm-clock.low small { color: #fff; }
@@ -189,7 +189,7 @@
 .et-filter button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .et-filter button:disabled { opacity: .4; cursor: default; } .et-filter span { font-weight: 400; }
 .et-answers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.et-ans { scroll-margin-top: 80px; padding: 20px 24px; background: var(--paper); border: 1.5px solid var(--line-2); border-radius: 14px; }
+.et-ans { scroll-margin-top: calc(var(--bar) + 20px); padding: 20px 24px; background: var(--paper); border: 1.5px solid var(--line-2); border-radius: 14px; }
 .et-ans > p { max-width: 78ch; }
 .et-ans-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; } .et-ans-head > strong { font-size: 1.15rem; } .et-ans-head .faint { font-size: .86rem; color: var(--ink-2); }
 .et-verdict { padding: 3px 11px; border-radius: 999px; font-size: .84rem; font-weight: 700; background: var(--line); }

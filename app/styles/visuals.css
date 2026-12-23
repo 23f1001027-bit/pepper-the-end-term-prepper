@@ -20,7 +20,7 @@
 .perm-bit { text-align: left; padding: 6px 10px; border-radius: 8px; border: 1.5px dashed var(--line-2); background: var(--paper); cursor: pointer; font-size: .82rem; color: var(--ink-3); transition: all .15s; }
 .perm-bit.on { border: 1.5px solid var(--ink); background: color-mix(in srgb, var(--pc) 22%, var(--paper)); color: var(--ink); font-weight: 600; }
 .perm-out { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.perm-verdict { font-family: var(--f-mono); font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+.perm-verdict { font-family: var(--f-sub); font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
 .perm-verdict.ok { background: color-mix(in srgb, var(--green) 20%, var(--paper)); color: var(--good); }
 .perm-verdict.no { background: color-mix(in srgb, var(--red) 14%, var(--paper)); color: var(--bad); }
 .paths { border-top: 1.5px dashed var(--line-2); padding-top: 12px; }
@@ -37,7 +37,7 @@
 .lunchboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .lunchbox { border: 2px solid var(--line-2); border-radius: 12px; overflow: hidden; opacity: .5; transform: scale(.97); transition: all .3s cubic-bezier(.2,1.4,.4,1); }
 .lunchbox.picked { opacity: 1; transform: none; border-color: var(--ink); box-shadow: 4px 4px 0 var(--hard); }
-.lb-lid { background: var(--teal); color: #fff; font-family: var(--f-mono); font-weight: 700; font-size: .78rem; padding: 8px 12px; }
+.lb-lid { background: var(--teal); color: #fff; font-family: var(--f-sub); font-weight: 700; font-size: .78rem; padding: 8px 12px; }
 .lunchbox.sys .lb-lid { background: var(--ink-2); }
 .lb-items { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px; }
 .lb-items span { background: var(--paper-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 10px; font-size: .82rem; }
@@ -139,7 +139,7 @@
 .msg.asst { background: color-mix(in srgb, var(--yellow) 22%, var(--paper)); font-family: var(--f-mono); font-size: .82rem; animation: pop .3s; }
 .viz-llm .gate { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
 .gate-h { font-size: .66rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
-.gate-verdict { font-family: var(--f-mono); font-size: .8rem; font-weight: 700; }
+.gate-verdict { font-family: var(--f-sub); font-size: .8rem; font-weight: 700; }
 .gate-verdict.ok { color: var(--good); } .gate-verdict.bad { color: var(--bad); }
 .viz-llm > .btn { justify-self: start; }
 
@@ -372,18 +372,18 @@
 .vx-box.good { background: color-mix(in srgb, var(--green) 14%, var(--paper)); border-color: var(--good); }
 .vx-box.bad { background: color-mix(in srgb, var(--red) 10%, var(--paper)); border-color: var(--bad); }
 .vx-box.warn { background: color-mix(in srgb, var(--yellow) 24%, var(--paper)); border-color: var(--ink-3); }
-.vx-h { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); font-family: var(--f-mono); }
+.vx-h { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); font-family: var(--f-sub); }
 .vx-code { font-family: var(--f-mono); font-size: .76rem; background: #161513; color: #f2eee4; border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; margin: 0; line-height: 1.55; }
 .vx-code .hl { background: rgba(244, 194, 43, .28); outline: 1px solid rgba(244, 194, 43, .6); border-radius: 3px; }
 .vx-code .dim { opacity: .45; }
 .vx-code .ok { color: #7ee2a8; } .vx-code .err { color: #ff8a8a; } .vx-code .key { color: #8fb4ff; }
-.vx-pill { display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-mono); font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); white-space: nowrap; }
+.vx-pill { display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-sub); font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); white-space: nowrap; }
 .vx-pill.good { background: var(--green); color: #fff; }
 .vx-pill.bad { background: var(--red); color: #fff; }
 .vx-pill.warn { background: var(--yellow); color: #161513; }
 .vx-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
 .vx-step { border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; background: var(--paper); font-size: .8rem; text-align: center; min-width: 92px; flex: 1 1 92px; transition: background .2s, opacity .2s; display: grid; gap: 2px; align-content: center; }
-.vx-step small { font-family: var(--f-mono); font-size: .62rem; color: var(--ink-2); }
+.vx-step small { font-family: var(--f-sub); font-size: .62rem; color: var(--ink-2); }
 .vx-step.on { background: var(--yellow); color: #161513; }
 .vx-step.off { opacity: .4; border-style: dashed; }
 .vx-step.bad { background: color-mix(in srgb, var(--red) 18%, var(--paper)); }
@@ -392,7 +392,7 @@
 .vx-table-wrap { overflow-x: auto; }
 .vx-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
 .vx-table th, .vx-table td { border-bottom: 1px solid var(--line-2); padding: 5px 8px; text-align: left; vertical-align: top; }
-.vx-table th { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); font-family: var(--f-mono); }
+.vx-table th { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); font-family: var(--f-sub); }
 .vx-table td.win { background: color-mix(in srgb, var(--yellow) 40%, transparent); font-weight: 700; }
 .vx-table td.lost { color: var(--ink-3); text-decoration: line-through; }
 .vx-table td.none { color: var(--ink-3); }
@@ -403,7 +403,7 @@
 .vx-meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
 .vx-log { font-family: var(--f-mono); font-size: .7rem; background: #161513; color: #d9f7d9; border-radius: 8px; padding: 8px 10px; max-height: 160px; overflow: auto; display: grid; gap: 2px; margin: 0; align-content: start; min-height: 60px; }
 .vx-log .err { color: #ff9b9b; font-size: inherit; margin-top: 0; } .vx-log .warn { color: #ffd76a; }
-.vx-big { font-family: var(--f-pixel); font-weight: 700; font-size: 1.6rem; line-height: 1; }
+.vx-big { font-family: var(--f-sub); font-weight: 700; font-size: 1.6rem; line-height: 1; }
 .vx-check { display: flex; gap: 8px; align-items: flex-start; font-size: .84rem; }
 .vx-check .mk { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 700; border: 1.5px solid var(--ink); }
 .vx-check.ok .mk { background: var(--green); color: #fff; }
@@ -415,7 +415,7 @@
 /* ================= Weeks 4–5 extras ================= */
 .vx-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .vx-doc { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 7px 9px; background: var(--paper); font-size: .76rem; line-height: 1.35; transition: transform .25s, background .25s, border-color .25s, opacity .25s; position: relative; }
-.vx-doc b { display: block; font-size: .7rem; font-family: var(--f-mono); margin-bottom: 2px; }
+.vx-doc b { display: block; font-size: .7rem; font-family: var(--f-sub); margin-bottom: 2px; }
 .vx-doc.pick { border-color: var(--ink); background: color-mix(in srgb, var(--green) 16%, var(--paper)); transform: translateY(-2px); box-shadow: 2px 2px 0 var(--hard); }
 .vx-doc.warn { border-color: var(--ink); background: color-mix(in srgb, var(--yellow) 30%, var(--paper)); }
 .vx-doc.bad { border-color: var(--bad); background: color-mix(in srgb, var(--red) 12%, var(--paper)); }
@@ -448,6 +448,6 @@
 .vx-bubble { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 7px 10px; font-size: .8rem; background: var(--paper); max-width: 92%; animation: pop .25s both; }
 .vx-bubble.me { justify-self: end; background: color-mix(in srgb, var(--blue) 14%, var(--paper)); }
 .vx-bubble.bot { justify-self: start; }
-.vx-bubble.sys { justify-self: center; font-family: var(--f-mono); font-size: .7rem; background: var(--paper-2); }
+.vx-bubble.sys { justify-self: center; font-family: var(--f-sub); font-size: .7rem; background: var(--paper-2); }
 @media (prefers-reduced-motion: reduce) { .vx-stage.now { animation: none; } .vx-lane-row { transition: none; } }
 .viz input[type="range"] { accent-color: var(--pink); cursor: pointer; }

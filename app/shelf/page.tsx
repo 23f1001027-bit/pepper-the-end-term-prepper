@@ -21,7 +21,7 @@ export default function ShelfPage() {
           <div className="hero-name">
             <span className="hand hero-my">this is</span>
             <div className="hero-box">
-              <h1 className="pixel hero-title">PEPPER</h1>
+              <h1 className="word hero-title">Pepper</h1>
               <span className="tag green hero-t1">by ana × claude</span>
               <span className="tag hero-t2">think first</span>
               <span className="tag pink hero-t3">TDS · Sep 2026</span>

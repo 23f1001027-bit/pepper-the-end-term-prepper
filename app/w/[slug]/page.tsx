@@ -144,7 +144,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
         <Link href={`/w/${slug}/practice`} className="paper-card">
           <div className="paper-card-l">
             <span className="tag red">AI-GENERATED · NOT OFFICIAL</span>
-            <h3 className="display" style={{ fontSize: "2rem", margin: "10px 0 6px" }}>Week {item.spineNumber} mock end-term</h3>
+            <h3 className="display" style={{ fontSize: "1.5rem", margin: "10px 0 6px" }}>Week {item.spineNumber} mock end-term</h3>
             <p className="muted">{wc.practice.length} questions · {paperMarks} marks · warm-up, then exam-style · MCQ & MSQ · answers at the end</p>
             <span className="btn">Start paper →</span>
           </div>

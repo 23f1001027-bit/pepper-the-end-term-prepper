@@ -24,7 +24,9 @@ const MORE: Item[] = [
 ];
 
 export function TopBar() {
-  const { status, signedIn, user } = usePepper();
+  const { status, signedIn, user, leave } = usePepper();
+  const [bye, setBye] = useState(false);
+  const signOut = async () => { setBye(true); try { await leave(); } finally { setBye(false); } };
   const path = usePathname();
   const [open, setOpen] = useState(false); // the whole menu, on small screens
   const [more, setMore] = useState(false); // the "More" dropdown, on wide ones
@@ -60,9 +62,10 @@ export function TopBar() {
       <div className="wrap topbar-inner">
         <Link href="/" className="brand" aria-label="Pepper, front page">
           <span className="brand-mark"><PepperMark /></span>
-          <span className="brand-text">PEPPER</span>
+          <span className="brand-text word">Pepper</span>
         </Link>
         <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
+          {signedIn && <div className="nav-hello">Welcome back, hey {user?.name} 👋</div>}
           {MAIN.map(link)}
           <div className={`nav-more ${more ? "open" : ""}`} ref={moreRef}>
             <button type="button" className="nav-more-btn" aria-expanded={more} aria-controls="nav-more" onClick={() => setMore((m) => !m)} data-current={moreItems.some((n) => active(n.href)) || undefined}>
@@ -80,10 +83,16 @@ export function TopBar() {
         <Countdown />
         <ThemeToggle />
         {signedIn ? (
-          <Link href="/profile" className="userchip" title="Your profile" data-tour="me">
-            <span className="av" aria-hidden>{initials}</span>
-            <span className="nm">{user?.name}</span>
-          </Link>
+          <>
+            <Link href="/profile" className="userchip" title="Your profile" data-tour="me">
+              <span className="av" aria-hidden>{initials}</span>
+              <span className="nm"><small>Welcome back</small><b>hey {user?.name} 👋</b></span>
+            </Link>
+            <button type="button" className="signout" onClick={signOut} disabled={bye} title="Sign out" aria-label="Sign out">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9.5" /></svg>
+              <span>{bye ? "Saving…" : "Sign out"}</span>
+            </button>
+          </>
         ) : (
           <Link href={`/signin?next=${encodeURIComponent(path === "/signin" ? "/shelf" : path)}`} className="btn sm yellow signin-link" data-tour="me" style={status === "loading" ? { visibility: "hidden" } : undefined}>Sign in</Link>
         )}

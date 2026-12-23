@@ -15,7 +15,8 @@ html { overflow-x: clip; }
   .hero { padding: 22px 0 14px; }
   .hero-paper { padding: 34px 18px 26px; }
   .hero-paper > .tape { scale: .7; }
-  .hero-title { font-size: clamp(3rem, 17vw, 4.4rem); }
+  .hero-title { white-space: nowrap; font-size: clamp(3.2rem, 20.5vw, 7rem); text-shadow: 3px 3px 0 var(--red); }
+  .hero-my { margin-bottom: 12px; }
   .hero-t2, .hero-t4 { display: none; }
   .hero-t1 { left: -12px; } .hero-t3 { right: -12px; }
   .hero-status { margin-top: 16px; }

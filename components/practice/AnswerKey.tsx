@@ -28,7 +28,7 @@ export function AnswerKey({ slug, questions: qs, sources, gaTitles }: { slug: st
     return (
       <div className="card hard sealed">
         <span className="stamp">SEALED</span>
-        <h2 className="display" style={{ fontSize: "2rem" }}>Submit first, then peek.</h2>
+        <h2 className="display" style={{ fontSize: "1.5rem" }}>Submit first, then peek.</h2>
         <p className="muted">The answer key unlocks once you submit — that’s how the real exam feels. You can always retake afterwards.</p>
         <div className="row">
           <Link className="btn ghost" href={`/w/${slug}/practice`}>Back to the paper</Link>

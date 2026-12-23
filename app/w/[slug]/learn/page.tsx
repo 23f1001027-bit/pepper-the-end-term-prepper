@@ -133,7 +133,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             </>
           )}
           <div className="learn-end card hard">
-            <h3 className="display" style={{ fontSize: "1.8rem" }}>That's the week.</h3>
+            <h3 className="display" style={{ fontSize: "1.45rem" }}>That's the week.</h3>
             <p className="muted">Next, try the practice questions, or look back at the GA and jot down what each question taught you.</p>
             <div className="row">
               <Link href={`/w/${slug}/practice`} className="btn yellow">Practice →</Link>

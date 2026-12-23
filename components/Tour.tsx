@@ -78,7 +78,7 @@ export function Tour() {
       if (el && r && r.width > 0) {
         if (!scrolled) {
           scrolled = true;
-          if (!el.closest(".topbar")) window.scrollTo({ top: Math.max(0, r.top + scrollY - 84), behavior: "instant" });
+          if (!el.closest(".topbar")) window.scrollTo({ top: Math.max(0, r.top + scrollY - 120), behavior: "instant" });
         }
         const b = { x: r.left - PAD, y: r.top - PAD, w: r.width + PAD * 2, h: r.height + PAD * 2 };
         const key = JSON.stringify(b);

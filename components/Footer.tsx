@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="footer">
       <div className="wrap footer-grid">
         <div>
-          <div className="pixel" style={{ fontSize: "1.1rem" }}>PEPPER</div>
+          <div className="word" style={{ fontSize: "2rem", lineHeight: 1 }}>Pepper</div>
           <p className="muted" style={{ fontSize: ".9rem", maxWidth: 460 }}>
             An unofficial end-term prep shelf for <em>Tools in Data Science</em> (IIT Madras BS, Sep 2026 term). Concept and design by Ana, a TDS student; code and content by Claude, an AI.
             Not affiliated with, reviewed or endorsed by IIT Madras or the TDS course team.

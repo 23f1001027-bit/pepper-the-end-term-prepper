@@ -9,6 +9,9 @@ function parts(ms: number) {
 }
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Each digit gets the same width: this font's 1 is narrow, and a ticking clock would shuffle about. */
+export const Digits = ({ children }: { children: string }) => <>{[...children].map((c, i) => /[\d-]/.test(c) ? <i key={i} className="dg">{c}</i> : c)}</>;
+
 export function useCountdown() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -27,7 +30,7 @@ export function Countdown() {
       <span className="dot" aria-hidden />
       <span className="lbl">END TERM</span>
       <span className="digits" suppressHydrationWarning>
-        {p ? (done ? "TODAY!" : <>{p.d}D <span className="hms">{pad(p.h)}:{pad(p.m)}<span className="secs">:{pad(p.s)}</span></span></>) : <>--D <span className="hms">--:--<span className="secs">:--</span></span></>}
+        {p ? (done ? "TODAY!" : <>{p.d}D <span className="hms"><Digits>{`${pad(p.h)}:${pad(p.m)}`}</Digits><span className="secs">:<Digits>{pad(p.s)}</Digits></span></span></>) : <>--D <span className="hms">--:--<span className="secs">:--</span></span></>}
       </span>
     </a>
   );
@@ -40,7 +43,7 @@ export function BigCountdown() {
     <div className="bigcd" aria-label="Time left until the end term">
       {cells.map(([l, v]) => (
         <div key={l as string} className="bigcd-cell">
-          <span className="pixel" suppressHydrationWarning>{typeof v === "number" ? pad(v) : v}</span>
+          <span className="pixel" suppressHydrationWarning><Digits>{typeof v === "number" ? pad(v) : String(v)}</Digits></span>
           <small>{l}</small>
         </div>
       ))}

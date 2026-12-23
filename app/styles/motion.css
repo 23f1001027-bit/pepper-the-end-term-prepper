@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Movement: the pepper curtain, and things settling in as you scroll.
+   Transforms and opacity only. The reduced-motion rule in globals.css still wins.
+   ========================================================================== */
+.curtain { position: fixed; inset: 0; z-index: 200; overflow: hidden; color: #fff3dc; }
+.curtain-sheet { position: absolute; inset: 0; background: #e02f20; animation: curtain-up .46s cubic-bezier(.7, 0, .2, 1) both; will-change: transform; }
+.curtain.opening .curtain-sheet { animation: curtain-off .6s cubic-bezier(.7, 0, .2, 1) both; }
+.curtain-wave { position: absolute; left: 0; width: 100%; height: 60px; fill: #e02f20; max-width: none; }
+.curtain-wave.top { bottom: calc(100% - 1px); } .curtain-wave.bottom { top: calc(100% - 1px); }
+@keyframes curtain-up { from { transform: translateY(calc(100% + 60px)); } to { transform: none; } }
+@keyframes curtain-off { from { transform: none; } to { transform: translateY(calc(-100% - 60px)); } }
+.curtain-bit { position: absolute; top: 0; animation: bit-fall 1.25s cubic-bezier(.35, .1, .5, 1) both; will-change: transform; }
+@keyframes bit-fall { from { transform: translateY(-40vh) rotate(0); } to { transform: translateY(125vh) rotate(var(--spin)); } }
+.curtain-mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 24px); animation: mid-in .4s .26s cubic-bezier(.2, 1.4, .4, 1) both; }
+.curtain-mid img { height: clamp(130px, 24vh, 210px); width: auto; transform: rotate(24deg); filter: drop-shadow(0 0 0 #fff3dc) drop-shadow(3px 3px 0 #fff3dc) drop-shadow(-2px -2px 0 #fff3dc); }
+.curtain-mid .word { font-size: clamp(5rem, 17vw, 12rem); line-height: 1; }
+.curtain.opening .curtain-mid { animation: mid-out .45s cubic-bezier(.7, 0, .4, 1) both; }
+@keyframes mid-in { from { transform: scale(.5) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mid-out { to { transform: translateY(-110vh) rotate(-6deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Buttons and cards give a little under the finger. */
+  .btn, .signout, .iconbtn, .land-btn { transition: transform .15s, box-shadow .15s, background-color .15s, color .15s; }
+  .btn:active, .signout:active, .iconbtn:active, .land-btn:active { transform: translate(1px, 1px) scale(.98); }
+  .nav-more.open .nav-more-list, .nav.open { animation: drop-in .18s ease-out; }
+  @keyframes drop-in { from { opacity: 0; translate: 0 -6px; } }
+  .front > .cover { transition: filter .3s; }
+
+  /* The browser ties this to the scroll position itself: no script, and older browsers simply show everything. */
+  @supports (animation-timeline: view()) {
+    .section-title, .concept-head, .refl-card, .gacard, .note-card, .badge, .et-card, .path > *, .outcomes > * {
+      animation: settle linear backwards; animation-timeline: view(); animation-range: entry 0px entry 130px;
+    }
+    @keyframes settle { from { opacity: .15; translate: 0 26px; } }
+  }
+}

@@ -1,6 +1,7 @@
 "use server";
 import { signOut } from "@/auth";
 
-export async function signOutAction(to: string = "/") {
-  await signOut({ redirectTo: to === "/?deleted=1" ? to : "/" });
+/** Ends the session. The caller then loads a fresh page, so nothing in memory still thinks someone is signed in. */
+export async function signOutAction() {
+  await signOut({ redirect: false });
 }

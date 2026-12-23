@@ -22,6 +22,20 @@ export function writeJSON(store: Storage, key: string, value: unknown) {
   }
 }
 
+/** Note text typed in this browser that the server hasn't confirmed yet. */
+export type Draft = { body: string; isPublic: boolean; at: string };
+export function drafts(email: string): { key: string; scope: string; draft: Draft }[] {
+  const start = draftKey(email, "");
+  try {
+    return Object.keys(localStorage).filter((k) => k.startsWith(start)).flatMap((key) => {
+      const draft = readJSON<Draft>(localStorage, key);
+      return draft && typeof draft.body === "string" ? [{ key, scope: key.slice(start.length), draft }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
 /** Removes this account's unsaved drafts and queued progress (shared computers). */
 export function clearPrivate(email: string) {
   try {
