@@ -6,6 +6,7 @@ import { GuestOnly } from "@/components/GuestOnly";
 import { SaveNudge } from "@/components/SaveNudge";
 import { ShutdownBanner } from "@/components/Shutdown";
 import { DailyQuip } from "@/components/DailyQuip";
+import { Safe } from "@/components/SelfHeal";
 import { Carlos } from "@/components/Carlos";
 
 
@@ -103,7 +104,7 @@ export default function ShelfPage() {
           <h2 className="display boss-title">End term · Sun 10 Jan 2027</h2>
           <BigCountdown />
           <DailyQuip />
-          <Carlos />
+          <Safe><Carlos /></Safe>
         </div>
       </section>
 

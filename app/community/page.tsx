@@ -15,6 +15,7 @@ export default async function Community() {
           <strong>Heads up:</strong> these are fellow classmates’ notes — subjective, unofficial and unverified. Use them as hints, not as truth.
           Do your own research, thinking and homework before you rely on anything here in the end-term.
         </div>
+        <p className="muted" style={{ maxWidth: 640, margin: "18px 0 14px" }}>Found a tip useful? Give it a thumbs up so others spot it. Only the totals show, never who voted.</p>
         <ShutdownNote what="community" />
       </div>
       <CommunityFeed />

@@ -183,7 +183,7 @@
   padding: 6px 10px; background: #0d0d0c; color: #f1ede3;
   font-family: var(--f-sub); font-size: .58rem; letter-spacing: .1em; font-weight: 700;
 }
-.cover-banner .word { font-size: 1.15rem; line-height: 1; color: var(--yellow); }
+.cover-banner .word { font-size: 1rem; line-height: 1; color: var(--yellow); }
 .cover-art { flex: 1; position: relative; overflow: hidden; }
 .cover-title { padding: 8px 12px 12px; position: relative; z-index: 2; }
 .cover-kicker { font-size: .6rem; letter-spacing: .16em; font-weight: 700; opacity: .8; }

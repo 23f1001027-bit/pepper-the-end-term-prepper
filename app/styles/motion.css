@@ -13,7 +13,7 @@
 @keyframes bit-fall { from { transform: translateY(-40vh) rotate(0); } to { transform: translateY(125vh) rotate(var(--spin)); } }
 .curtain-mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 24px); animation: mid-in .4s .26s cubic-bezier(.2, 1.4, .4, 1) both; }
 .curtain-mid img { height: clamp(130px, 24vh, 210px); width: auto; transform: rotate(24deg); filter: drop-shadow(0 0 0 #fff3dc) drop-shadow(3px 3px 0 #fff3dc) drop-shadow(-2px -2px 0 #fff3dc); }
-.curtain-mid .word { font-size: clamp(5rem, 17vw, 12rem); line-height: 1; }
+.curtain-mid .word { font-size: clamp(4.4rem, 15vw, 10rem); line-height: 1; }
 .curtain.opening .curtain-mid { animation: mid-out .45s cubic-bezier(.7, 0, .4, 1) both; }
 @keyframes mid-in { from { transform: scale(.5) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes mid-out { to { transform: translateY(-110vh) rotate(-6deg); } }

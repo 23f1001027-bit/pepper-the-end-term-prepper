@@ -32,6 +32,7 @@ export function Footer() {
             <li><Link href="/how-to-use">How you should use this site</Link></li>
             <li><Link href="/about">About & disclaimers</Link></li>
             <li><button type="button" className="linklike" onClick={startTour}>Replay the tour</button></li>
+            <li><Link href="/feedback">Suggest a feature or give feedback</Link></li>
             <li><ReportLink /></li>
           </ul>
         </div>

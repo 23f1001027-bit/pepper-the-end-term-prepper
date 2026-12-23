@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { steady } from "@/lib/db";
 import { currentEmail } from "@/lib/session";
 import { adminEmails, deleteReport, listReports, setReportStatus } from "@/lib/reports";
 
@@ -11,6 +12,9 @@ const KIND_LABEL: Record<string, string> = {
   unclear: "Unclear or typo",
   broken: "Something's broken",
   other: "Other",
+  idea: "Feature idea",
+  feedback: "Feedback",
+  praise: "Something they like",
 };
 
 async function requireAdmin() {
@@ -23,7 +27,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   await requireAdmin();
   const sp = await searchParams;
   const view = sp.view === "done" ? "done" : sp.view === "all" ? "all" : "open";
-  const reports = await listReports(view);
+  const group = sp.group === "feedback" ? "feedback" : "issues";
+  const reports = await steady(() => listReports(view, group));
 
   async function act(formData: FormData) {
     "use server";
@@ -40,10 +45,14 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <div className="wrap">
       <div className="page-head">
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>only visible to admins</span>
-        <h1 className="display page-title">Issue reports</h1>
+        <h1 className="display page-title">{group === "issues" ? "Issue reports" : "Ideas and feedback"}</h1>
+        <div className="tabs" role="tablist" style={{ marginBottom: 8 }}>
+          <a role="tab" aria-selected={group === "issues"} className={group === "issues" ? "on" : ""} href={`/admin/reports?view=${view}`}>Issues</a>
+          <a role="tab" aria-selected={group === "feedback"} className={group === "feedback" ? "on" : ""} href={`/admin/reports?group=feedback&view=${view}`}>Ideas and feedback</a>
+        </div>
         <div className="tabs" role="tablist">
           {(["open", "done", "all"] as const).map((v) => (
-            <a key={v} role="tab" aria-selected={view === v} className={view === v ? "on" : ""} href={`/admin/reports?view=${v}`}>{v}</a>
+            <a key={v} role="tab" aria-selected={view === v} className={view === v ? "on" : ""} href={`/admin/reports?group=${group}&view=${v}`}>{v}</a>
           ))}
         </div>
       </div>

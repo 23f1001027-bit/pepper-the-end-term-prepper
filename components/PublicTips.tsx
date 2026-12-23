@@ -1,9 +1,9 @@
 "use client";
 import { NoteView } from "@/components/NoteView";
 import { useEffect, useState } from "react";
+import { getJSON } from "@/lib/getjson";
 import { usePepper } from "./PepperProvider";
-
-type Tip = { scope: string; body: string; author: string; updatedAt: string; mine: boolean };
+import { TipVotes, type Tip } from "./TipVotes";
 
 export function PublicTips({ scope, refreshKey = 0 }: { scope: string; refreshKey?: number }) {
   const { signedIn } = usePepper();
@@ -13,9 +13,8 @@ export function PublicTips({ scope, refreshKey = 0 }: { scope: string; refreshKe
   useEffect(() => {
     if (!signedIn) return;
     let cancel = false;
-    fetch(`/api/notes/public?scope=${encodeURIComponent(scope)}`)
-      .then((r) => (r.ok ? r.json() : { notes: [] }))
-      .then((d) => !cancel && setTips(d.notes ?? []))
+    getJSON<{ notes: Tip[] }>(`/api/notes/public?scope=${encodeURIComponent(scope)}`)
+      .then((d) => !cancel && setTips(d.notes.sort((a, b) => b.up - b.down - (a.up - a.down))))
       .catch(() => !cancel && setTips([]));
     return () => { cancel = true; };
   }, [scope, signedIn, refreshKey]);
@@ -31,9 +30,10 @@ export function PublicTips({ scope, refreshKey = 0 }: { scope: string; refreshKe
           <p className="tips-warn mono">Classmates' notes — subjective & unverified. Think for yourself.</p>
           <ul className="tips-list">
             {tips.map((t, i) => (
-              <li key={i} className={`tip ${t.mine ? "mine" : ""}`} style={{ ["--r" as string]: `${((i * 37) % 5) - 2}deg` }}>
+              <li key={t.id} className={`tip ${t.mine ? "mine" : ""}`} style={{ ["--r" as string]: `${((i * 37) % 5) - 2}deg` }}>
                 <NoteView body={t.body} />
                 <span className="tip-by hand">— {t.mine ? "you" : t.author}, {new Date(t.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
+                <TipVotes tip={t} />
               </li>
             ))}
           </ul>

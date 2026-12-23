@@ -41,7 +41,7 @@
 .s-pink { --x: -34; --y: 1; --w: 33; --h: 50; --r: 2deg; --b: #ff8fc0; z-index: 2; --torn: polygon(1% 0, 100% 1%, 99% 98%, 0 100%); }
 .s-pink img { height: calc(var(--u) * 47); rotate: 9deg; }
 .s-teal { --x: 0; --y: 4; --w: 42; --h: 35; --r: 4deg; --b: #1fb5a8; z-index: 1; --torn: polygon(0 0, 14% 2%, 30% 0, 47% 2%, 66% 0, 83% 1%, 100% 0, 99% 22%, 100% 44%, 98% 68%, 100% 100%, 82% 98%, 64% 100%, 45% 98%, 27% 100%, 10% 98%, 0 100%, 1% 70%, 0 38%); }
-.s-teal img { width: calc(var(--u) * 38); rotate: -6deg; }
+.s-teal img { width: calc(var(--u) * 30.5); rotate: -6deg; }
 .s-sun { --x: -50; --y: 43; --w: 50; --h: 25; --r: -3deg; --b: #ffcf3a; z-index: 3; --torn: polygon(0 3%, 12% 0, 26% 3%, 41% 0, 57% 2%, 74% 0, 88% 3%, 100% 0, 99% 30%, 100% 64%, 99% 97%, 84% 100%, 66% 97%, 49% 100%, 33% 97%, 16% 100%, 0 98%, 1% 60%); }
 .s-sun img { width: calc(var(--u) * 46); }
 .s-lilac { --x: 1; --y: 35; --w: 33; --h: 31; --r: -5deg; --b: #b7a2ff; z-index: 3; --torn: polygon(0 0, 100% 1%, 100% 99%, 1% 100%); }
@@ -56,7 +56,7 @@
 /* the name */
 .land-title { position: absolute; z-index: 5; left: 50%; bottom: 0; translate: -50% 0; margin: 0; text-align: center; font-weight: 400; pointer-events: none; }
 .land-title .word { display: block; font-size: calc(var(--u) * 38); line-height: .8; color: #e8231c; letter-spacing: .01em; -webkit-text-stroke: calc(var(--u) * 1.7) var(--sheet); paint-order: stroke fill; }
-.land-sub { display: inline-block; margin-top: calc(var(--u) * 1); font-family: var(--f-sub); font-weight: 700; color: var(--pen); font-size: max(17px, calc(var(--u) * 4.6)); line-height: 1.1; rotate: -1.5deg; padding: .1em .5em .16em; background: var(--sheet); border-radius: 99px; }
+.land-sub { display: inline-block; margin-top: calc(var(--u) * 3.6); font-family: var(--f-sub); font-weight: 700; color: var(--pen); font-size: max(17px, calc(var(--u) * 4.6)); line-height: 1.1; rotate: -1.5deg; padding: .1em .5em .16em; background: var(--sheet); border-radius: 99px; }
 
 /* loose bits, some of them hanging over the frame */
 .spill { position: absolute; inset: 0; pointer-events: none; }
@@ -119,7 +119,7 @@
   .s-sun { --x: -45; --y: 36; --w: 52; --h: 26; } .s-lilac { --x: -2; --y: 32; --w: 30; --h: 28; } .snap { --x: 17; --y: 27; --w: 30; --h: 32; }
   .s-cobalt img, .s-pink img { height: 43cqw; } .s-teal img { width: 33cqw; } .s-lilac img { width: 26cqw; }
   .clip { left: 42cqw; top: -8cqw; width: 4.4cqw; }
-  .land-title { bottom: 25cqw; } .wide-br { display: none; } .land-title .word { font-size: 33.5cqw; } .land-sub { font-size: 5.4cqw; }
+  .land-title { bottom: 25cqw; } .wide-br { display: none; } .land-title .word { font-size: 26.6cqw; } .land-sub { font-size: 5.4cqw; }
   .sp-mint { left: -5cqw; top: 13cqw; width: 19cqw; rotate: 20deg; } .sp-pink { right: -7cqw; top: 70cqw; width: 24cqw; }
    .sp-b { left: 44%; right: auto; bottom: 2%; width: 11cqw; } .sp-a, .sp-c { display: none; } .sp-d, .sp-e, .doo-bolt, .doo-loop, .st-4 { display: none; }
   .postmark:not(.two) { display: none; } .postmark.two { left: 60cqw; top: 2cqw; width: 15cqw; }

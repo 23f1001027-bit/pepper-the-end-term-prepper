@@ -3,7 +3,7 @@ import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { SHUTDOWN_DATE, SHUTDOWN_LABEL, SHUTDOWN_SHORT } from "@/lib/dates";
 import { usePepper } from "./PepperProvider";
-import { DownloadNotes } from "./DownloadNotes";
+import { DownloadPdf } from "./DownloadNotes";
 
 function useLeft() {
   const [now, setNow] = useState<number | null>(null);
@@ -35,7 +35,7 @@ export function ShutdownBanner() {
             Why? Pepper exists for one thing, the end term on Sun 10 Jan 2027. After that its job is done, and the TDS course content changes next term anyway.
           </p>
           <div className="row" style={{ gap: 10 }}>
-            {signedIn && <DownloadNotes className="btn yellow" />}
+            {signedIn && <DownloadPdf className="btn yellow" label="Download my notes" />}
             <Link className={`btn ${signedIn ? "ghost on-dark" : "yellow"}`} href="/about#shutdown">Read the details</Link>
           </div>
         </div>
@@ -55,7 +55,6 @@ export function ShutdownBanner() {
 
 /** A short reminder for pages where people create data. */
 export function ShutdownNote({ what = "everything" }: { what?: "notes" | "community" | "signin" | "everything" }) {
-  const { signedIn } = usePepper();
   const text = {
     notes: <>All notes are <strong>permanently deleted</strong> when Pepper shuts down on <strong>{SHUTDOWN_LABEL}</strong>. Download a copy before then if you want to keep them.</>,
     community: <>This board and every public tip are <strong>deleted on {SHUTDOWN_LABEL}</strong>, when Pepper shuts down for good.</>,
@@ -66,7 +65,6 @@ export function ShutdownNote({ what = "everything" }: { what?: "notes" | "commun
     <div className="shutdown-note" role="note">
       <span className="shutdown-note-icon" aria-hidden>⏻</span>
       <p>{text}</p>
-      {what === "notes" && signedIn && <DownloadNotes className="btn sm ghost" />}
     </div>
   );
 }

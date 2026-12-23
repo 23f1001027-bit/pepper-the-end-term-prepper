@@ -2,26 +2,31 @@
 import { NoteView } from "@/components/NoteView";
 import Link from "@/components/Link";
 import { useEffect, useState } from "react";
+import { TipVotes, type Tip } from "@/components/TipVotes";
+import { getJSON } from "@/lib/getjson";
 import { describeScope } from "@/lib/scopes";
 import { SHELF, itemName } from "@/content/shelf";
 import { OUTLINE } from "@/content/outline.gen";
-
-type Tip = { scope: string; body: string; author: string; updatedAt: string; mine: boolean };
 
 export function CommunityFeed() {
   const weeks = SHELF.filter((s) => OUTLINE[s.slug]);
   const [week, setWeek] = useState<string>("");
   const [tips, setTips] = useState<Tip[] | null>(null);
   const [err, setErr] = useState(false);
+  const [asked, setAsked] = useState(0);
+  const [sort, setSort] = useState<"new" | "top">("new");
   useEffect(() => {
     let cancel = false;
     setTips(null);
-    fetch(`/api/notes/public?limit=150${week ? `&prefix=${encodeURIComponent(week)}` : ""}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => !cancel && setTips(d.notes ?? []))
+    setErr(false);
+    getJSON<{ notes: Tip[] }>(`/api/notes/public?limit=150${week ? `&prefix=${encodeURIComponent(week)}` : ""}`)
+      .then((d) => !cancel && setTips(d.notes))
       .catch(() => !cancel && setErr(true));
     return () => { cancel = true; };
-  }, [week]);
+  }, [week, asked]);
+
+  // Ranked by the totals as they loaded, so voting doesn't make cards jump around.
+  const shown = tips && (sort === "top" ? [...tips].sort((a, b) => b.up - b.down - (a.up - a.down)) : tips);
 
   return (
     <div>
@@ -33,7 +38,13 @@ export function CommunityFeed() {
           </button>
         ))}
       </div>
-      {err && <p className="faint">Couldn’t load tips right now.</p>}
+      {tips && tips.length > 1 && (
+        <div className="tabs tip-sort" role="group" aria-label="Order">
+          <button aria-pressed={sort === "new"} className={sort === "new" ? "on" : ""} onClick={() => setSort("new")}>Newest</button>
+          <button aria-pressed={sort === "top"} className={sort === "top" ? "on" : ""} onClick={() => setSort("top")}>Most helpful</button>
+        </div>
+      )}
+      {err && <p className="faint">Couldn’t load tips right now. <button type="button" className="linklike" onClick={() => setAsked((n) => n + 1)}>Try again</button></p>}
       {!tips && !err && <p className="faint">Loading tips…</p>}
       {tips && tips.length === 0 && (
         <div className="empty-state sheet lined">
@@ -41,16 +52,16 @@ export function CommunityFeed() {
           <p className="muted">Write a note on any question in Reflections, then flip the switch to “share as tip”.</p>
         </div>
       )}
-      {tips && tips.length > 0 && (
+      {shown && shown.length > 0 && (
         <div className="board">
-          {tips.map((t, i) => {
+          {shown.map((t, i) => {
             const d = describeScope(t.scope);
             return (
-              <article key={t.scope + t.updatedAt + i} className={`board-tip c${i % 6} ${t.mine ? "mine" : ""}`} style={{ ["--r" as string]: `${((i * 37) % 7) - 3}deg` }}>
+              <article key={t.id} className={`board-tip c${i % 6} ${t.mine ? "mine" : ""}`} style={{ ["--r" as string]: `${((i * 37) % 7) - 3}deg` }}>
                 <span className="pin" aria-hidden />
                 <Link href={d.href} className="board-where mono">{d.label}</Link>
                 <NoteView body={t.body} />
-                <span className="hand board-by">— {t.mine ? "you" : t.author}</span>
+                <div className="board-foot"><span className="hand board-by">— {t.mine ? "you" : t.author}</span><TipVotes tip={t} /></div>
               </article>
             );
           })}

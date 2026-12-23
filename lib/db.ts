@@ -2,10 +2,11 @@ import "server-only";
 import postgres from "postgres";
 
 /**
- * Pepper stores exactly three things per student:
+ * Pepper stores exactly four things per student:
  *   1. their DS email + a display name (users)
  *   2. their notes (notes)
  *   3. their progress — quiz answers, practice attempts, things marked done (progress)
+ *   4. their thumbs up / down on classmates' tips (tip_votes) — only totals are ever shown
  * Nothing else. Deleting the user row cascades to everything.
  *
  * Separately, issue reports (reports + report_images) hold what someone typed and attached when reporting
@@ -41,7 +42,7 @@ export function getSql(): Sql {
     globalForDb.__pepperSql = postgres(url, {
       max: 5, // per server instance; the pooled Neon URL shares real connections between instances
       idle_timeout: 20,
-      connect_timeout: 10,
+      connect_timeout: 6,
       prepare: false, // safe with pooled (pgbouncer) connection strings such as Neon's
       ssl: isLocal || /sslmode=disable/.test(url) ? false : "require",
       onnotice: () => {},
@@ -56,8 +57,11 @@ export function ensureSchema(): Promise<void> {
     globalForDb.__pepperSchema = (async () => {
       // Every cold start used to run all the DDL below. One cheap look tells us if it's already there.
       const [{ ok }] = await sql<{ ok: boolean }[]>`
-        select to_regclass('public.progress') is not null and to_regclass('public.report_images') is not null as ok`;
+        select to_regclass('public.progress') is not null and to_regclass('public.tip_votes') is not null as ok`;
       if (ok) return;
+      await sql.begin(async (sql) => {
+      // Several instances can start at once: let one of them build the tables while the rest wait here.
+      await sql`select pg_advisory_xact_lock(7373)`;
       await sql`
         create table if not exists users (
           email text primary key,
@@ -100,6 +104,18 @@ export function ensureSchema(): Promise<void> {
           updated_at timestamptz not null default now(),
           primary key (email, key)
         )`;
+      // A tip needs a public handle to vote on, since its real key contains the author's email.
+      await sql`alter table notes add column if not exists tip_id uuid not null default gen_random_uuid()`;
+      await sql`create unique index if not exists notes_tip_id on notes (tip_id)`;
+      await sql`
+        create table if not exists tip_votes (
+          tip_id uuid not null references notes(tip_id) on delete cascade,
+          voter text not null references users(email) on delete cascade,
+          value smallint not null check (value in (-1, 1)),
+          primary key (tip_id, voter)
+        )`;
+      await sql`create index if not exists tip_votes_voter on tip_votes (voter)`;
+      });
     })().catch((err) => {
       globalForDb.__pepperSchema = undefined;
       throw err;
@@ -111,4 +127,29 @@ export function ensureSchema(): Promise<void> {
 export async function db() {
   await ensureSchema();
   return getSql();
+}
+
+/** Trouble reaching the database, as opposed to a mistake in what we asked it. */
+const LOST = new Set(["CONNECTION_CLOSED", "CONNECTION_ENDED", "CONNECTION_DESTROYED", "CONNECT_TIMEOUT", "ECONNRESET", "ECONNREFUSED", "EPIPE", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "57P01", "57P02", "57P03", "08000", "08001", "08003", "08006", "53300"]);
+export const isLost = (e: unknown) => LOST.has(String((e as { code?: string })?.code ?? ""));
+
+/**
+ * Runs database work and, if the connection drops (Neon waking up, a restart, a network blink), starts a fresh
+ * connection and tries again. Everything passed in here is safe to run twice: reads, upserts and deletes.
+ */
+export async function steady<T>(work: () => Promise<T>): Promise<T> {
+  const began = Date.now();
+  for (let attempt = 0; ; attempt++) {
+    const used = globalForDb.__pepperSql;
+    try {
+      return await work();
+    } catch (e) {
+      if (!isLost(e) || attempt >= 3 || Date.now() - began > 8000) throw e;
+      if (used && globalForDb.__pepperSql === used) {
+        globalForDb.__pepperSql = undefined;
+        used.end({ timeout: 1 }).catch(() => {});
+      }
+      await new Promise((r) => setTimeout(r, 200 * 3 ** attempt + Math.random() * 150));
+    }
+  }
 }

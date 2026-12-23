@@ -14,8 +14,8 @@ const steps = (signedIn: boolean): Step[] => [
   { target: "shelf", title: "This is the shelf", body: <>Every week is a case. Tap one to pull it out, or use ← → on a keyboard, then press <b>Play</b>. Go on, it works right now.</> },
   { target: "reflections", menu: "main", title: "Reflections", body: <>Every GA, project and ROE question lives here. Open one and write down what it taught you.</> },
   { target: "endterm", menu: "main", title: "End-term practice", body: <>Three scenario papers. Take your time in practice mode, or race the clock in exam mode.</> },
-  { target: "notes", menu: "main", title: "Your notes", body: <>There’s a note box on every page, and this collects them all. Notes autosave every 10 seconds while you type.</> },
-  { target: "more", menu: "more", title: "The extras", body: <>Rehearse on a broken keyboard, collect achievements{signedIn ? ", read classmates’ tips" : ""}, or replay this tour whenever you like.</> },
+  { target: "notes", menu: "main", title: "Your notes", body: <>There’s a note box on every page, and this collects them all, ready to print as a PDF. Notes autosave every 10 seconds while you type.</> },
+  { target: "more", menu: "more", title: "The extras", body: <>Rehearse on a broken keyboard, collect achievements{signedIn ? ", read and rate classmates’ tips" : ""}, or replay this tour whenever you like.</> },
   signedIn
     ? { target: "me", title: "That’s you", body: <>Change your name, download your notes or delete your account here. Everything you do is saved from now on.</> }
     : { target: "me", title: "Sign in to keep things", body: <>You can read everything as a guest, but nothing you do is saved until you sign in.</> },

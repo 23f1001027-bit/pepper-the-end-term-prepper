@@ -1,8 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 
-export const themeScript = `(function(){try{var t=localStorage.getItem('pepper-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})()`;
-
 export function ThemeToggle() {
   const [theme, setTheme] = useState<string | null>(null);
   useEffect(() => setTheme(document.documentElement.dataset.theme ?? "light"), []);

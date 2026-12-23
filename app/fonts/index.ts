@@ -1,10 +1,10 @@
-import { Space_Mono } from "next/font/google";
+import { Hanken_Grotesk, Space_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
-/** Sketch Book: only the letters of the word "Pepper" are in this file, so don't set anything else in it. */
-const word = localFont({ src: "./sketch-book.woff2", variable: "--font-word", display: "swap" });
-/** Everything you read. Drawn a touch small, so it's scaled up to sit level with the rest. */
-const body = localFont({ src: "./moonbeams-sans.woff2", variable: "--font-body", display: "swap", declarations: [{ prop: "size-adjust", value: "105%" }] });
+/** Slabthing: only the letters of the word "Pepper" are in this file, so don't set anything else in it. */
+const word = localFont({ src: "./slabthing.woff2", variable: "--font-word", display: "swap" });
+/** Everything you read. The notes PDF uses the same family (public/fonts). */
+const body = Hanken_Grotesk({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-body", display: "swap" });
 /** Headings, labels, buttons and numbers. */
 const sub = localFont({ src: "./type-light-sans.woff2", variable: "--font-sub", display: "swap" });
 /** Code only: telling 0 from O and lining up columns matters in these questions. */

@@ -2,14 +2,17 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { computeAchievements, computeXP, levelFor, type NoteMap, type ProgressMap } from "@/lib/progress";
+import { computeAchievements, computeXP, levelFor, NO_COMMUNITY, type CommunityStats, type NoteMap, type ProgressMap } from "@/lib/progress";
 import { OUTLINE } from "@/content/outline.gen";
 import { signOutAction } from "@/app/actions";
+import { HEAL_EVENT } from "@/lib/boot";
 import { carryKey, clearPrivate, drafts, type Draft, LEGACY_GUEST, pendingKey, readJSON, writeJSON } from "@/lib/browser";
 
 type User = { email: string; name: string; createdAt: string | null };
 /** Pages are static, so the browser finds out who you are after loading. "error" = signed-in state unknown. */
 type Status = "loading" | "guest" | "member";
+
+export type Votes = { up: number; down: number; my: number };
 
 type Ctx = {
   status: Status;
@@ -30,15 +33,18 @@ type Ctx = {
   saveNote: (scope: string, body: string, isPublic: boolean, quiet?: boolean) => Promise<boolean>;
   deleteNote: (scope: string) => Promise<void>;
   setName: (name: string) => Promise<string | null>;
-  /** Push out unsaved progress and wipe this browser's private copies. Call before signing out. */
   /** Saves whatever is still unsaved, then signs out. Asks first if something would be lost. */
   leave: () => Promise<void>;
+  community: CommunityStats;
+  /** Thumbs up (1), down (-1) or taken back (0) on a classmate's tip. Resolves to the new totals, or null if it failed. */
+  vote: (id: string, value: number) => Promise<Votes | null>;
   toast: (msg: string, icon?: string) => void;
 };
 
 const PepperCtx = createContext<Ctx | null>(null);
 
 const FLUSH_MS = 4000; // collect a few seconds of clicks into one request (a copy waits in this browser meanwhile)
+const healedKey = "pepper-healed";
 const RETRY_MS = [3000, 6000, 12000, 30000];
 
 class ApiError extends Error {
@@ -49,6 +55,7 @@ async function api(path: string, method: string, body?: unknown, keepalive = fal
   const res = await fetch(path, {
     method,
     keepalive,
+    signal: keepalive ? undefined : AbortSignal.timeout(20_000), // a request that hangs counts as failed, so it gets retried
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -64,6 +71,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [progress, setProgressState] = useState<ProgressMap>({});
   const [notes, setNotes] = useState<NoteMap>({});
+  const [community, setCommunity] = useState<CommunityStats>(NO_COMMUNITY);
   const [toastState, setToast] = useState<{ msg: string; icon?: string; id: number } | null>(null);
   const seenAchievements = useRef<Set<string> | null>(null);
   const loaded = status !== "loading";
@@ -156,7 +164,9 @@ export function PepperProvider({ children }: { children: ReactNode }) {
           if (!d.user) {
             if (asks) return; // still a guest: nothing to change
             // Mid sign-in (or a failed one): keep what they did. Any other fresh load starts empty.
-            const signing = location.pathname === "/signin";
+            const healed = sessionStorage.getItem(healedKey);
+            sessionStorage.removeItem(healedKey);
+            const signing = location.pathname === "/signin" || !!healed;
             if (!signing) sessionStorage.removeItem(carryKey);
             setProgressState(signing ? carried : legacy);
             setStatus("guest");
@@ -178,6 +188,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
           setUser(d.user);
           setProgressState(map);
           setNotes(Object.fromEntries(d.notes.map((n: any) => [n.scope, { body: n.body, isPublic: n.isPublic, updatedAt: n.updatedAt }])));
+          setCommunity(d.community ?? NO_COMMUNITY);
           setError(null);
           setStatus("member");
           if (pending.current.size) flush();
@@ -199,8 +210,11 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     const stash = () => {
       if (location.pathname === "/signin" && Object.keys(guestProgress.current).length) writeJSON(sessionStorage, carryKey, guestProgress.current);
     };
+    // If Pepper has to restart itself, a guest's answers come back with the page.
+    const heal = () => { writeJSON(sessionStorage, carryKey, guestProgress.current); sessionStorage.setItem(healedKey, "1"); };
     window.addEventListener("pagehide", stash);
-    return () => window.removeEventListener("pagehide", stash);
+    window.addEventListener(HEAL_EVENT, heal);
+    return () => { window.removeEventListener("pagehide", stash); window.removeEventListener(HEAL_EVENT, heal); };
   }, [status]);
 
   const xp = useMemo(() => computeXP(progress, notes), [progress, notes]);
@@ -209,7 +223,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
   // Celebrate newly unlocked achievements (not the ones you already had on load).
   useEffect(() => {
     if (!loaded) return;
-    const unlocked = computeAchievements(progress, notes, Object.values(OUTLINE)).filter((a) => a.unlocked);
+    const unlocked = computeAchievements(progress, notes, Object.values(OUTLINE), community).filter((a) => a.unlocked);
     if (!seenAchievements.current) {
       seenAchievements.current = new Set(unlocked.map((a) => a.id));
       return;
@@ -220,7 +234,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
         toast(`Achievement unlocked: ${a.title}`, a.icon);
       }
     }
-  }, [progress, notes, loaded, toast]);
+  }, [progress, notes, community, loaded, toast]);
 
   const prevLevel = useRef<number | null>(null);
   useEffect(() => {
@@ -291,6 +305,20 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     [toast],
   );
 
+  const vote = useCallback(
+    async (id: string, value: number) => {
+      try {
+        const { cast, ...votes } = (await api("/api/notes/vote", "POST", { id, value })) as Votes & { cast: number };
+        setCommunity((c) => ({ ...c, cast }));
+        return votes;
+      } catch (e) {
+        toast((e as Error).message, "⚠️");
+        return null;
+      }
+    },
+    [toast],
+  );
+
   const setName = useCallback(
     async (name: string) => {
       try {
@@ -334,7 +362,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     status, signedIn, guest: status === "guest", loaded, error, online, user, progress, notes, xp, level,
-    setProgress, clearProgress, saveNote, deleteNote, setName, leave, toast,
+    setProgress, clearProgress, saveNote, deleteNote, setName, leave, toast, community, vote,
   };
 
   return (

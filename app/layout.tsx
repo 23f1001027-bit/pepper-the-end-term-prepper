@@ -3,6 +3,7 @@ import { fontClasses } from "./fonts";
 import "./globals.css";
 import "./styles/shelf.css";
 import "./styles/pages.css";
+import "./styles/evidence.css";
 import "./styles/visuals.css";
 import "./styles/desk.css";
 import "./styles/endterm.css";
@@ -16,7 +17,8 @@ import { PepperProvider } from "@/components/PepperProvider";
 import { PageMotion, PepperCurtain } from "@/components/Motion";
 import { Tour } from "@/components/Tour";
 import { ReportButton } from "@/components/ReportIssue";
-import { themeScript } from "@/components/ThemeToggle";
+import { Safe } from "@/components/SelfHeal";
+import { healScript, themeScript } from "@/lib/boot";
 
 export const metadata: Metadata = {
   title: { default: "Pepper — TDS end-term prep", template: "%s · Pepper" },
@@ -35,22 +37,22 @@ export const viewport: Viewport = {
 /** No sign-in check here: that would make every page render per visitor. See PepperProvider. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={fontClasses}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={fontClasses}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + ";" + healScript }} />
       </head>
       <body>
         <a href="#main" className="sr-only">Skip to content</a>
         <PepperProvider>
           <div className="topstack">
-            <TopBar />
-            <WelcomeStrip />
+            <Safe><TopBar /></Safe>
+            <Safe><WelcomeStrip /></Safe>
           </div>
           <PageMotion>{children}</PageMotion>
-          <Footer />
-          <ReportButton />
-          <Tour />
-          <PepperCurtain />
+          <Safe><Footer /></Safe>
+          <Safe><ReportButton /></Safe>
+          <Safe><Tour /></Safe>
+          <Safe><PepperCurtain /></Safe>
         </PepperProvider>
       </body>
     </html>

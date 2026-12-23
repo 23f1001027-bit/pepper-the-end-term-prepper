@@ -16,6 +16,8 @@ export const K = {
   tour: "tour:done",
   /** Set once a note is typed with the on-screen keyboard. */
   bk: "bk:notes",
+  /** Set once someone says hi to Carlos. */
+  carlos: "carlos:found",
 };
 
 /* Heat levels — Scoville scale, obviously. */
@@ -88,35 +90,74 @@ export function reflectionStats(week: WeekOutline, progress: ProgressMap, notes:
   return { done, noted, total: week.ga.length };
 }
 
-export type Achievement = { id: string; title: string; desc: string; icon: string; color: string; unlocked: boolean };
+/** cast = votes given, ups = thumbs up received on shared tips, best = most on a single tip. */
+export type CommunityStats = { cast: number; ups: number; best: number };
+export const NO_COMMUNITY: CommunityStats = { cast: 0, ups: 0, best: 0 };
 
-export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks: WeekOutline[]): Achievement[] {
+export const ACHIEVEMENT_GROUPS = [
+  { id: "start", title: "First clues", hint: "getting settled in" },
+  { id: "learn", title: "Learning", hint: "explainers, mini-quizzes and reflections" },
+  { id: "practice", title: "Practice", hint: "papers, exam conditions and dodgy keyboards" },
+  { id: "community", title: "Community", hint: "tips you share and rate with classmates" },
+] as const;
+
+/** `how` is the unlock condition in plain words. `have` of `need` is how far along someone is. */
+export type Achievement = {
+  id: string; group: (typeof ACHIEVEMENT_GROUPS)[number]["id"]; title: string; how: string; icon: string; color: string;
+  have: number; need: number; unit?: string; unlocked: boolean;
+};
+
+export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks: WeekOutline[], community: CommunityStats): Achievement[] {
   const noteList = Object.values(notes);
+  const shared = Object.entries(notes).filter(([, n]) => n.isPublic).map(([scope]) => scope);
   const quizCorrect = Object.entries(progress).filter(([k, v]) => k.startsWith("quiz:") && v.value?.correct).length;
   const papers = Object.entries(progress).filter(([k, v]) => k.startsWith("paper:") && v.value?.submittedAt);
   const bestPaper = Math.max(0, ...papers.map(([, v]) => (v.value.autoMax ? v.value.autoScore / v.value.autoMax : 0)));
-  const brokenKeyboard = !!progress[K.bk]?.value?.used;
   const days = new Set([...Object.values(progress), ...noteList].map((v) => v.updatedAt.slice(0, 10)));
-  const anyWeek = (fn: (w: WeekOutline) => boolean) => weeks.some(fn);
+  /** The week someone is closest to finishing, so the progress shown is the encouraging one. */
+  const closest = (list: (w: WeekOutline) => boolean[]) => {
+    let best = { have: 0, need: 0 };
+    for (const w of weeks) {
+      const l = list(w);
+      const have = l.filter(Boolean).length;
+      if (l.length && (!best.need || have / l.length > best.have / best.need)) best = { have, need: l.length };
+    }
+    return best;
+  };
+  const learned = (w: WeekOutline) => w.concepts.map((c) => !!progress[K.learn(w.slug, c.id)]?.value?.done);
+  const bootcamp = weeks.filter((w) => w.slug === "ga0").flatMap(learned);
+  const quizRun = closest((w) => w.concepts.flatMap((c) => c.quiz).map((q) => !!progress[K.quiz(w.slug, q)]?.value?.correct));
+  const reflected = closest((w) => w.ga.map((q) => !!progress[K.ga(w.slug, q.id)]?.value?.reviewed));
 
-  const a = (id: string, title: string, desc: string, icon: string, color: string, unlocked: boolean): Achievement => ({ id, title, desc, icon, color, unlocked });
-  return [
-    a("press-start", "Press Start", "Signed in to Pepper for the first time.", "🎮", "yellow", true),
-    a("first-ink", "First Ink", "Wrote your first note.", "✍️", "blue", noteList.length >= 1),
-    a("open-book", "Open Book", "Shared a note publicly to help classmates.", "📖", "green", noteList.some((n) => n.isPublic)),
-    a("scribe", "Scribe", "Wrote 10 notes.", "📜", "lilac", noteList.length >= 10),
-    a("bootcamp-grad", "Bootcamp Graduate", "Finished every section of the Week 0 explainer.", "🎓", "orange",
-      weeks.some((w) => w.slug === "ga0" && w.concepts.every((c) => progress[K.learn(w.slug, c.id)]?.value?.done))),
-    a("quiz-whiz", "Quiz Whiz", "Got 10 mini-quizzes right.", "⚡", "yellow", quizCorrect >= 10),
-    a("flawless", "Flawless Run", "Every mini-quiz in a week answered correctly.", "💎", "teal",
-      anyWeek((w) => w.concepts.length > 0 && w.concepts.flatMap((c) => c.quiz).every((q) => progress[K.quiz(w.slug, q)]?.value?.correct))),
-    a("completionist", "Completionist", "Reflected on every GA question in a week.", "🗂️", "pink",
-      anyWeek((w) => w.ga.length > 0 && w.ga.every((q) => progress[K.ga(w.slug, q.id)]?.value?.reviewed))),
-    a("paper-trail", "Paper Trail", "Submitted a full practice paper.", "📝", "blue", papers.length >= 1),
-    a("sharpshooter", "Sharpshooter", "Scored 80%+ on the auto-graded part of a paper.", "🎯", "red", bestPaper >= 0.8),
-    a("dress-rehearsal", "Dress Rehearsal", "Finished an end-term practice paper in timed mode.", "⏱️", "pink",
-      Object.entries(progress).some(([k, v]) => k.startsWith("et:") && v.value?.timedDone)),
-    a("unbroken", "Broken, Not Beaten", "Wrote a note with the on-screen keyboard in Broken Keyboard Mode.", "⌨️", "lilac", brokenKeyboard),
-    a("streak-3", "Three-Day Simmer", "Studied on 3 different days.", "🔥", "orange", days.size >= 3),
-  ];
+  const list: Achievement[] = [];
+  const add = (group: Achievement["group"], id: string, title: string, how: string, icon: string, color: string, have: number | boolean, need = 1, unit?: string) => {
+    const n = Number(have);
+    list.push({ id, group, title, how, icon, color, have: Math.min(n, need), need, unit, unlocked: need > 0 && n >= need });
+  };
+  add("start", "press-start", "Press Start", "Open Pepper for the first time.", "🎮", "yellow", true);
+  add("start", "first-ink", "First Ink", "Write your first note, on any page.", "✍️", "blue", noteList.length);
+  add("start", "streak-3", "Three-Day Simmer", "Study on 3 different days.", "🔥", "orange", days.size, 3, "days");
+  add("start", "carlos", "Carlos", "Find the site doggo and say hi. He’s hiding somewhere on the shelf page.", "🐶", "teal", !!progress[K.carlos]?.value?.found);
+
+  add("learn", "bootcamp-grad", "Bootcamp Graduate", "Mark every section of the Week 0 explainer as “got it”.", "🎓", "orange", bootcamp.filter(Boolean).length, bootcamp.length, "sections");
+  add("learn", "quiz-whiz", "Quiz Whiz", "Get 10 mini-quizzes right.", "⚡", "yellow", quizCorrect, 10, "quizzes");
+  add("learn", "flawless", "Flawless Run", "Get every mini-quiz in one week right.", "💎", "teal", quizRun.have, quizRun.need, "in your best week");
+  add("learn", "completionist", "Completionist", "Mark every reflection question in one week as done.", "🗂️", "pink", reflected.have, reflected.need, "in your best week");
+  add("learn", "scribe", "Scribe", "Write 10 notes.", "📜", "lilac", noteList.length, 10, "notes");
+
+  add("practice", "paper-trail", "Paper Trail", "Submit one weekly practice paper.", "📝", "blue", papers.length);
+  add("practice", "sharpshooter", "Sharpshooter", "Score 80% or more on a weekly practice paper.", "🎯", "red", Math.round(bestPaper * 100), 80, "% best score");
+  add("practice", "dress-rehearsal", "Dress Rehearsal", "Finish an end-term paper in exam mode, with the timer on.", "⏱️", "pink", Object.entries(progress).some(([k, v]) => k.startsWith("et:") && v.value?.timedDone));
+  add("practice", "unbroken", "Broken, Not Beaten", "Write a note using only the on-screen keyboard, in broken keyboard mode.", "⌨️", "lilac", !!progress[K.bk]?.value?.used);
+
+  add("community", "open-book", "Open Book", "Share one note as a tip.", "📖", "green", shared.length);
+  add("community", "study-buddy", "Study Buddy", "Have 5 tips shared at once.", "🤝", "yellow", shared.length, 5, "tips");
+  add("community", "spice-merchant", "Spice Merchant", "Have 15 tips shared at once.", "🧂", "orange", shared.length, 15, "tips");
+  add("community", "food-truck", "Food Truck", "Share tips in 3 different weeks or projects.", "🚚", "teal", new Set(shared.map((s) => s.split("/")[0])).size, 3, "places");
+  add("community", "taste-tester", "Taste Tester", "Rate 5 classmates’ tips, thumbs up or down.", "👅", "pink", community.cast, 5, "rated");
+  add("community", "food-critic", "Food Critic", "Rate 25 classmates’ tips.", "🧐", "lilac", community.cast, 25, "rated");
+  add("community", "warm-welcome", "Warm Welcome", "Get your first thumbs up on a tip.", "👍", "blue", community.ups);
+  add("community", "hot-tip", "Hot Tip", "Get 5 thumbs up on a single tip.", "🌶️", "red", community.best, 5, "on your best tip");
+  add("community", "crowd-favourite", "Crowd Favourite", "Collect 20 thumbs up across all your tips.", "🏆", "yellow", community.ups, 20, "thumbs up");
+  return list;
 }

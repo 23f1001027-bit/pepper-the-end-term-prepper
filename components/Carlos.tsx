@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { K } from "@/lib/progress";
+import { usePepper } from "./PepperProvider";
 
 /**
  * Carlos, the site doggo. He lives in the end-term countdown panel on the
@@ -19,6 +21,7 @@ const WOOFS = [
 ];
 
 export function Carlos() {
+  const { progress, setProgress } = usePepper();
   const [i, setI] = useState(-1);
   const [pets, setPets] = useState(0);
   const talking = i >= 0;
@@ -31,7 +34,7 @@ export function Carlos() {
         className="carlos-btn"
         aria-label={talking ? "Pet Carlos again" : "A small dog is peeking out. Say hi?"}
         title={talking ? "" : "?"}
-        onClick={() => { setPets((p) => p + 1); setI((x) => (x + 1) % WOOFS.length); }}
+        onClick={() => { if (!progress[K.carlos]) setProgress(K.carlos, { found: true }); setPets((p) => p + 1); setI((x) => (x + 1) % WOOFS.length); }}
       >
         <svg viewBox="0 0 120 100" width="96" height="80" aria-hidden>
           <g className="carlos-tail"><path d="M98 70 q16 -6 14 -24" stroke="#8a5a32" strokeWidth="8" fill="none" strokeLinecap="round" /></g>

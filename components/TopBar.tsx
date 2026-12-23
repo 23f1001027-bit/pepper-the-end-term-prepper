@@ -6,8 +6,10 @@ import { Countdown } from "./Countdown";
 import { ThemeToggle } from "./ThemeToggle";
 import { PepperMark } from "./Logo";
 import { usePepper } from "./PepperProvider";
+import { OPEN_REPORT } from "./ReportIssue";
 import { startTour, TOUR_MENU } from "./Tour";
 
+/** Links open a page; the report one opens its pop-up right where you are. */
 type Item = { href: string; label: string; icon: string; members?: boolean; tour?: string };
 const MAIN: Item[] = [
   { href: "/shelf", label: "Shelf", icon: "▦" },
@@ -21,6 +23,7 @@ const MORE: Item[] = [
   { href: "/achievements", label: "Achievements", icon: "★" },
   { href: "/how-to-use", label: "How to use", icon: "☞" },
   { href: "/about", label: "About", icon: "?" },
+  { href: "/feedback", label: "Ideas and feedback", icon: "✉" },
 ];
 
 export function TopBar() {
@@ -73,6 +76,9 @@ export function TopBar() {
             </button>
             <div className="nav-more-list" id="nav-more" data-tour="more">
               {moreItems.map(link)}
+              <button type="button" onClick={() => { setMore(false); setOpen(false); window.dispatchEvent(new Event(OPEN_REPORT)); }}>
+                <span className="nav-icon" aria-hidden>⚑</span>Report an issue
+              </button>
               <button type="button" onClick={() => { setMore(false); setOpen(false); startTour(); }}>
                 <span className="nav-icon" aria-hidden>↻</span>Replay the tour
               </button>

@@ -1,3 +1,4 @@
+import { Safe } from "../SelfHeal";
 import { TerminalVisual } from "./Terminal";
 import { VenvVisual } from "./Venv";
 import { HttpVisual } from "./Http";
@@ -143,5 +144,5 @@ const MAP: Record<string, () => React.JSX.Element> = {
 
 export function Visual({ id }: { id: string }) {
   const V = MAP[id];
-  return V ? <V /> : null;
+  return V ? <Safe fallback="This picture hit a snag. The rest of the page is fine."><V /></Safe> : null;
 }

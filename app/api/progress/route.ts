@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { bad, readJson, requireMe } from "@/lib/api";
+import { steady } from "@/lib/db";
+import { bad, guarded, readJson, requireMe } from "@/lib/api";
 import { deleteProgress, deleteProgressPrefix, setProgress, setProgressMany, withUserRow } from "@/lib/store";
 import { KEY_RE } from "@/lib/validate";
 
-export async function POST(req: Request) {
+export const POST = guarded(async (req: Request) => {
   const me = await requireMe();
   if (me instanceof NextResponse) return me;
   const body = await readJson(req, 400_000);
@@ -24,19 +25,20 @@ export async function POST(req: Request) {
   if (value === undefined || JSON.stringify(value).length > 8000) return bad("Invalid value");
   const updatedAt = await withUserRow(me.email, me.name, () => setProgress(me.email, key, value));
   return NextResponse.json({ ok: true, updatedAt });
-}
+});
 
-export async function DELETE(req: Request) {
+export const DELETE = guarded(async (req: Request) => {
   const me = await requireMe();
   if (me instanceof NextResponse) return me;
   const body = await readJson(req);
   if (!body) return bad("Invalid JSON");
   if (typeof body.prefix === "string") {
     if (!KEY_RE.test(body.prefix) || body.prefix.length < 4) return bad("Invalid prefix");
-    await deleteProgressPrefix(me.email, body.prefix);
+    const { prefix } = body;
+    await steady(() => deleteProgressPrefix(me.email, prefix));
   } else if (Array.isArray(body.keys)) {
     const keys = body.keys.filter((k): k is string => typeof k === "string" && KEY_RE.test(k)).slice(0, 200);
-    await deleteProgress(me.email, keys);
+    await steady(() => deleteProgress(me.email, keys));
   } else return bad("Nothing to delete");
   return NextResponse.json({ ok: true });
-}
+});

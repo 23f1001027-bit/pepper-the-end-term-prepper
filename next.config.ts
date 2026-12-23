@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       },
       // The landing page art never changes in place, so nobody needs to fetch it twice.
       { source: "/art/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
     ];
   },
 };

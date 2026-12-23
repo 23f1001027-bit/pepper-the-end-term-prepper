@@ -61,7 +61,7 @@ export default function About() {
           and similar pages where you can check the claim yourself. The wording here is Claude’s, so if a source and Pepper disagree, trust the source.
         </div>
         <div className="callout" style={{ marginTop: 12 }}>
-          <strong>Found a mistake?</strong> Use the <ReportLink>Report an issue</ReportLink> button (bottom-right of every page) and add a screenshot if it helps.
+          <strong>Found a mistake?</strong> Use the <ReportLink>Report an issue</ReportLink> button (bottom-right of every page) and add a screenshot if it helps. For ideas, there’s a <Link href="/feedback">feedback page</Link>.
         </div>
       </section>
 
@@ -94,13 +94,13 @@ export default function About() {
             <ul>
               <li>the <strong>community board and every public tip</strong> are deleted,</li>
               <li>the <strong>whole site shuts down</strong>, and</li>
-              <li><strong>all data is permanently deleted</strong> from Pepper’s database: every account (email and display name), every note, all progress and every issue report.</li>
+              <li><strong>all data is permanently deleted</strong> from Pepper’s database: every account (email and display name), every note, all progress, every vote, and every issue report and feedback message.</li>
             </ul>
             <p>Nothing is archived, exported or handed to anyone.</p>
           </div>
           <div className="card">
             <div className="eyebrow">Want to keep your notes?</div>
-            <p>Download them before the shutdown from <Link href="/notes">My notes</Link> or your <Link href="/profile">profile</Link>. They come as one Markdown file you can open anywhere.</p>
+            <p>Download them before the shutdown from <Link href="/notes">My notes</Link> or your <Link href="/profile">profile</Link>. They come as a PDF you can print, or as one Markdown file you can open anywhere.</p>
             <p className="faint" style={{ fontSize: ".85rem" }}>
               You don’t have to wait: you can delete your account and everything in it yourself, any time, from your profile. If you never signed in, nothing was saved in the first place.
             </p>
@@ -120,10 +120,11 @@ export default function About() {
             <ul>
               <li>your DS email address,</li>
               <li>a display name (from Google; editable — a nickname is fine),</li>
-              <li>your notes and your progress.</li>
+              <li>your notes and your progress,</li>
+              <li>your thumbs up and down on classmates’ tips. Everyone sees the totals, nobody sees who voted.</li>
             </ul>
             <p>
-              <strong>Issue reports</strong> hold only what you type and attach, plus the page address if you leave that switched on. They are anonymous unless
+              <strong>Issue reports and feedback</strong> hold only what you type and attach, plus the page address if you leave that switched on. They are anonymous unless
               you choose to include your DS email. Images are shrunk in your browser before upload, which also strips hidden photo data such as location.
             </p>
             <p>
@@ -131,7 +132,7 @@ export default function About() {
               are stored in your browser only. While you’re signed in, unsaved notes and answers are also kept in your browser until they reach your account; signing out clears them. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
             </p>
             <p>
-              You can download everything I hold about you, or permanently delete your account (email, name, notes, tips and progress) any time from your{" "}
+              You can download everything I hold about you, or permanently delete your account (email, name, notes, tips, votes and progress) any time from your{" "}
               <Link href="/profile">profile</Link>.
             </p>
           </div>

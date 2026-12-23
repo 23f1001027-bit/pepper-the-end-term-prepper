@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { bad, readJson, requireMe } from "@/lib/api";
+import { steady } from "@/lib/db";
+import { bad, guarded, readJson, requireMe } from "@/lib/api";
 import { deleteNote, saveNote, withUserRow } from "@/lib/store";
 import { SCOPE_RE } from "@/lib/validate";
 import { NOTE_BODY_MAX, normaliseBody } from "@/lib/richnote";
 
-export async function POST(req: Request) {
+export const POST = guarded(async (req: Request) => {
   const me = await requireMe();
   if (me instanceof NextResponse) return me;
   const body = await readJson(req, NOTE_BODY_MAX + 4000);
@@ -16,13 +17,14 @@ export async function POST(req: Request) {
   if (!norm.ok) return bad(norm.error);
   const updatedAt = await withUserRow(me.email, me.name, () => saveNote(me.email, scope, norm.body, isPublic === true));
   return NextResponse.json({ ok: true, updatedAt });
-}
+});
 
-export async function DELETE(req: Request) {
+export const DELETE = guarded(async (req: Request) => {
   const me = await requireMe();
   if (me instanceof NextResponse) return me;
   const body = await readJson(req);
   if (!body || typeof body.scope !== "string" || !SCOPE_RE.test(body.scope)) return bad("Invalid scope");
-  await deleteNote(me.email, body.scope);
+  const { scope } = body;
+  await steady(() => deleteNote(me.email, scope));
   return NextResponse.json({ ok: true });
-}
+});

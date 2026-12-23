@@ -1,7 +1,9 @@
 import "server-only";
 import { db } from "./db";
 
-export const REPORT_KINDS = ["wrong-answer", "unclear", "broken", "other"] as const;
+export const REPORT_KINDS = ["wrong-answer", "unclear", "broken", "other", "idea", "feedback", "praise"] as const;
+/** Kinds that come from the feedback page rather than "report an issue". */
+export const FEEDBACK_KINDS: string[] = ["idea", "feedback", "praise"];
 export type ReportKind = (typeof REPORT_KINDS)[number];
 export const REPORT_TEXT_MAX = 2000;
 export const REPORT_IMAGE_MAX_BYTES = 1_400_000;
@@ -49,13 +51,13 @@ export async function createReport(r: { page: string; kind: ReportKind; message:
   });
 }
 
-export async function listReports(status: "open" | "done" | "all" = "open"): Promise<ReportRow[]> {
+export async function listReports(status: "open" | "done" | "all" = "open", group: "issues" | "feedback" = "issues"): Promise<ReportRow[]> {
   const sql = await db();
   const rows = await sql<{ id: string; created_at: Date; page: string; kind: string; message: string; contact: string | null; status: string; images: number }[]>`
     select r.id::text, r.created_at, r.page, r.kind, r.message, r.contact, r.status,
       (select count(*)::int from report_images i where i.report_id = r.id) as images
     from reports r
-    where ${status === "all"} or r.status = ${status}
+    where (${status === "all"} or r.status = ${status}) and (r.kind = any(${FEEDBACK_KINDS})) = ${group === "feedback"}
     order by r.created_at desc limit 300`;
   return rows.map((r) => ({ id: r.id, createdAt: r.created_at.toISOString(), page: r.page, kind: r.kind, message: r.message, contact: r.contact, status: r.status, images: r.images }));
 }

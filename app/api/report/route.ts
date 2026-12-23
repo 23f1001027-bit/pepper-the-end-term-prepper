@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { steady } from "@/lib/db";
+import { guarded } from "@/lib/api";
 import { currentEmail } from "@/lib/session";
 import {
   REPORT_IMAGES_MAX, REPORT_IMAGE_MAX_BYTES, REPORT_KINDS, REPORT_TEXT_MAX,
@@ -9,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-export async function POST(req: Request) {
+export const POST = guarded(async (req: Request) => {
   const len = Number(req.headers.get("content-length") || 0);
   if (len > 4_400_000) return bad("That's too big — try fewer or smaller screenshots.", 413);
   let form: FormData;
@@ -21,7 +23,7 @@ export async function POST(req: Request) {
   if (String(form.get("website") ?? "")) return NextResponse.json({ ok: true }); // bots fill hidden fields
 
   const message = String(form.get("message") ?? "").replace(/\u0000/g, "").trim();
-  if (message.length < 5) return bad("Please describe the issue in a few words.");
+  if (message.length < 5) return bad("Please write a few words first.");
   if (message.length > REPORT_TEXT_MAX) return bad(`Please keep it under ${REPORT_TEXT_MAX} characters.`);
   const kindRaw = String(form.get("kind") ?? "other");
   const kind: ReportKind = (REPORT_KINDS as readonly string[]).includes(kindRaw) ? (kindRaw as ReportKind) : "other";
@@ -42,10 +44,10 @@ export async function POST(req: Request) {
     images.push({ mime, data });
   }
 
-  const budget = await reportBudget();
+  const budget = await steady(reportBudget);
   if (budget.recent >= 30) return bad("Lots of reports right now — please try again in a few minutes.", 429);
   if (images.length && budget.bytes > 250_000_000) return bad("Image storage is full — please send the report without images.", 507);
 
   const id = await createReport({ page, kind, message, contact, images });
   return NextResponse.json({ ok: true, id });
-}
+});

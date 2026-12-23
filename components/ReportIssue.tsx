@@ -3,12 +3,33 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { usePepper } from "./PepperProvider";
 
-const KINDS = [
-  { id: "wrong-answer", label: "Wrong answer or fact" },
-  { id: "unclear", label: "Unclear or typo" },
-  { id: "broken", label: "Something's broken" },
-  { id: "other", label: "Other" },
-] as const;
+/** The same form does both jobs: reporting a problem (pop-up, any page) and sending feedback (its own page). */
+const COPY = {
+  issue: {
+    kinds: [
+      { id: "wrong-answer", label: "Wrong answer or fact" },
+      { id: "unclear", label: "Unclear or typo" },
+      { id: "broken", label: "Something's broken" },
+      { id: "other", label: "Other" },
+    ],
+    first: "other",
+    legend: "What kind of issue?", ask: "What happened?", hint: "e.g. Practice Q5 says B is right, but I think it's C because…",
+    noun: "report", send: "Send report", short: "Please describe the issue in a few words.",
+    thanks: "Your report was sent. It helps make Pepper better for everyone.",
+  },
+  feedback: {
+    kinds: [
+      { id: "idea", label: "Suggest a feature" },
+      { id: "feedback", label: "Give feedback" },
+      { id: "praise", label: "Something you like" },
+    ],
+    first: "idea",
+    legend: "What would you like to send?", ask: "Your idea or feedback", hint: "e.g. It would help to have a page that…",
+    noun: "message", send: "Send feedback", short: "Please write a few words first.",
+    thanks: "Your message was sent. Thank you for helping shape Pepper.",
+  },
+};
+export type FormMode = keyof typeof COPY;
 const MAX_IMAGES = 3;
 const MAX_TEXT = 2000;
 export const OPEN_REPORT = "pepper:report";
@@ -61,9 +82,30 @@ export function ReportLink({ children = "Report an issue" }: { children?: React.
 }
 
 function ReportModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", h);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", h);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+  return (
+    <div className="modal-backdrop" onClick={onClose} role="presentation">
+      <div className="modal report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title" onClick={(e) => e.stopPropagation()}>
+        <span className="tape tr pink" />
+        <ReportForm mode="issue" onClose={onClose} />
+      </div>
+    </div>
+  );
+}
+
+export function ReportForm({ mode, onClose }: { mode: FormMode; onClose?: () => void }) {
+  const t = COPY[mode];
   const path = usePathname();
   const { signedIn } = usePepper();
-  const [kind, setKind] = useState<string>("other");
+  const [kind, setKind] = useState<string>(t.first);
   const [message, setMessage] = useState("");
   const [includePage, setIncludePage] = useState(true);
   const [contact, setContact] = useState(false);
@@ -76,16 +118,8 @@ function ReportModal({ onClose }: { onClose: () => void }) {
   const shotsRef = useRef<Shot[]>([]);
   shotsRef.current = shots;
 
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", h);
-      document.body.style.overflow = "";
-      shotsRef.current.forEach((s) => URL.revokeObjectURL(s.url));
-    };
-  }, [onClose]);
+  useEffect(() => () => shotsRef.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
+  const again = () => { setMessage(""); setShots([]); setState("idle"); };
 
   const addFiles = async (files: FileList | File[]) => {
     setErr(null);
@@ -117,13 +151,13 @@ function ReportModal({ onClose }: { onClose: () => void }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (message.trim().length < 5) return setErr("Please describe the issue in a few words.");
+    if (message.trim().length < 5) return setErr(t.short);
     setState("sending");
     setErr(null);
     const fd = new FormData();
     fd.set("message", message.trim());
     fd.set("kind", kind);
-    fd.set("page", includePage ? path : "");
+    fd.set("page", mode === "issue" && includePage ? path : "");
     fd.set("contact", signedIn && contact ? "1" : "0");
     fd.set("website", honey.current?.value ?? "");
     shots.forEach((s, i) => fd.append("images", s.blob, `shot-${i + 1}.jpg`));
@@ -133,19 +167,13 @@ function ReportModal({ onClose }: { onClose: () => void }) {
       if (!res.ok) throw new Error(d.error || `Couldn't send (${res.status})`);
       setState("sent");
     } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : "Couldn't send the report.");
+      setErr(e instanceof Error ? e.message : "Couldn't send it. Please try again.");
       setState("idle");
     }
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
       <div
-        className="modal report-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="report-title"
-        onClick={(e) => e.stopPropagation()}
         onPaste={(e) => {
           const imgs = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
           if (imgs.length) {
@@ -154,22 +182,23 @@ function ReportModal({ onClose }: { onClose: () => void }) {
           }
         }}
       >
-        <span className="tape tr pink" />
         {state === "sent" ? (
           <div className="report-done">
             <div className="report-done-icon" aria-hidden>✓</div>
-            <h2 id="report-title" className="display">Thanks — got it!</h2>
-            <p className="muted">Your report was sent. It helps make Pepper better for everyone.</p>
-            <button className="btn yellow" onClick={onClose} autoFocus>Close</button>
+            <h2 id="report-title" className="display" role="status">Thanks, got it!</h2>
+            <p className="muted">{t.thanks}</p>
+            {onClose ? <button className="btn yellow" onClick={onClose} autoFocus>Close</button> : <button className="btn yellow" onClick={again} autoFocus>Send another</button>}
           </div>
         ) : (
           <form onSubmit={submit}>
-            <h2 id="report-title" className="display">Report an issue</h2>
-            <p className="muted report-intro">Spotted a wrong answer, a typo, or something that doesn’t work? Tell me what happened.</p>
+            {mode === "issue" && <>
+              <h2 id="report-title" className="display">Report an issue</h2>
+              <p className="muted report-intro">Spotted a wrong answer, a typo, or something that doesn’t work? Tell me what happened.</p>
+            </>}
 
             <fieldset className="report-kinds">
-              <legend className="eyebrow">What kind of issue?</legend>
-              {KINDS.map((k) => (
+              <legend className="eyebrow">{t.legend}</legend>
+              {t.kinds.map((k) => (
                 <label key={k.id} className={`rk-chip ${kind === k.id ? "on" : ""}`}>
                   <input type="radio" name="kind" value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} />
                   {k.label}
@@ -177,7 +206,7 @@ function ReportModal({ onClose }: { onClose: () => void }) {
               ))}
             </fieldset>
 
-            <label className="eyebrow" htmlFor="report-msg">What happened?</label>
+            <label className="eyebrow" htmlFor="report-msg">{t.ask}</label>
             <textarea
               id="report-msg"
               className="input report-text"
@@ -185,8 +214,8 @@ function ReportModal({ onClose }: { onClose: () => void }) {
               maxLength={MAX_TEXT}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="e.g. Practice Q5 says B is right, but I think it's C because…"
-              autoFocus
+              placeholder={t.hint}
+              autoFocus={mode === "issue"}
               required
             />
             <div className="report-count mono faint">{message.length}/{MAX_TEXT}</div>
@@ -223,11 +252,11 @@ function ReportModal({ onClose }: { onClose: () => void }) {
             </div>
             <p className="faint report-fine">Images are shrunk and re-saved as JPEG in your browser before sending, which also strips hidden photo data like location.</p>
 
-            <label className="switch report-opt">
+            {mode === "issue" && <label className="switch report-opt">
               <input type="checkbox" checked={includePage} onChange={(e) => setIncludePage(e.target.checked)} />
               <span className="switch-ui" aria-hidden />
               <span>Include this page’s address <span className="mono faint">({path})</span></span>
-            </label>
+            </label>}
             {signedIn && (
               <label className="switch report-opt">
                 <input type="checkbox" checked={contact} onChange={(e) => setContact(e.target.checked)} />
@@ -239,15 +268,14 @@ function ReportModal({ onClose }: { onClose: () => void }) {
 
             {err && <p className="report-err" role="alert">{err}</p>}
             <p className="faint report-fine">
-              Reports are anonymous{signedIn ? " unless you tick the email box" : ""}. Don’t include passwords, tokens or personal details. All reports are deleted when Pepper shuts down on 11 Jan 2027.
+              {mode === "issue" ? "Reports are" : "It’s"} anonymous{signedIn ? " unless you tick the email box" : ""}. Don’t include passwords, tokens or personal details. All {t.noun}s are deleted when Pepper shuts down on 11 Jan 2027.
             </p>
             <div className="row" style={{ justifyContent: "flex-end", gap: 10 }}>
-              <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
-              <button type="submit" className="btn yellow" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send report"}</button>
+              {onClose && <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>}
+              <button type="submit" className="btn yellow" disabled={state === "sending"}>{state === "sending" ? "Sending…" : t.send}</button>
             </div>
           </form>
         )}
       </div>
-    </div>
   );
 }

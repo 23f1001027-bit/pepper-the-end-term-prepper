@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { describeScope } from "@/lib/scopes";
 import { noteText } from "@/lib/richnote";
+import { DownloadNotes, DownloadPdf } from "../DownloadNotes";
 
 export function MyNotes() {
   const { notes, loaded, deleteNote, saveNote } = usePepper();
@@ -27,13 +28,14 @@ export function MyNotes() {
   const total = Object.keys(notes).length;
 
   if (!total)
-    return (
+    return (<>
       <div className="empty-state sheet lined">
         <p className="hand" style={{ fontSize: "1.8rem" }}>No notes yet!</p>
         <p className="muted">Every week, explainer section and reflection has a ✎ note box. Whatever you write there shows up here.</p>
         <Link href="/shelf" className="btn yellow">Pick a week from the shelf →</Link>
       </div>
-    );
+      <PdfPanel />
+    </>);
 
   return (
     <div>
@@ -44,6 +46,7 @@ export function MyNotes() {
             <button key={f} role="tab" aria-selected={filter === f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}>{f}</button>
           ))}
         </div>
+        <a className="btn sm ghost" href="#pdf">⬇ PDF for printing</a>
       </div>
       {groups.length === 0 && <p className="faint">Nothing matches.</p>}
       {groups.map(([week, list]) => (
@@ -76,6 +79,35 @@ export function MyNotes() {
           </div>
         </section>
       ))}
+      <PdfPanel />
     </div>
+  );
+}
+
+/** Notes on paper: the download, next to a sample so people can see what they'd get. */
+function PdfPanel() {
+  const { notes } = usePepper();
+  const any = Object.keys(notes).length > 0;
+  return (
+    <section className="pdf-panel card hard" id="pdf" aria-labelledby="pdf-title">
+      <div className="pdf-words">
+        <span className="eyebrow">For printing</span>
+        <h2 id="pdf-title">Your notes as a neat PDF</h2>
+        <p>Every note you’ve written, sorted week by week, with a contents page and page numbers. A4, ready to print or keep on your phone.</p>
+        <div className="row" style={{ gap: 8 }}>
+          <DownloadPdf className="btn yellow" />
+          <DownloadNotes className="btn ghost" label="Markdown" />
+        </div>
+        {!any && <p className="faint">The button wakes up once you’ve written your first note.</p>}
+        <p className="faint">The more you write, the more it fills up. The sample uses placeholder text: <a href="/pdf/sample-notes.pdf" target="_blank" rel="noopener">open all 12 pages ↗</a></p>
+      </div>
+      <a className="pdf-pages" href="/pdf/sample-notes.pdf" target="_blank" rel="noopener" aria-label="Open the 12-page sample PDF, filled with lorem ipsum">
+        {["Contents page", "Notes with lists, code and quotes", "More notes"].map((alt, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={alt} src={`/pdf/sample-${i + 1}.webp`} alt={`Sample: ${alt}`} width={761} height={1076} loading="lazy" />
+        ))}
+        <span className="pdf-tag">sample</span>
+      </a>
+    </section>
   );
 }

@@ -66,11 +66,12 @@ domain), not just in the Google account picker.
 
 ## Privacy — what Pepper stores
 
-Exactly three things per student, in the Postgres database:
+Exactly four things per student, in the Postgres database:
 
 1. the DS **email** address (to know it's you),
 2. a **display name** (from Google, editable — shown top-right and on tips you share),
-3. your **notes** and **progress**.
+3. your **notes** and **progress**,
+4. your **thumbs up / down** on classmates' tips (only totals are ever shown).
 
 No profile photos, Google IDs, analytics or tracking cookies. The only cookie is the sign-in session. Theme and broken
 keyboard preferences stay in the browser. Students can download their data or **delete their account** (everything,

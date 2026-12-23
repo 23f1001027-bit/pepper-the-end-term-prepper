@@ -2,43 +2,35 @@
 import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
 import { computeAchievements, reflectionStats, weekStats, LEVELS } from "@/lib/progress";
+import { EvidenceBoard } from "./EvidenceBoard";
 import { SHELF } from "@/content/shelf";
 import { OUTLINE } from "@/content/outline.gen";
 import { SaveNudge } from "../SaveNudge";
 import Link from "@/components/Link";
 
 export function AchievementsBoard() {
-  const { progress, notes, loaded, xp } = usePepper();
+  const { progress, notes, community, loaded, xp } = usePepper();
   if (!loaded) return <p className="faint">Loading…</p>;
-  const ach = computeAchievements(progress, notes, Object.values(OUTLINE));
-  const got = ach.filter((a) => a.unlocked).length;
+  const ach = computeAchievements(progress, notes, Object.values(OUTLINE), community);
   return (
     <div className="ach-page">
       <SaveNudge what="progress" />
-      <div className="grid-2">
-        <div className="card hard"><HeatMeter /></div>
-        <div className="card hard">
-          <div className="eyebrow">Scoville ladder</div>
-          <ol className="ladder">
-            {LEVELS.map((l) => (
-              <li key={l.name} className={xp >= l.xp ? "on" : ""}>
-                <span className="pixel">{l.xp}</span><span>{l.name}</span><span className="faint mono">{l.shu}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      <EvidenceBoard list={ach} />
 
       <section className="section">
-        <div className="section-title"><h2>Badges</h2><span className="boxed-title">{got}/{ach.length} unlocked</span></div>
-        <div className="badges">
-          {ach.map((a, i) => (
-            <div key={a.id} className={`badge ${a.unlocked ? "on" : ""}`} style={{ ["--c" as string]: `var(--${a.color})`, ["--d" as string]: `${i * 40}ms` }}>
-              <span className="badge-icon" aria-hidden>{a.unlocked ? a.icon : "🔒"}</span>
-              <strong>{a.title}</strong>
-              <span className="muted">{a.desc}</span>
-            </div>
-          ))}
+        <div className="section-title"><h2>Heat levels</h2></div>
+        <div className="grid-2">
+          <div className="card hard"><HeatMeter /></div>
+          <div className="card hard">
+            <div className="eyebrow">Scoville ladder</div>
+            <ol className="ladder">
+              {LEVELS.map((l) => (
+                <li key={l.name} className={xp >= l.xp ? "on" : ""}>
+                  <span className="pixel">{l.xp}</span><span>{l.name}</span><span className="faint mono">{l.shu}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

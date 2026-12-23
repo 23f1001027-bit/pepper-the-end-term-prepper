@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { isLost } from "./db";
 import { cleanName, isAllowedEmail } from "./validate";
 
 export type Me = { email: string; name: string };
@@ -25,5 +26,22 @@ export async function readJson(req: Request, maxBytes = 16_000): Promise<Record<
     return null;
   }
 }
+
+/**
+ * Last line of defence for an API route: whatever goes wrong inside, the browser gets a clear JSON answer it knows
+ * how to retry, never a crashed page.
+ */
+export const guarded = (handler: (req: Request) => Promise<Response>) => async (req: Request) => {
+  try {
+    return await handler(req);
+  } catch (e) {
+    const lost = isLost(e);
+    console.error("[pepper]", new URL(req.url).pathname, lost ? "database unreachable" : "failed", (e as Error)?.message);
+    return NextResponse.json(
+      { error: lost ? "Pepper's database is taking a moment. Trying again shortly." : "Something went wrong on Pepper's side. Please try again." },
+      { status: lost ? 503 : 500, headers: { "Cache-Control": "no-store", ...(lost ? { "Retry-After": "3" } : {}) } },
+    );
+  }
+};
 
 export const bad = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });

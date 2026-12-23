@@ -24,10 +24,10 @@ export function HeatMeter({ compact = false }: { compact?: boolean }) {
 
 /** Level and progress, just under the top bar. The two stay put together while the page scrolls. */
 export function WelcomeStrip() {
-  const { signedIn, loaded, online, progress, notes, xp, level } = usePepper();
+  const { signedIn, loaded, online, progress, notes, community, xp, level } = usePepper();
   const path = usePathname();
   if (path === "/" || path === "/signin") return null;
-  const ach = computeAchievements(progress, notes, Object.values(OUTLINE));
+  const ach = computeAchievements(progress, notes, Object.values(OUTLINE), community);
   const got = ach.filter((a) => a.unlocked).length;
   return (
     <div className="wstrip" aria-label="Your progress">
