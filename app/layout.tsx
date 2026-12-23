@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { fontClasses } from "./fonts";
 import "./globals.css";
 import "./styles/shelf.css";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Safe><PepperCurtain /></Safe>
         </PepperProvider>
         {process.env.VERCEL_ENV === "production" && <Safe><VisitCount /></Safe>}
+        <Analytics />
       </body>
     </html>
   );
