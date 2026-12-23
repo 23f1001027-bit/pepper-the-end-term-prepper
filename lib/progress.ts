@@ -95,9 +95,17 @@ export function reflectionStats(week: WeekOutline, progress: ProgressMap, notes:
 export type CommunityStats = { cast: number; ups: number; best: number };
 export const NO_COMMUNITY: CommunityStats = { cast: 0, ups: 0, best: 0 };
 
+export const ACHIEVEMENT_GROUPS = [
+  { id: "start", title: "First things first", hint: "getting settled in" },
+  { id: "learn", title: "Learning", hint: "explainers, mini-quizzes and reflections" },
+  { id: "practice", title: "Practice", hint: "papers, exam conditions and dodgy keyboards" },
+  { id: "community", title: "Community", hint: "tips you share and rate with classmates" },
+] as const;
+type Group = (typeof ACHIEVEMENT_GROUPS)[number]["id"];
+
 /** `how` is the unlock condition in plain words. `have` of `need` is how far along someone is. */
 export type Achievement = {
-  id: string; title: string; how: string; icon: string;
+  id: string; group: Group; title: string; how: string; icon: string;
   have: number; need: number; unit?: string; unlocked: boolean;
 };
 
@@ -124,34 +132,34 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
   const reflected = closest((w) => w.ga.map((q) => !!progress[K.ga(w.slug, q.id)]?.value?.reviewed));
 
   const list: Achievement[] = [];
-  const add = (id: string, title: string, how: string, icon: string, have: number | boolean, need = 1, unit?: string) => {
+  const add = (group: Group, id: string, title: string, how: string, icon: string, have: number | boolean, need = 1, unit?: string) => {
     const n = Number(have);
-    list.push({ id, title, how, icon, have: Math.min(n, need), need, unit, unlocked: need > 0 && n >= need });
+    list.push({ id, group, title, how, icon, have: Math.min(n, need), need, unit, unlocked: need > 0 && n >= need });
   };
-  add("press-start", "Press Start", "Open Pepper for the first time.", "🎮", true);
-  add("first-ink", "First Ink", "Write your first note, on any page.", "✍️", noteList.length);
-  add("streak-3", "Three-Day Simmer", "Study on 3 different days.", "🔥", days.size, 3, "days");
-  add("carlos", "Carlos", "Find the site doggo and say hi. He’s hiding somewhere on the shelf page.", "🐶", !!progress[K.carlos]?.value?.found);
+  add("start", "press-start", "Press Start", "Open Pepper for the first time.", "🎮", true);
+  add("start", "first-ink", "First Ink", "Write your first note, on any page.", "✍️", noteList.length);
+  add("start", "streak-3", "Three-Day Simmer", "Study on 3 different days.", "🔥", days.size, 3, "days");
+  add("start", "carlos", "Carlos", "Find the site doggo and say hi. He’s hiding somewhere on the shelf page.", "🐶", !!progress[K.carlos]?.value?.found);
 
-  add("bootcamp-grad", "Bootcamp Graduate", "Mark every section of the Week 0 explainer as “got it”.", "🎓", bootcamp.filter(Boolean).length, bootcamp.length, "sections");
-  add("quiz-whiz", "Quiz Whiz", "Get 10 mini-quizzes right.", "⚡", quizCorrect, 10, "quizzes");
-  add("flawless", "Flawless Run", "Get every mini-quiz in one week right.", "💎", quizRun.have, quizRun.need, "in your best week");
-  add("completionist", "Completionist", "Mark every reflection question in one week as done.", "🗂️", reflected.have, reflected.need, "in your best week");
-  add("scribe", "Scribe", "Write 10 notes.", "📜", noteList.length, 10, "notes");
+  add("learn", "bootcamp-grad", "Bootcamp Graduate", "Mark every section of the Week 0 explainer as “got it”.", "🎓", bootcamp.filter(Boolean).length, bootcamp.length, "sections");
+  add("learn", "quiz-whiz", "Quiz Whiz", "Get 10 mini-quizzes right.", "⚡", quizCorrect, 10, "quizzes");
+  add("learn", "flawless", "Flawless Run", "Get every mini-quiz in one week right.", "💎", quizRun.have, quizRun.need, "in your best week");
+  add("learn", "completionist", "Completionist", "Mark every reflection question in one week as done.", "🗂️", reflected.have, reflected.need, "in your best week");
+  add("learn", "scribe", "Scribe", "Write 10 notes.", "📜", noteList.length, 10, "notes");
 
-  add("paper-trail", "Paper Trail", "Submit one weekly practice paper.", "📝", papers.length);
-  add("sharpshooter", "Sharpshooter", "Score 80% or more on a weekly practice paper.", "🎯", Math.round(bestPaper * 100), 80, "% best score");
-  add("dress-rehearsal", "Dress Rehearsal", "Finish an end-term paper in exam mode, with the timer on.", "⏱️", Object.entries(progress).some(([k, v]) => k.startsWith("et:") && v.value?.timedDone));
-  add("unbroken", "Broken, Not Beaten", "Write a note using only the on-screen keyboard, in broken keyboard mode.", "⌨️", !!progress[K.bk]?.value?.used);
+  add("practice", "paper-trail", "Paper Trail", "Submit one weekly practice paper.", "📝", papers.length);
+  add("practice", "sharpshooter", "Sharpshooter", "Score 80% or more on a weekly practice paper.", "🎯", Math.round(bestPaper * 100), 80, "% best score");
+  add("practice", "dress-rehearsal", "Dress Rehearsal", "Finish an end-term paper in exam mode, with the timer on.", "⏱️", Object.entries(progress).some(([k, v]) => k.startsWith("et:") && v.value?.timedDone));
+  add("practice", "unbroken", "Broken, Not Beaten", "Write a note using only the on-screen keyboard, in broken keyboard mode.", "⌨️", !!progress[K.bk]?.value?.used);
 
-  add("open-book", "Open Book", "Share one note as a tip.", "📖", shared.length);
-  add("study-buddy", "Study Buddy", "Have 5 tips shared at once.", "🤝", shared.length, 5, "tips");
-  add("spice-merchant", "Spice Merchant", "Have 15 tips shared at once.", "🧂", shared.length, 15, "tips");
-  add("food-truck", "Food Truck", "Share tips in 3 different weeks or projects.", "🚚", new Set(shared.map((s) => s.split("/")[0])).size, 3, "places");
-  add("taste-tester", "Taste Tester", "Rate 5 classmates’ tips, thumbs up or down.", "👅", community.cast, 5, "rated");
-  add("food-critic", "Food Critic", "Rate 25 classmates’ tips.", "🧐", community.cast, 25, "rated");
-  add("warm-welcome", "Warm Welcome", "Get your first thumbs up on a tip.", "👍", community.ups);
-  add("hot-tip", "Hot Tip", "Get 5 thumbs up on a single tip.", "🌶️", community.best, 5, "on your best tip");
-  add("crowd-favourite", "Crowd Favourite", "Collect 20 thumbs up across all your tips.", "🏆", community.ups, 20, "thumbs up");
+  add("community", "open-book", "Open Book", "Share one note as a tip.", "📖", shared.length);
+  add("community", "study-buddy", "Study Buddy", "Have 5 tips shared at once.", "🤝", shared.length, 5, "tips");
+  add("community", "spice-merchant", "Spice Merchant", "Have 15 tips shared at once.", "🧂", shared.length, 15, "tips");
+  add("community", "food-truck", "Food Truck", "Share tips in 3 different weeks or projects.", "🚚", new Set(shared.map((s) => s.split("/")[0])).size, 3, "places");
+  add("community", "taste-tester", "Taste Tester", "Rate 5 classmates’ tips, thumbs up or down.", "👅", community.cast, 5, "rated");
+  add("community", "food-critic", "Food Critic", "Rate 25 classmates’ tips.", "🧐", community.cast, 25, "rated");
+  add("community", "warm-welcome", "Warm Welcome", "Get your first thumbs up on a tip.", "👍", community.ups);
+  add("community", "hot-tip", "Hot Tip", "Get 5 thumbs up on a single tip.", "🌶️", community.best, 5, "on your best tip");
+  add("community", "crowd-favourite", "Crowd Favourite", "Collect 20 thumbs up across all your tips.", "🏆", community.ups, 20, "thumbs up");
   return list;
 }

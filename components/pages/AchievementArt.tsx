@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-/** Little ink drawings for the achievement cards. White paper, black line; .k = solid ink, .g / .l = dark / light grey, .n = line only. */
+/** Little ink drawings for the achievement cards. Pale paper, black line; .k = solid ink, 
+ * .g / .l = the category's colour / the highlight colour, .n = line only. */
 const ART: Record<string, ReactNode> = {
   "press-start": <><path className="k" d="M60 20c-8-12 8-14 2-20" fill="none" /><path d="M28 30h64c14 0 20 40 12 46-8 5-16-10-24-14H40c-8 4-16 19-24 14-8-6-2-46 12-46z" /><path className="k" d="M34 38h7v7h7v7h-7v7h-7v-7h-7v-7h7z" /><circle className="g" cx="80" cy="42" r="5" /><circle className="k" cx="91" cy="51" r="5" /><path className="n" d="M55 45h4M63 45h4" /></>,
   "first-ink": <><path d="M20 26h58v56H20z" transform="rotate(-5 49 54)" /><path className="n" d="M29 40l32-3M30 50l40-4M31 60c6-5 9 5 15 0s8 3 14-2" /><path className="g" d="M102 6c4 14-10 34-26 46l-7 6 2-10C78 30 90 14 102 6z" /><path className="n" d="M69 58L98 16M84 34l-2-10M78 42l11-2" /><path className="k" d="M69 58l-3 8 6-5z" /></>,
@@ -22,7 +23,7 @@ const ART: Record<string, ReactNode> = {
   "taste-tester": <><path className="k" d="M18 34c14-18 30-16 42-8 12-8 28-10 42 8-10 22-24 30-42 30S28 56 18 34z" /><path d="M28 34c10-5 20-4 32-3 12-1 22-2 32 3-3 5-6 7-10 7H38c-4 0-7-2-10-7z" /><path className="g" d="M42 50h36c2 26-6 40-18 40S40 76 42 50z" /><path className="n" d="M60 52v24" /></>,
   "food-critic": <><circle className="n" style={{ strokeWidth: 5 }} cx="50" cy="42" r="28" /><circle cx="50" cy="42" r="25" /><path className="k" d="M69 62l6-6 28 28-7 7z" /><path className="g" d="M34 48c0-14 32-14 32 0zM31 50h38v4H31z" /><circle className="k" cx="50" cy="34" r="3" /><path className="n" d="M44 28c-2-4 3-5 1-9" /></>,
   "warm-welcome": <><path className="k" d="M16 44h18v42H16z" /><path d="M34 48c10-4 18-18 19-34 9-3 16 6 11 24h28c9 0 10 11 3 13 6 3 5 11-1 12 5 3 3 10-2 11 3 4 0 10-6 10H52c-8 0-12-4-18-4z" /><path className="n" d="M80 51h14M80 63h13M78 74h13" /><path className="n" d="M74 18l5-9M86 24l9-6M62 8V0" /></>,
-  "hot-tip": <><path className="k" d="M82 22c18 8 14 40-12 54-18 10-40 10-54 2 24 0 40-14 46-34 3-12 10-24 20-22z" /><path className="n" style={{ stroke: "#fff" }} d="M82 32c4 10-2 24-14 32" /><path className="g" d="M66 30c2-12 22-14 28-2-6 6-10-1-14 5-4-5-8 1-14-3z" /><path className="n" style={{ strokeWidth: 4 }} d="M82 20c0-8 5-12 12-13" /><path className="n" d="M24 60c-6-6 5-9 0-16M38 52c-6-7 6-10 0-18M52 40c-5-7 5-9 0-16" /></>,
+  "hot-tip": <><path style={{ fill: "#e0453a" }} d="M82 22c18 8 14 40-12 54-18 10-40 10-54 2 24 0 40-14 46-34 3-12 10-24 20-22z" /><path className="n" style={{ stroke: "#fff" }} d="M82 32c4 10-2 24-14 32" /><path className="g" d="M66 30c2-12 22-14 28-2-6 6-10-1-14 5-4-5-8 1-14-3z" /><path className="n" style={{ strokeWidth: 4 }} d="M82 20c0-8 5-12 12-13" /><path className="n" d="M24 60c-6-6 5-9 0-16M38 52c-6-7 6-10 0-18M52 40c-5-7 5-9 0-16" /></>,
   "crowd-favourite": <><path className="n" style={{ strokeWidth: 4 }} d="M38 20H22c0 18 6 26 20 28M82 20h16c0 18-6 26-20 28" /><path d="M36 12h48c0 28-6 44-24 46-18-2-24-18-24-46z" /><path className="g" d="M66 12h18c0 28-6 44-22 46 6-12 6-30 4-46z" /><path className="k" d="M55 58h10v14H55zM42 72h36v14H42z" /><path className="k" d="M56 20l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" /></>,
 };
 /** The soft grey wash behind each drawing. */
