@@ -47,7 +47,7 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
           <header className="gaq-head">
             <div className="row">
               <span className="ticket"><span className="pixel">Q{String(idx + 1).padStart(2, "0")}</span><span className="mono">/{total}</span></span>
-              <span className="tag outline">{q.marks ? `${q.marks} mark${q.marks === 1 ? "" : "s"}` : "no marks"}</span>
+              <span className="tag outline">{q.marksNote ?? (q.marks ? `${q.marks} mark${q.marks === 1 ? "" : "s"}` : "no marks")}</span>
             </div>
             <h1 className="display gaq-title">{q.title}</h1>
           </header>

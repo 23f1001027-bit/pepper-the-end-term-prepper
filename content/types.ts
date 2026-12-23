@@ -58,6 +58,8 @@ export type GAQuestion = {
   id: string; // slug used in URL
   title: string;
   marks: number;
+  /** Shown instead of the number when people could earn different amounts (`marks` is then the most possible). */
+  marksNote?: string;
   ask: Rich[];
 };
 

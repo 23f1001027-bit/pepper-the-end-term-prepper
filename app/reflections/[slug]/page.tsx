@@ -28,7 +28,7 @@ export default async function ReflectionsWeek({ params }: { params: Promise<{ sl
     <div className="wrap">
       <WeekPills current={slug} />
       <div className="page-head refl-head">
-        <span className="mono faint refl-kicker">{itemName(item)}{n ? ` · ${n} questions · ${marks} marks` : ""}</span>
+        <span className="mono faint refl-kicker">{itemName(item)}{n ? ` · ${n} questions · ${wc.gaQuestions.some((q) => q.marksNote) ? "up to " : ""}${marks} marks` : ""}</span>
         <h1 className="serif refl-h1">{item.title}</h1>
         <p className="muted">
           {n ? "Each question has a one-line summary, a space for your own notes, and Claude’s guess at what it could be teaching."
@@ -42,7 +42,7 @@ export default async function ReflectionsWeek({ params }: { params: Promise<{ sl
         </div>
         <SaveNudge what="reflections" />
       </div>
-      {n > 0 && <QuestionGrid slug={slug} questions={wc.gaQuestions.map((q) => ({ id: q.id, title: q.title, marks: q.marks }))} />}
+      {n > 0 && <QuestionGrid slug={slug} questions={wc.gaQuestions.map((q) => ({ id: q.id, title: q.title, marks: q.marks, marksNote: q.marksNote }))} />}
       {!isWeek && (
         <section className="section" id="notes">
           <NoteBox scope={slug} title={`My notes for ${item.title}`} prompt="What you built or tried, what worked, what you would do differently, and anything worth remembering for the end term…" />
