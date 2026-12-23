@@ -3,8 +3,11 @@ import { ensureSchema, findDatabaseUrl } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-/** Setup check for whoever deploys Pepper. Reports variable *names* and status only — never values. */
-export async function GET() {
+/**
+ * Setup check for whoever deploys Pepper. Reports variable *names* and status only — never values.
+ * It only connects to the database with ?db=1, so bots opening this page don't keep waking it up.
+ */
+export async function GET(req: Request) {
   const found = findDatabaseUrl();
   const out: Record<string, unknown> = {
     databaseVariable: found?.name ?? null,
@@ -13,6 +16,9 @@ export async function GET() {
   };
   if (!found) {
     out.database = "missing: no DATABASE_URL / POSTGRES_URL variable in this deployment";
+  } else if (!new URL(req.url).searchParams.has("db")) {
+    out.database = "not checked: add ?db=1 to test the connection";
+    return NextResponse.json(out);
   } else {
     try {
       await ensureSchema();

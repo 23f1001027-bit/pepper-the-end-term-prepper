@@ -7,9 +7,9 @@ import { PublicTips } from "./PublicTips";
 import { RichEditor, type EditorOps } from "./RichEditor";
 import { BKToggle, OnScreenKeyboard, useBrokenKeyboard } from "./practice/BrokenKeyboard";
 import { K } from "@/lib/progress";
-import { NOTE_TEXT_MAX, noteText } from "@/lib/richnote";
+import { countWords, noteFits, NOTE_WORDS_MAX, noteText } from "@/lib/richnote";
 import { nextSlot, slotWait } from "@/lib/saver";
-import { draftKey, readJSON, writeJSON, type Draft } from "@/lib/browser";
+import { draftKey, readJSON, supersedes, writeJSON, type Draft } from "@/lib/browser";
 
 const AUTOSAVE_MS = 10_000;
 type Status = "idle" | "dirty" | "saving" | "saved" | "retry" | "long" | "held";
@@ -17,19 +17,20 @@ const hhmm = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: 
 const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /**
- * Notes autosave to the account every 10 seconds while you type (and when you click away or leave).
+ * Notes autosave every 10 seconds while you type: to the account, or to this browser until the next shared save time
+ * (lib/budget.ts).
  * Every keystroke is also kept as a draft in this browser until the server confirms the save, so a crash,
  * a closed tab or an outage doesn't lose anything: the draft comes back next time.
  */
 export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: { scope: string; title?: string; prompt?: string; showTips?: boolean }) {
-  const { notes, saveNote, signedIn, guest, user, progress, setProgress } = usePepper();
+  const { notes, saveNote, every, signedIn, guest, user, progress, setProgress } = usePepper();
   const path = usePathname();
   const bk = useBrokenKeyboard();
   const ops = useRef<EditorOps | null>(null);
   const setContent = useRef<((body: string) => void) | null>(null);
   const existing = notes[scope];
   const [body, setBody] = useState(existing?.body ?? "");
-  const [count, setCount] = useState(() => noteText(existing?.body ?? "").length);
+  const [count, setCount] = useState(() => countWords(noteText(existing?.body ?? "")));
   const [isPublic, setPublic] = useState(existing?.isPublic ?? false);
   const [status, setStatus] = useState<Status>("idle");
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -38,8 +39,15 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
   const [restored, setRestored] = useState(false);
   const [olderDraft, setOlderDraft] = useState<Draft | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hydrated = useRef(false);
+  const saved = useRef(""); // what the account has: a note from before the word limit may stay as long as it was
+  const base = useRef<string | undefined>(undefined); // see Draft
+  const lastSent = useRef<string | null>(null);
   const dirty = useRef(false);
+  if (existing && !existing.held) {
+    saved.current = existing.body;
+    if (!dirty.current || existing.body === lastSent.current) base.current = existing.updatedAt;
+  }
+  const hydrated = useRef(false);
   const [tipsKey, setTipsKey] = useState(0);
   const latest = useRef({ body, isPublic });
   const key = user ? draftKey(user.email, scope) : null;
@@ -53,13 +61,14 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     setDue(Date.now() + AUTOSAVE_MS);
     timer.current = setTimeout(() => { timer.current = null; persist(); }, AUTOSAVE_MS);
   };
-  const keepDraft = () => { if (keyRef.current) writeJSON(localStorage, keyRef.current, { ...latest.current, at: new Date().toISOString() }); };
+  const keepDraft = () => { if (keyRef.current) writeJSON(localStorage, keyRef.current, { ...latest.current, at: new Date().toISOString(), base: base.current }); };
 
   const persist = async (now = false) => {
     stop();
     const sent = latest.current;
-    if (noteText(sent.body).length > NOTE_TEXT_MAX) return setStatus("long");
+    if (!noteFits(sent.body, saved.current)) return setStatus("long");
     setStatus("saving");
+    lastSent.current = sent.body;
     const ok = await saveNote(scope, sent.body, sent.isPublic, true, now);
     if (ok === "held") { setRestored(false); if (latest.current === sent) return setStatus("held"); setStatus("dirty"); return arm(); }
     if (!ok) { setStatus("retry"); return arm(); }
@@ -81,7 +90,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
   const show = (d: { body: string; isPublic: boolean }) => {
     latest.current = { body: d.body, isPublic: d.isPublic };
     setBody(d.body);
-    setCount(noteText(d.body).length);
+    setCount(countWords(noteText(d.body)));
     setPublic(d.isPublic);
     setContent.current?.(d.body);
   };
@@ -92,10 +101,11 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     hydrated.current = true;
     const stored = notes[scope];
     const draft = readJSON<Draft>(localStorage, key);
+    if (draft) base.current = draft.base;
     const differs = draft && typeof draft.body === "string" && (draft.body !== (stored?.body ?? "") || draft.isPublic !== (stored?.isPublic ?? false));
     if (draft && !differs && !stored?.held) writeJSON(localStorage, key, null);
     if (draft && stored?.held && slotWait()) { show(draft); dirty.current = true; return setStatus("held"); }
-    if (draft && (differs || stored?.held) && (!stored || stored.held || draft.at > stored.updatedAt)) {
+    if (draft && (differs || stored?.held) && (stored?.held || supersedes(draft, stored))) {
       show(draft);
       dirty.current = true;
       setRestored(true);
@@ -103,6 +113,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
       arm();
       return;
     }
+    base.current = stored?.updatedAt;
     if (differs) setOlderDraft(draft); // the account has something newer (another device): let them choose
     show({ body: stored?.body ?? "", isPublic: stored?.isPublic ?? false });
   }, [signedIn, key, notes, scope]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -130,8 +141,8 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
   const onChange = (b: string, text: string) => {
     const next = text.trim() ? b : "";
     setBody(next);
-    setCount(text.length);
-    if (text.length > NOTE_TEXT_MAX) {
+    setCount(countWords(text));
+    if (!noteFits(next, saved.current)) {
       latest.current = { body: next, isPublic: latest.current.isPublic };
       dirty.current = true;
       keepDraft();
@@ -177,10 +188,10 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     : status === "dirty" ? `${restored ? "restored · " : ""}autosaves in ${left}s`
     : status === "retry" ? `couldn’t reach Pepper · kept on this device · retrying in ${left}s`
     : status === "held" ? `kept on this device · reaches your account around ${hhmm(nextSlot())}`
-    : status === "long" ? "too long · not saved"
+    : status === "long" ? `over ${NOTE_WORDS_MAX} words · trim it to save`
     : status === "saved" && savedAt ? `saved ✓ ${clock(savedAt)}`
     : existing ? "saved ✓"
-    : "private · autosaves every 10s";
+    : every ? "private · autosaves as you type" : "private · autosaves every 10s";
 
   if (!signedIn && !guest) return <section className="notebox notebox-guest" aria-label={title} aria-busy="true"><div className="notebox-head"><span className="notebox-title">✎ {title}</span><span className="notebox-status mono">loading…</span></div></section>;
 
@@ -191,7 +202,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
           <span className="notebox-title">✎ {title}</span>
           </div>
         <p className="notebox-guest-msg">
-          <span className="muted"><Link href={`/signin?next=${encodeURIComponent(path || "/")}`}>Sign in</Link> to write notes here. They autosave every 10 seconds; without an account, nothing is saved.</span>
+          <span className="muted"><Link href={`/signin?next=${encodeURIComponent(path || "/")}`}>Sign in</Link> to write notes here. They autosave as you type; without an account, nothing is saved.</span>
         </p>
       </section>
     );
@@ -203,7 +214,8 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
         <span className="notebox-title">✎ {title}</span>
         <span className={`notebox-status mono ${status}`}>
           {label}
-          {(status === "dirty" || status === "retry" || status === "held") && <button type="button" className="linkbtn notebox-now" onClick={() => persist(true)}>save now</button>}
+          {/* Taking focus from the editor would save (and redraw) before the click lands, hence onMouseDown. */}
+          {(status === "dirty" || status === "retry" || status === "held") && <button type="button" className="linkbtn notebox-now" onMouseDown={(e) => e.preventDefault()} onClick={() => persist(true)}>save now</button>}
           <span className="sr-only" aria-live="polite">{status === "saved" ? "Note saved" : status === "retry" ? "Note not saved yet, retrying" : ""}</span>
         </span>
       </div>
@@ -233,7 +245,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
         </label>
         <BKToggle compact />
         <span className="spacer" />
-        <span className={`mono ${count > NOTE_TEXT_MAX ? "bad-count" : "faint"}`} style={{ fontSize: ".7rem" }}>{count}/{NOTE_TEXT_MAX}</span>
+        <span className={`mono ${count > NOTE_WORDS_MAX ? "bad-count" : "faint"}`} style={{ fontSize: ".7rem" }}>{count}/{NOTE_WORDS_MAX} words</span>
         <Link href="/notes" className="linkbtn" style={{ fontSize: ".66rem" }}>All my notes</Link>
       </div>
       {showTips && <PublicTips scope={scope} refreshKey={tipsKey} />}

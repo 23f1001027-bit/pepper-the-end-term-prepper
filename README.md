@@ -6,7 +6,7 @@ in-person end term on **10 January 2027**. Concept and design by a student; code
 - **The shelf** (`/shelf`): one game case per week, with an explainer (plain words, an interactive picture, quick checks, sources) and a short MCQ/MSQ practice paper.
 - **Reflections** (`/reflections`): every GA, project and ROE question as a one-line summary with space for your own notes.
 - **End-term practice** (`/end-term`): three scenario papers (30 questions, 39 marks) in practice mode or as a 90-minute timed exam, with a breakdown, reasons and sources at the end.
-- **Notes everywhere**: autosaved every 10 seconds, private by default, optionally shared as tips for classmates.
+- **Notes everywhere**: autosaved as you type (up to 500 words each), private by default, optionally shared as tips for classmates.
 - **Broken keyboard mode**: rehearse with an on-screen keyboard only.
 - **Guests save nothing.** Signing in with a DS account keeps notes, answers and progress.
 - Progress bars, a Scoville-scale heat level, achievements, a countdown, light & dark mode.
@@ -85,7 +85,7 @@ The free plan pauses a database after 100 compute hours or 5 GB sent in a month 
 
 - **It counts.** `meter` holds an estimate of compute and data sent. See it at `/admin/database` (admins only), and type in Neon's own numbers if they differ.
 - **It asks for less.** Browsers keep a copy and only fetch what changed; shared tips come from Vercel's cache, not the database.
-- **Saver mode.** If use runs ahead of what's left (`lib/budget.ts`), saves wait on the student's device and go out together every 15, 30 or 60 minutes, so the database can sleep in between.
+- **Shared save times.** Saves wait on the student's device and go out together every 15 minutes, so the database can sleep in between. If use runs ahead of what's left (`lib/budget.ts`), that becomes 30 or 60 minutes; from 8 January, saves are instant again if there's enough left.
 - **If the database is paused anyway**, signed-in students keep working from the copy in their browser and it's sent once the database is back.
 
 Set the compute's maximum size to **0.25 CU** in Neon, which is what the estimate assumes. After upgrading the plan, set `PEPPER_COMPUTE_LIMIT` (compute hours a month, default 100) in Vercel.

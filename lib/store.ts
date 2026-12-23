@@ -81,6 +81,13 @@ export async function withUserRow<T>(email: string, write: () => Promise<T>): Pr
   }
 }
 
+/** Someone's saved note, to compare a new version with. */
+export async function savedNote(email: string, scope: string): Promise<string> {
+  const sql = await db();
+  const [n] = await sql<{ body: string }[]>`select body from notes where email = ${email} and scope = ${scope}`;
+  return n?.body ?? "";
+}
+
 /** `hidden` means a tip was taken down (deleted or made private), so the shared copy of the tips has to go too. */
 export async function saveNote(email: string, scope: string, body: string, isPublic: boolean): Promise<{ updatedAt: string | null; hidden: boolean }> {
   const sql = await db();

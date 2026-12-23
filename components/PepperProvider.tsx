@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { computeAchievements, computeXP, levelFor, NO_COMMUNITY, type CommunityStats, type NoteMap, type ProgressMap } from "@/lib/progress";
 import { OUTLINE } from "@/content/outline.gen";
 import { signOutAction } from "@/app/actions";
+import { noteFits } from "@/lib/richnote";
 import { HEAL_EVENT } from "@/lib/boot";
 import { afterThis, getEvery, hearEvery, onEvery, slotWait } from "@/lib/saver";
-import { carryKey, clearPrivate, copyKey, draftKey, drafts, findCopy, type Draft, LEGACY_GUEST, pendingKey, readJSON, votesKey, writeJSON } from "@/lib/browser";
+import { carryKey, clearPrivate, copyKey, draftKey, drafts, findCopy, type Draft, LEGACY_GUEST, pendingKey, readJSON, supersedes, votesKey, writeJSON } from "@/lib/browser";
 
 /** name is null until they've picked one (see NamePrompt). */
 type User = { email: string; name: string | null; createdAt: string | null };
@@ -174,6 +175,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     lastPath.current = path;
   }, [path]);
   const syncedAt = useRef<string | null>(null);
+  const behind = useRef(false); // another device may have changed something since we last asked the server
   const userRef = useRef(user);
   userRef.current = user;
 
@@ -196,7 +198,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     for (const [k, v] of pending.current) map[k] = { value: v, updatedAt: now };
     const all = { ...c.notes };
     for (const { scope, draft } of drafts(c.user.email)) {
-      if (all[scope] && draft.at <= all[scope].updatedAt) continue; // written over on another device
+      if (!supersedes(draft, all[scope])) continue; // written over on another device
       if (draft.body.trim()) all[scope] = { body: draft.body, isPublic: draft.isPublic, updatedAt: draft.at, held: true };
       else delete all[scope];
     }
@@ -226,20 +228,23 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     return { user: d.user, notes, progress, community: d.community ?? NO_COMMUNITY, syncedAt: d.now };
   }, []);
 
+  /** Notes on this device that the account should get. The rest are older than what it has, or too long until they're trimmed. */
+  const unsent = useCallback((latest?: NoteMap) => (email.current ? drafts(email.current) : []).filter(({ scope, draft }) => {
+    const stored = (latest ?? noteMap.current)[scope];
+    return (stored?.held || supersedes(draft, stored)) && noteFits(draft.body, stored?.held ? "" : stored?.body);
+  }), []);
+
   /** Sends whatever is waiting on this device. `latest` = the notes the server just gave us, so nothing newer gets overwritten. */
   const sendWaiting = useCallback(async (now = false, latest?: NoteMap) => {
     for (let before = -1; pending.current.size && pending.current.size !== before; ) {
       before = pending.current.size;
       await flush(false, now);
     }
-    const who = email.current;
-    for (const { key, scope, draft } of who ? drafts(who) : []) {
-      const stored = (latest ?? noteMap.current)[scope];
-      if (stored && !stored.held && draft.at <= stored.updatedAt) continue; // written over on another device: not ours to overwrite
+    for (const { key, scope, draft } of unsent(latest)) {
       const done = await saveNoteRef.current(scope, draft.body, draft.isPublic, true, now);
       if (done === true && readJSON<Draft>(localStorage, key)?.at === draft.at) writeJSON(localStorage, key, null);
     }
-  }, [flush]);
+  }, [flush, unsent]);
 
   useEffect(() => {
     let cancelled = false;
@@ -268,7 +273,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       try {
         // Between save times the copy will do, unless it's more than a day old.
         const fresh = usable && Date.now() - Date.parse(usable.syncedAt) < 24 * 3_600_000;
-        if (fresh && slotWait() && (await useCopy(usable))) return;
+        if (fresh && slotWait() && (await useCopy(usable))) { behind.current = true; return; }
         if (cancelled) return;
         const got = await fetchCopy(copy);
         if (cancelled) return;
@@ -308,7 +313,18 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("pagehide", remember);
   }, [remember]);
 
+  useEffect(() => {
+    let hid = 0;
+    const flip = () => {
+      if (document.visibilityState === "hidden") hid = Date.now();
+      else if (hid && Date.now() - hid > 5 * 60_000) behind.current = true;
+    };
+    document.addEventListener("visibilitychange", flip);
+    return () => document.removeEventListener("visibilitychange", flip);
+  }, []);
+
   // While the database is being spared: everyone saves (and catches up with their other devices) at the same times.
+  // A tab with nothing to send and nothing to catch up on stays quiet, so one left open can't keep the database awake.
   useEffect(() => {
     if (!every || status !== "member") return;
     let t: ReturnType<typeof setTimeout>;
@@ -316,9 +332,10 @@ export function PepperProvider({ children }: { children: ReactNode }) {
       if (!slotWait()) {
         let latest: NoteMap | undefined;
         const had = userRef.current && readJSON<Copy>(localStorage, copyKey(userRef.current.email));
-        if (had && document.visibilityState === "visible") {
+        const waiting = pending.current.size > 0 || unsent().length > 0;
+        if (had && document.visibilityState === "visible" && (waiting || behind.current)) {
           const got = await fetchCopy(had).catch(() => null);
-          if (got && got.user.email === email.current) { show(got); latest = got.notes; writeJSON(localStorage, copyKey(got.user.email), got); }
+          if (got && got.user.email === email.current) { behind.current = false; show(got); latest = got.notes; writeJSON(localStorage, copyKey(got.user.email), got); }
         }
         await sendWaiting(false, latest);
       }
@@ -326,7 +343,7 @@ export function PepperProvider({ children }: { children: ReactNode }) {
     };
     t = setTimeout(run, slotWait() || 2000);
     return () => clearTimeout(t);
-  }, [every, status, sendWaiting, fetchCopy, show]);
+  }, [every, status, sendWaiting, unsent, fetchCopy, show]);
 
   // A guest leaving through the sign-in page takes this visit's progress with them.
   useEffect(() => {

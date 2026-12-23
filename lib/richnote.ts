@@ -6,7 +6,8 @@
  *   - search, counters and exports can get the plain text.
  */
 
-export const NOTE_TEXT_MAX = 6000; // visible characters
+export const NOTE_WORDS_MAX = 500;
+export const NOTE_TEXT_MAX = 6000; // visible characters, for text without spaces
 export const NOTE_BODY_MAX = 80_000; // stored JSON
 
 export type Mark = { type: "bold" | "italic" | "underline" | "strike" | "code" | "highlight" };
@@ -144,6 +145,14 @@ export function noteText(body: string): string {
   const out: string[] = [];
   textOf(toDoc(body), out);
   return out.join("").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+export const countWords = (text: string) => text.match(/\S+/g)?.length ?? 0;
+
+/** Within the limit, or no longer than the version already saved (notes from before there was a limit). */
+export function noteFits(body: string, saved = "") {
+  const text = noteText(body), words = countWords(text);
+  return text.length <= NOTE_TEXT_MAX && (words <= NOTE_WORDS_MAX || words <= countWords(noteText(saved)));
 }
 
 /** Readable Markdown version of a note, for downloads. */

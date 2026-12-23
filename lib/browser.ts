@@ -40,7 +40,15 @@ export function writeJSON(store: Storage, key: string, value: unknown) {
 }
 
 /** Note text typed in this browser that the server hasn't confirmed yet. */
-export type Draft = { body: string; isPublic: boolean; at: string };
+/** base = when the saved version this was edited from was saved, by the server's clock. */
+export type Draft = { body: string; isPublic: boolean; at: string; base?: string };
+
+/**
+ * Should this draft replace what the account has? Yes if nobody saved another version since it was started. Comparing
+ * times alone isn't enough: `at` is this device's clock, which can be minutes off.
+ */
+export const supersedes = (draft: Draft, saved?: { updatedAt: string }) =>
+  !saved || draft.at > saved.updatedAt || (!!draft.base && Date.parse(draft.base) === Date.parse(saved.updatedAt));
 export function drafts(email: string): { key: string; scope: string; draft: Draft }[] {
   const start = draftKey(email, "");
   try {
