@@ -17,10 +17,10 @@ const MAIN: Item[] = [
   { href: "/end-term", label: "End-term practice", icon: "✦", tour: "endterm" },
   { href: "/notes", label: "My notes", icon: "✎", tour: "notes" },
   { href: "/community", label: "Community", icon: "☺", members: true, tour: "community" },
+  { href: "/keyboard", label: "Broken keyboard", icon: "⌨", tour: "keyboard" },
   { href: "/achievements", label: "Achievements", icon: "★", tour: "achievements" },
 ];
 const MORE: Item[] = [
-  { href: "/keyboard", label: "Broken keyboard", icon: "⌨" },
   { href: "/how-to-use", label: "How to use", icon: "☞" },
   { href: "/about", label: "About", icon: "?" },
   { href: "/feedback", label: "Ideas and feedback", icon: "✉" },

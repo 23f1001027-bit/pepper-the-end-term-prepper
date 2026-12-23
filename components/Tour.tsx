@@ -16,8 +16,9 @@ const steps = (signedIn: boolean): Step[] => [
   { target: "endterm", menu: "main", title: "End-term practice", body: <>Three scenario papers. Take your time in practice mode, or race the clock in exam mode.</> },
   { target: "notes", menu: "main", title: "Your notes", body: <>There’s a note box on every page, and this collects them all, ready to print as a PDF. Notes autosave as you type, and reach your other devices within about 15 minutes, or right away with “save now”.</> },
   ...(signedIn ? [{ target: "community", menu: "main", title: "Community tips", body: <>Tips classmates chose to share. Give the useful ones a thumbs up. Only signed-in students can see this page.</> } as Step] : []),
+  { target: "keyboard", menu: "main", title: "Broken keyboard", body: <>Exam-centre keyboards can be dodgy. Practise typing with only the on-screen one.</> },
   { target: "achievements", menu: "main", title: "Achievements", body: <>Everything you can unlock, and how close you are.</> },
-  { target: "more", menu: "more", title: "The extras", body: <>Rehearse on a broken keyboard, send me an idea, report a problem, or replay this tour whenever you like.</> },
+  { target: "more", menu: "more", title: "The extras", body: <>Send me an idea, report a problem, or replay this tour whenever you like.</> },
   signedIn
     ? { target: "me", title: "That’s you", body: <>Download your notes or delete your account here. Everything you do is saved from now on.</> }
     : { target: "me", title: "Sign in to keep things", body: <>You can read everything as a guest, but nothing you do is saved until you sign in.</> },

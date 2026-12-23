@@ -82,6 +82,7 @@
 .land-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .land-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 160px; padding: 13px 24px 14px; font-family: var(--f-sub); font-weight: 700; font-size: 1.08rem; text-decoration: none; color: #1a1f3a; background: #ffcf3a; border: 2.5px solid #1b2f86; border-radius: 14px 18px 13px 20px / 18px 13px 20px 14px; box-shadow: 4px 4px 0 #1b2f86; rotate: 1deg; }
 .land-btn.main { background: #e8231c; color: #fff; rotate: -1deg; }
+.land-btn.keys { background: #a9e5c8; rotate: -.6deg; }
 .land-btn:hover { transform: translate(-1px, -2px); box-shadow: 6px 7px 0 #1b2f86; }
 .land-hint { margin: 16px auto 0; font-size: .96rem; text-wrap: balance; }
 .land-fine { position: relative; z-index: 6; margin: 8px 0 14px; padding: 0 20px; text-align: center; font-family: var(--f-sub); font-size: .78rem; line-height: 1.7; color: color-mix(in srgb, currentColor 78%, transparent); }
@@ -107,7 +108,7 @@
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .land { padding: 12px; }
   .land-page { border-width: 9px; outline-offset: -6px; }
-  .land-stage { flex: none; margin-block: auto 0; width: min(100%, max(320px, calc((100svh - 300px) / 1.52))); height: auto; min-height: 0; max-height: none; aspect-ratio: 100 / 152; container-type: size; }
+  .land-stage { flex: none; margin-block: auto 0; width: min(100%, max(320px, calc((100svh - 364px) / 1.52))); height: auto; min-height: 0; max-height: none; aspect-ratio: 100 / 152; container-type: size; }
   .land-stage * { --u: 1cqw; }
   .land-theme { right: 4px; top: 4px; }
   .pen { font-size: 3.7cqw; } .pen-hi { left: 5%; top: 3.5%; font-size: 5.2cqw; }
@@ -126,7 +127,7 @@
   .st-1 { left: 53%; top: 4%; width: 5cqw; } .st-2 { right: 6%; top: 22%; width: 6cqw; } .st-3 { left: 31%; top: 15%; width: 4.5cqw; }
   .doo-chili { left: 78%; top: 6.5%; width: 14cqw; } .doo-heart { left: 62%; bottom: 9%; width: 6cqw; }
   .land-cta { margin-bottom: auto; }
-  .land-btns { gap: 12px; flex-wrap: nowrap; } .land-btn { min-width: 0; flex: 1; padding: 13px 14px 14px; white-space: nowrap; }
+  .land-btns { gap: 12px; } .land-btn.keys { flex-basis: 100%; } .land-btn { min-width: 0; flex: 1; padding: 13px 14px 14px; white-space: nowrap; }
   .land-hint { margin-top: 18px; padding: 0 4px; }
   .land-fine { max-width: 400px; } /* clear of the report button */
 }

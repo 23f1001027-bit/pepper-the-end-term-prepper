@@ -438,11 +438,12 @@ hr { border: 0; border-top: 1.5px dashed var(--line-2); margin: 2rem 0; }
   .nav a > span[aria-hidden] { display: inline; }
   .menu-toggle { display: inline-grid; }
 }
-.topbar-inner { width: min(1400px, calc(100% - 32px)); }
-/* Seven links share this bar with the countdown and the name chip, so the least useful words go first. */
-@media (max-width: 1420px) { .signout span { display: none; } .signout { padding: 0 8px; } }
-@media (max-width: 1320px) { .countdown .lbl { display: none; } }
-@media (max-width: 1250px) and (min-width: 1181px) { .countdown .secs { display: none; } .userchip .nm small { display: none; } .userchip .nm b { max-width: 84px; } }
+.topbar-inner { width: min(1480px, calc(100% - 32px)); }
+/* Eight links share this bar with the countdown and the name chip, so the least useful words go first. */
+@media (max-width: 1560px) { .signout span { display: none; } .signout { padding: 0 8px; } }
+@media (max-width: 1480px) { .countdown .lbl { display: none; } }
+@media (max-width: 1400px) and (min-width: 1181px) { .countdown .secs { display: none; } .userchip .nm small { display: none; } .userchip .nm b { max-width: 84px; } }
+@media (max-width: 1300px) and (min-width: 1181px) { .userchip .nm { display: none; } .userchip { padding: 2px; } .nav a, .nav .nav-more-btn { padding-inline: 5px; letter-spacing: .03em; } }
 @media (max-width: 720px) {
   .userchip .nm, .signout span { display: none; }
   .userchip { padding: 2px; }
