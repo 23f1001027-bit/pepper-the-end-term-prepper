@@ -1,10 +1,7 @@
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { steady } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { AdminNav } from "@/components/AdminNav";
-import { notifyReady, notifyTest } from "@/lib/notify";
 import { deleteReport, KIND_LABEL, listReports, setReportStatus } from "@/lib/reports";
 
 export const metadata = { title: "Reports", robots: { index: false } };
@@ -28,13 +25,6 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     revalidatePath("/admin/reports");
   }
 
-  async function test() {
-    "use server";
-    await requireAdmin();
-    const problem = await notifyTest(`https://${(await headers()).get("host")}`);
-    redirect(`/admin/reports?mail=${encodeURIComponent(problem ?? "sent")}`);
-  }
-
   return (
     <div className="wrap">
       <div className="page-head">
@@ -51,11 +41,6 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           ))}
         </div>
       </div>
-      <form action={test} className="callout" style={{ margin: "0 0 18px" }}>
-        <strong>Email alerts {notifyReady() ? "are on." : "are off."}</strong>{" "}
-        {sp.mail === "sent" ? "Test email sent. Check your inbox, and spam too." : sp.mail ? `That didn’t work. ${sp.mail}` : notifyReady() ? "You get an email for every report and piece of feedback." : "Set RESEND_API_KEY and PEPPER_NOTIFY_EMAIL in Vercel, then redeploy."}{" "}
-        {notifyReady() && <button className="linkbtn">Send a test email</button>}
-      </form>
       {reports.length === 0 && <p className="faint">Nothing here.</p>}
       <div className="admin-reports">
         {reports.map((r) => (
