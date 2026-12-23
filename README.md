@@ -73,9 +73,19 @@ Exactly four things per student, in the Postgres database:
 3. your **notes** and **progress**,
 4. your **thumbs up / down** on classmates' tips (only totals are ever shown).
 
-No profile photos, Google IDs, analytics or tracking cookies. The only cookie is the sign-in session. Theme and broken
+No profile photos, Google IDs or tracking cookies. Visits are counted anonymously with Vercel Web Analytics (cookieless, not linked to
+accounts); `/admin/stats` shows totals worked out from the data above. The only cookie is the sign-in session. Theme and broken
 keyboard preferences stay in the browser. Students can download their data or **delete their account** (everything,
 including public tips) from the Profile page.
+
+---
+
+## Running it
+
+Three private pages, for the accounts listed in `PEPPER_ADMIN_EMAILS` (comma-separated): `/admin/reports`, `/admin/stats` and `/admin/database`.
+
+- **Visit counts:** turn on Web Analytics in the Vercel project's Analytics tab, then redeploy.
+- **Email alerts for reports and feedback:** make a free [Resend](https://resend.com) account *with the address that should get the alerts* (without a domain of your own, Resend only delivers there). Set `RESEND_API_KEY` and `PEPPER_NOTIFY_EMAIL` in Vercel, redeploy, then press "Send a test email" on `/admin/reports`. Alerts link to the report; they don't contain what was written.
 
 ---
 

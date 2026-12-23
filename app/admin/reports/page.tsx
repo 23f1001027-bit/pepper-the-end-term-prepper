@@ -1,20 +1,14 @@
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { steady } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
-import { deleteReport, listReports, setReportStatus } from "@/lib/reports";
+import { AdminNav } from "@/components/AdminNav";
+import { notifyReady, notifyTest } from "@/lib/notify";
+import { deleteReport, KIND_LABEL, listReports, setReportStatus } from "@/lib/reports";
 
 export const metadata = { title: "Reports", robots: { index: false } };
 export const dynamic = "force-dynamic";
-
-const KIND_LABEL: Record<string, string> = {
-  "wrong-answer": "Wrong answer or fact",
-  unclear: "Unclear or typo",
-  broken: "Something's broken",
-  other: "Other",
-  idea: "Feature idea",
-  feedback: "Feedback",
-  praise: "Something they like",
-};
 
 export default async function Reports({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin();
@@ -34,13 +28,20 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     revalidatePath("/admin/reports");
   }
 
+  async function test() {
+    "use server";
+    await requireAdmin();
+    const problem = await notifyTest(`https://${(await headers()).get("host")}`);
+    redirect(`/admin/reports?mail=${encodeURIComponent(problem ?? "sent")}`);
+  }
+
   return (
     <div className="wrap">
       <div className="page-head">
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>only visible to admins</span>
         <h1 className="display page-title">{group === "issues" ? "Issue reports" : "Ideas and feedback"}</h1>
-        <p><a href="/admin/database">Database usage →</a></p>
-        <div className="tabs" role="tablist" style={{ marginBottom: 8 }}>
+        <AdminNav on="reports" />
+        <div className="tabs" role="tablist" style={{ margin: "0 12px 8px 0" }}>
           <a role="tab" aria-selected={group === "issues"} className={group === "issues" ? "on" : ""} href={`/admin/reports?view=${view}`}>Issues</a>
           <a role="tab" aria-selected={group === "feedback"} className={group === "feedback" ? "on" : ""} href={`/admin/reports?group=feedback&view=${view}`}>Ideas and feedback</a>
         </div>
@@ -50,6 +51,11 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           ))}
         </div>
       </div>
+      <form action={test} className="callout" style={{ margin: "0 0 18px" }}>
+        <strong>Email alerts {notifyReady() ? "are on." : "are off."}</strong>{" "}
+        {sp.mail === "sent" ? "Test email sent. Check your inbox, and spam too." : sp.mail ? `That didn’t work. ${sp.mail}` : notifyReady() ? "You get an email for every report and piece of feedback." : "Set RESEND_API_KEY and PEPPER_NOTIFY_EMAIL in Vercel, then redeploy."}{" "}
+        {notifyReady() && <button className="linkbtn">Send a test email</button>}
+      </form>
       {reports.length === 0 && <p className="faint">Nothing here.</p>}
       <div className="admin-reports">
         {reports.map((r) => (

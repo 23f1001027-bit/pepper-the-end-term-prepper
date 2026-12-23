@@ -5,6 +5,15 @@ export const REPORT_KINDS = ["wrong-answer", "unclear", "broken", "other", "idea
 /** Kinds that come from the feedback page rather than "report an issue". */
 export const FEEDBACK_KINDS: string[] = ["idea", "feedback", "praise"];
 export type ReportKind = (typeof REPORT_KINDS)[number];
+export const KIND_LABEL: Record<string, string> = {
+  "wrong-answer": "Wrong answer or fact",
+  unclear: "Unclear or typo",
+  broken: "Something's broken",
+  other: "Other",
+  idea: "Feature idea",
+  feedback: "Feedback",
+  praise: "Something they like",
+};
 export const REPORT_TEXT_MAX = 2000;
 export const REPORT_IMAGE_MAX_BYTES = 1_400_000;
 export const REPORT_IMAGES_MAX = 3;

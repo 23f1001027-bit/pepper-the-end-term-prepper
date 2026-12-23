@@ -744,3 +744,9 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .pyq-sub { font-size: .86rem; }
 .pyq-go { font-size: 1.8rem; font-weight: 700; }
 @media (max-width: 520px) { .pyq-card { grid-template-columns: 1fr auto; } .pyq-icon { display: none; } }
+.tabs a { padding: 7px 13px; font: 600 .88rem/1.2 var(--f-body); text-decoration: none; color: inherit; }
+.tabs a.on { background: var(--ink); color: var(--paper); }
+.stat-days table { width: 100%; border-collapse: collapse; }
+.stat-days th { width: 8.5em; text-align: left; font-weight: 500; padding: 5px 0; white-space: nowrap; }
+.stat-days td { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.stat-days i { height: 14px; max-width: calc(100% - 44px); border-radius: 0 4px 4px 0; background: var(--green); }

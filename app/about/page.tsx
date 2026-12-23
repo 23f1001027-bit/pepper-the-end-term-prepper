@@ -128,7 +128,7 @@ export default function About() {
               you choose to include your DS email. Images are shrunk in your browser before upload, which also strips hidden photo data such as location.
             </p>
             <p>
-              No profile photos, no analytics, no ads, no tracking cookies. The only cookies are the ones that handle signing in. Theme and Broken Keyboard preferences
+              No profile photos, no ads, no tracking cookies. I can see totals, like how many people signed up or were active this week. Visits are counted anonymously with Vercel Web Analytics (pages opened, country, type of device and browser, and the site you came from): it uses no cookies and isn’t linked to your account or email. The only cookies are the ones that handle signing in. Theme and Broken Keyboard preferences
               are stored in your browser only. While you’re signed in, a copy of your notes, answers and votes is also kept in your browser, so Pepper keeps working if the database doesn’t; signing out clears it. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
             </p>
             <p>

@@ -70,7 +70,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
             <li>Your DS email (to know it's you) and the display name you pick.</li>
             <li>Your notes and your progress (quiz answers, practice attempts, what you've marked done).</li>
             <li>Your thumbs up and down on classmates' tips. Others only see the totals.</li>
-            <li>No profile photo, no Google ID, no tracking, no analytics. Delete everything anytime from your profile.</li>
+            <li>No profile photo, no Google ID, no tracking cookies. Visits are only counted anonymously. Delete everything anytime from your profile.</li>
           </ul>
           <ShutdownNote what="signin" />
         </div>

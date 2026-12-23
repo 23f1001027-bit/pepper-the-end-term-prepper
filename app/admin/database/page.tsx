@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { AdminNav } from "@/components/AdminNav";
 import { requireAdmin } from "@/lib/admin";
 import { COMPUTE_SIZE, computeHours, LAST_MOMENT, saverEvery, SENT_LIMIT } from "@/lib/budget";
 import { computeLimit, correctUsage, readUsage, steady } from "@/lib/db";
@@ -42,7 +43,7 @@ export default async function Database() {
       <div className="page-head">
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>only visible to admins</span>
         <h1 className="display page-title">Database</h1>
-        <p><a href="/admin/reports">← Reports and feedback</a></p>
+        <AdminNav on="database" />
       </div>
       <div className="grid-3" style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))" }}>
         {bar("Compute (estimate)", used, limit, "CU-hours")}

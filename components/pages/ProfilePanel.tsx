@@ -54,7 +54,7 @@ export function ProfilePanel({ email }: { email: string }) {
           <li>your <strong>notes</strong> ({Object.keys(notes).length}) and <strong>progress</strong> ({Object.keys(progress).length} entries)</li>
           <li>your <strong>thumbs up and down</strong> on classmates’ tips (others only see the totals)</li>
         </ul>
-        <p className="faint" style={{ fontSize: ".85rem" }}>No profile photo, no analytics, no tracking cookies. The Broken Keyboard and theme preferences live only in this browser.</p>
+        <p className="faint" style={{ fontSize: ".85rem" }}>No profile photo, no tracking cookies. Visits are only counted anonymously, never linked to you. The Broken Keyboard and theme preferences live only in this browser.</p>
         <div className="row" style={{ gap: 8 }}>
           <DownloadPdf label="Download my notes (PDF)" />
           <DownloadNotes />

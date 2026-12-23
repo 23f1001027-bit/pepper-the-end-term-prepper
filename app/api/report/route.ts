@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { steady } from "@/lib/db";
 import { guarded } from "@/lib/api";
+import { notifyReport } from "@/lib/notify";
 import { currentEmail } from "@/lib/session";
 import {
-  REPORT_IMAGES_MAX, REPORT_IMAGE_MAX_BYTES, REPORT_KINDS, REPORT_TEXT_MAX,
+  FEEDBACK_KINDS, REPORT_IMAGES_MAX, REPORT_IMAGE_MAX_BYTES, REPORT_KINDS, REPORT_TEXT_MAX,
   createReport, reportBudget, sniffImage, type ReportKind,
 } from "@/lib/reports";
 
@@ -49,5 +50,6 @@ export const POST = guarded(async (req: Request) => {
   if (images.length && budget.bytes > 250_000_000) return bad("Image storage is full — please send the report without images.", 507);
 
   const id = await createReport({ page, kind, message, contact, images });
+  after(() => notifyReport({ id, kind, page, images: images.length, feedback: FEEDBACK_KINDS.includes(kind), origin: new URL(req.url).origin }));
   return NextResponse.json({ ok: true, id });
 });

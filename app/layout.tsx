@@ -19,6 +19,7 @@ import { NamePrompt } from "@/components/NamePrompt";
 import { Tour } from "@/components/Tour";
 import { ReportButton } from "@/components/ReportIssue";
 import { Safe } from "@/components/SelfHeal";
+import { VisitCount } from "@/components/VisitCount";
 import { healScript, themeScript } from "@/lib/boot";
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Safe><NamePrompt /></Safe>
           <Safe><PepperCurtain /></Safe>
         </PepperProvider>
+        {process.env.VERCEL_ENV === "production" && <Safe><VisitCount /></Safe>}
       </body>
     </html>
   );
