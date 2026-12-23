@@ -1,20 +1,21 @@
 "use client";
 import { NoteView } from "@/components/NoteView";
 import { useEffect, useState } from "react";
-import { getJSON } from "@/lib/getjson";
+import { fetchTips, useOwnTips } from "@/lib/usetips";
 import { usePepper } from "./PepperProvider";
 import { TipVotes, type Tip } from "./TipVotes";
 
 export function PublicTips({ scope, refreshKey = 0 }: { scope: string; refreshKey?: number }) {
   const { signedIn } = usePepper();
-  const [tips, setTips] = useState<Tip[] | null>(null);
+  const [got, setTips] = useState<Tip[] | null>(null);
+  const tips = useOwnTips(got, (s) => s === scope);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!signedIn) return;
     let cancel = false;
-    getJSON<{ notes: Tip[] }>(`/api/notes/public?scope=${encodeURIComponent(scope)}`)
-      .then((d) => !cancel && setTips(d.notes.sort((a, b) => b.up - b.down - (a.up - a.down))))
+    fetchTips(`scope=${encodeURIComponent(scope)}`)
+      .then((d) => !cancel && setTips(d.sort((a, b) => b.up - b.down - (a.up - a.down))))
       .catch(() => !cancel && setTips([]));
     return () => { cancel = true; };
   }, [scope, signedIn, refreshKey]);

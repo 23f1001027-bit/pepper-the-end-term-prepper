@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { isLost } from "./db";
+import { currentEvery, isLost } from "./db";
 import { isAllowedEmail } from "./validate";
 
 export type Me = { email: string };
@@ -43,5 +43,8 @@ export const guarded = (handler: (req: Request) => Promise<Response>) => async (
     );
   }
 };
+
+/** An answer that also tells the browser how often it may save (see lib/budget.ts). */
+export const answer = (data: object, init?: ResponseInit) => NextResponse.json({ ...data, every: currentEvery() }, init);
 
 export const bad = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status });

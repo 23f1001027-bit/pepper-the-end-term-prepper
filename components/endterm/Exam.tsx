@@ -21,7 +21,7 @@ const same = (a: Pick, b: Pick) => a.length === b.length && [...a].sort().join()
 const STATES: CellState[] = ["unseen", "blank", "answered", "marked", "both"];
 
 export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ETQuestion[]; cur: Attempt } & Pick2) {
-  const { user, guest, online, toast } = usePepper();
+  const { user, guest, online, every, toast } = usePepper();
   const bk = useBrokenKeyboard();
   const exam = cur.mode === "exam";
   const i = Math.min(cur.at, qs.length - 1);
@@ -225,7 +225,7 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
         <aside className={`xm-side ${palette ? "open" : ""}`} aria-label="Question palette">
           <div className="xm-who">
             <span className="av" aria-hidden>{(user?.name ?? "G")[0].toUpperCase()}</span>
-            <div><strong>{user?.name ?? "Guest"}</strong><span>{guest ? "not being saved" : online ? "saved to your account" : "offline, still trying to save"}</span></div>
+            <div><strong>{user?.name ?? "Guest"}</strong><span>{guest ? "not being saved" : online ? (every ? "saved here, then to your account" : "saved to your account") : "offline, still trying to save"}</span></div>
             <button type="button" className="iconbtn sm xm-palclose" onClick={() => setPalette(false)} aria-label="Close the palette">✕</button>
           </div>
           <div className="xm-legend">

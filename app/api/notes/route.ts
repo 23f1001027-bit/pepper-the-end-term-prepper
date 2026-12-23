@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { steady } from "@/lib/db";
-import { bad, guarded, readJson, requireMe } from "@/lib/api";
+import { answer, bad, guarded, readJson, requireMe } from "@/lib/api";
 import { deleteNote, saveNote, withUserRow } from "@/lib/store";
+import { forgetTips } from "@/lib/tips";
 import { SCOPE_RE } from "@/lib/validate";
 import { NOTE_BODY_MAX, normaliseBody } from "@/lib/richnote";
 
@@ -15,8 +16,9 @@ export const POST = guarded(async (req: Request) => {
   if (typeof text !== "string") return bad("Invalid note");
   const norm = normaliseBody(text);
   if (!norm.ok) return bad(norm.error);
-  const updatedAt = await withUserRow(me.email, () => saveNote(me.email, scope, norm.body, isPublic === true));
-  return NextResponse.json({ ok: true, updatedAt });
+  const { updatedAt, hidden } = await withUserRow(me.email, () => saveNote(me.email, scope, norm.body, isPublic === true));
+  if (hidden) forgetTips();
+  return answer({ ok: true, updatedAt });
 });
 
 export const DELETE = guarded(async (req: Request) => {
@@ -25,6 +27,6 @@ export const DELETE = guarded(async (req: Request) => {
   const body = await readJson(req);
   if (!body || typeof body.scope !== "string" || !SCOPE_RE.test(body.scope)) return bad("Invalid scope");
   const { scope } = body;
-  await steady(() => deleteNote(me.email, scope));
-  return NextResponse.json({ ok: true });
+  if (await steady(() => deleteNote(me.email, scope))) forgetTips();
+  return answer({ ok: true });
 });

@@ -8,10 +8,12 @@ import { RichEditor, type EditorOps } from "./RichEditor";
 import { BKToggle, OnScreenKeyboard, useBrokenKeyboard } from "./practice/BrokenKeyboard";
 import { K } from "@/lib/progress";
 import { NOTE_TEXT_MAX, noteText } from "@/lib/richnote";
+import { nextSlot, slotWait } from "@/lib/saver";
 import { draftKey, readJSON, writeJSON, type Draft } from "@/lib/browser";
 
 const AUTOSAVE_MS = 10_000;
-type Status = "idle" | "dirty" | "saving" | "saved" | "retry" | "long";
+type Status = "idle" | "dirty" | "saving" | "saved" | "retry" | "long" | "held";
+const hhmm = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 const clock = (d: Date) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /**
@@ -53,12 +55,13 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
   };
   const keepDraft = () => { if (keyRef.current) writeJSON(localStorage, keyRef.current, { ...latest.current, at: new Date().toISOString() }); };
 
-  const persist = async () => {
+  const persist = async (now = false) => {
     stop();
     const sent = latest.current;
     if (noteText(sent.body).length > NOTE_TEXT_MAX) return setStatus("long");
     setStatus("saving");
-    const ok = await saveNote(scope, sent.body, sent.isPublic, true);
+    const ok = await saveNote(scope, sent.body, sent.isPublic, true, now);
+    if (ok === "held") { setRestored(false); if (latest.current === sent) return setStatus("held"); setStatus("dirty"); return arm(); }
     if (!ok) { setStatus("retry"); return arm(); }
     setSavedAt(new Date());
     setRestored(false);
@@ -90,8 +93,9 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     const stored = notes[scope];
     const draft = readJSON<Draft>(localStorage, key);
     const differs = draft && typeof draft.body === "string" && (draft.body !== (stored?.body ?? "") || draft.isPublic !== (stored?.isPublic ?? false));
-    if (draft && !differs) writeJSON(localStorage, key, null);
-    if (differs && (!stored || draft.at > stored.updatedAt)) {
+    if (draft && !differs && !stored?.held) writeJSON(localStorage, key, null);
+    if (draft && stored?.held && slotWait()) { show(draft); dirty.current = true; return setStatus("held"); }
+    if (draft && (differs || stored?.held) && (!stored || stored.held || draft.at > stored.updatedAt)) {
       show(draft);
       dirty.current = true;
       setRestored(true);
@@ -102,6 +106,18 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     if (differs) setOlderDraft(draft); // the account has something newer (another device): let them choose
     show({ body: stored?.body ?? "", isPublic: stored?.isPublic ?? false });
   }, [signedIn, key, notes, scope]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The provider sent a held note at the shared save time.
+  const sentLater = status === "held" && !!existing && !existing.held && existing.body === body;
+  useEffect(() => {
+    if (sentLater) { dirty.current = false; setSavedAt(new Date()); setStatus("saved"); }
+  }, [sentLater]);
+
+  // A newer version arrived from another device while this box was just sitting here.
+  useEffect(() => {
+    if (!hydrated.current || dirty.current || !existing || existing.held) return;
+    if (existing.body !== latest.current.body || existing.isPublic !== latest.current.isPublic) show(existing);
+  }, [existing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const change = (next: { body: string; isPublic: boolean }) => {
     latest.current = next;
@@ -153,13 +169,14 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
     setPublic(next);
     if (!body) { latest.current = { body, isPublic: next }; return; }
     change({ body: latest.current.body, isPublic: next });
-    persist();
+    persist(true);
   };
 
   const label =
     status === "saving" ? "saving…"
     : status === "dirty" ? `${restored ? "restored · " : ""}autosaves in ${left}s`
     : status === "retry" ? `couldn’t reach Pepper · kept on this device · retrying in ${left}s`
+    : status === "held" ? `kept on this device · reaches your account around ${hhmm(nextSlot())}`
     : status === "long" ? "too long · not saved"
     : status === "saved" && savedAt ? `saved ✓ ${clock(savedAt)}`
     : existing ? "saved ✓"
@@ -186,7 +203,7 @@ export function NoteBox({ scope, title = "My notes", prompt, showTips = true }: 
         <span className="notebox-title">✎ {title}</span>
         <span className={`notebox-status mono ${status}`}>
           {label}
-          {(status === "dirty" || status === "retry") && <button type="button" className="linkbtn notebox-now" onClick={() => persist()}>save now</button>}
+          {(status === "dirty" || status === "retry" || status === "held") && <button type="button" className="linkbtn notebox-now" onClick={() => persist(true)}>save now</button>}
           <span className="sr-only" aria-live="polite">{status === "saved" ? "Note saved" : status === "retry" ? "Note not saved yet, retrying" : ""}</span>
         </span>
       </div>

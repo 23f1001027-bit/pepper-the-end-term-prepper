@@ -79,6 +79,19 @@ including public tips) from the Profile page.
 
 ---
 
+## Staying inside Neon's free plan
+
+The free plan pauses a database after 100 compute hours or 5 GB sent in a month (nothing is deleted). Pepper guards against that:
+
+- **It counts.** `meter` holds an estimate of compute and data sent. See it at `/admin/database` (admins only), and type in Neon's own numbers if they differ.
+- **It asks for less.** Browsers keep a copy and only fetch what changed; shared tips come from Vercel's cache, not the database.
+- **Saver mode.** If use runs ahead of what's left (`lib/budget.ts`), saves wait on the student's device and go out together every 15, 30 or 60 minutes, so the database can sleep in between.
+- **If the database is paused anyway**, signed-in students keep working from the copy in their browser and it's sent once the database is back.
+
+Set the compute's maximum size to **0.25 CU** in Neon, which is what the estimate assumes. After upgrading the plan, set `PEPPER_COMPUTE_LIMIT` (compute hours a month, default 100) in Vercel.
+
+---
+
 ## Running locally
 
 ```bash

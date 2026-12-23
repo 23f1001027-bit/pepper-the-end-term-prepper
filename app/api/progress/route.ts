@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { steady } from "@/lib/db";
-import { bad, guarded, readJson, requireMe } from "@/lib/api";
+import { answer, bad, guarded, readJson, requireMe } from "@/lib/api";
 import { deleteProgress, deleteProgressPrefix, setProgress, setProgressMany, withUserRow } from "@/lib/store";
 import { KEY_RE } from "@/lib/validate";
 
@@ -17,14 +17,14 @@ export const POST = guarded(async (req: Request) => {
         !!it && typeof it === "object" && typeof it.key === "string" && KEY_RE.test(it.key) && it.value !== undefined && JSON.stringify(it.value).length <= 8000);
     const unique = [...new Map(items.map((it) => [it.key, it])).values()];
     await withUserRow(me.email, () => setProgressMany(me.email, unique));
-    return NextResponse.json({ ok: true, saved: unique.length });
+    return answer({ ok: true, saved: unique.length });
   }
   if (JSON.stringify(body).length > 16_000) return bad("Too large");
   const { key, value } = body;
   if (typeof key !== "string" || !KEY_RE.test(key)) return bad("Invalid key");
   if (value === undefined || JSON.stringify(value).length > 8000) return bad("Invalid value");
   const updatedAt = await withUserRow(me.email, () => setProgress(me.email, key, value));
-  return NextResponse.json({ ok: true, updatedAt });
+  return answer({ ok: true, updatedAt });
 });
 
 export const DELETE = guarded(async (req: Request) => {

@@ -49,6 +49,7 @@
 .savenudge a { font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
 .savenudge.compact { font-size: .85rem; padding: 10px 14px; margin: 12px 0; }
 .wstrip-off { color: var(--red); font-weight: 700; }
+@media (max-width: 760px) { .wstrip-every { display: none; } }
 .notebox-now { margin-left: 10px; font-size: .68rem; }
 .notebox-draft { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 10px 14px; font-size: .86rem; background: color-mix(in srgb, var(--yellow) 24%, var(--paper)); }
 

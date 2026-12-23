@@ -3,7 +3,7 @@ import { fontClasses } from "./fonts";
 import "./globals.css";
 import "./styles/shelf.css";
 import "./styles/pages.css";
-import "./styles/wall.css";
+import "./styles/cards.css";
 import "./styles/visuals.css";
 import "./styles/desk.css";
 import "./styles/endterm.css";

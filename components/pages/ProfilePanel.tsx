@@ -4,12 +4,11 @@ import { signOutAction } from "@/app/actions";
 import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
 import { DownloadNotes, DownloadPdf } from "../DownloadNotes";
-import { clearPrivate } from "@/lib/browser";
 import { ReplayTour } from "../Tour";
 import { SHUTDOWN_LABEL } from "@/lib/dates";
 
 export function ProfilePanel({ email }: { email: string }) {
-  const { user, leave, notes, progress } = usePepper();
+  const { user, forget, leave, notes, progress } = usePepper();
   const [confirm, setConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -25,7 +24,7 @@ export function ProfilePanel({ email }: { email: string }) {
     }
     localStorage.removeItem("pepper-bk");
     localStorage.removeItem("pepper-bk-seen");
-    if (user) clearPrivate(user.email);
+    forget();
     await signOutAction();
     window.location.assign("/?deleted=1");
   };

@@ -3,7 +3,7 @@ import { NoteView } from "@/components/NoteView";
 import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { TipVotes, type Tip } from "@/components/TipVotes";
-import { getJSON } from "@/lib/getjson";
+import { fetchTips, useOwnTips } from "@/lib/usetips";
 import { describeScope } from "@/lib/scopes";
 import { SHELF, itemName } from "@/content/shelf";
 import { OUTLINE } from "@/content/outline.gen";
@@ -11,7 +11,8 @@ import { OUTLINE } from "@/content/outline.gen";
 export function CommunityFeed() {
   const weeks = SHELF.filter((s) => OUTLINE[s.slug]);
   const [week, setWeek] = useState<string>("");
-  const [tips, setTips] = useState<Tip[] | null>(null);
+  const [got, setTips] = useState<Tip[] | null>(null);
+  const tips = useOwnTips(got, (s) => s.startsWith(week));
   const [err, setErr] = useState(false);
   const [asked, setAsked] = useState(0);
   const [sort, setSort] = useState<"new" | "top">("new");
@@ -19,8 +20,8 @@ export function CommunityFeed() {
     let cancel = false;
     setTips(null);
     setErr(false);
-    getJSON<{ notes: Tip[] }>(`/api/notes/public?limit=150${week ? `&prefix=${encodeURIComponent(week)}` : ""}`)
-      .then((d) => !cancel && setTips(d.notes))
+    fetchTips(`limit=150${week ? `&prefix=${encodeURIComponent(week)}` : ""}`)
+      .then((d) => !cancel && setTips(d))
       .catch(() => !cancel && setErr(true));
     return () => { cancel = true; };
   }, [week, asked]);

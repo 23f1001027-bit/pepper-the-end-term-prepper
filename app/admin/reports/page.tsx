@@ -1,8 +1,7 @@
-import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { steady } from "@/lib/db";
-import { currentEmail } from "@/lib/session";
-import { adminEmails, deleteReport, listReports, setReportStatus } from "@/lib/reports";
+import { requireAdmin } from "@/lib/admin";
+import { deleteReport, listReports, setReportStatus } from "@/lib/reports";
 
 export const metadata = { title: "Reports", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,12 +15,6 @@ const KIND_LABEL: Record<string, string> = {
   feedback: "Feedback",
   praise: "Something they like",
 };
-
-async function requireAdmin() {
-  const me = await currentEmail();
-  if (!me || !adminEmails().includes(me)) notFound();
-  return me;
-}
 
 export default async function Reports({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin();
@@ -46,6 +39,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       <div className="page-head">
         <span className="hand muted" style={{ fontSize: "1.4rem" }}>only visible to admins</span>
         <h1 className="display page-title">{group === "issues" ? "Issue reports" : "Ideas and feedback"}</h1>
+        <p><a href="/admin/database">Database usage →</a></p>
         <div className="tabs" role="tablist" style={{ marginBottom: 8 }}>
           <a role="tab" aria-selected={group === "issues"} className={group === "issues" ? "on" : ""} href={`/admin/reports?view=${view}`}>Issues</a>
           <a role="tab" aria-selected={group === "feedback"} className={group === "feedback" ? "on" : ""} href={`/admin/reports?group=feedback&view=${view}`}>Ideas and feedback</a>

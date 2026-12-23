@@ -4,6 +4,19 @@ export const carryKey = "pepper-carry";
 export const pendingKey = (email: string) => `pepper-pending:${email}`;
 export const draftKey = (email: string, scope: string) => `pepper-draft:${email}:${scope}`;
 
+/** This account's notes and progress as last seen, so Pepper opens (and keeps working) without the database. */
+export const copyKey = (email: string) => `pepper-copy:${email}`;
+export const votesKey = (email: string) => `pepper-votes:${email}`;
+const isCopy = (k: string) => k.startsWith("pepper-copy:");
+/** The one account this browser has a copy for (the newest, if a shared computer has several). */
+export function findCopy<T extends { syncedAt: string; user: { email: string } }>(): T | null {
+  try {
+    return Object.keys(localStorage).filter(isCopy).flatMap((k) => readJSON<T>(localStorage, k) ?? []).sort((a, b) => b.syncedAt.localeCompare(a.syncedAt))[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function readJSON<T>(store: Storage, key: string): T | null {
   try {
     const v = JSON.parse(store.getItem(key) || "null");
@@ -14,11 +27,15 @@ export function readJSON<T>(store: Storage, key: string): T | null {
 }
 
 export function writeJSON(store: Storage, key: string, value: unknown) {
+  const put = () => (value === null ? store.removeItem(key) : store.setItem(key, JSON.stringify(value)));
   try {
-    if (value === null) store.removeItem(key);
-    else store.setItem(key, JSON.stringify(value));
+    put();
   } catch {
-    /* storage full or blocked: the server copy still works */
+    // Full? The copy can be fetched again; unsaved work can't, so the copy makes room for it.
+    try {
+      for (const k of Object.keys(localStorage)) if (isCopy(k)) localStorage.removeItem(k);
+      if (!isCopy(key)) put();
+    } catch { /* blocked: the server copy still works */ }
   }
 }
 
@@ -36,9 +53,9 @@ export function drafts(email: string): { key: string; scope: string; draft: Draf
   }
 }
 
-/** Removes this account's unsaved drafts and queued progress (shared computers). */
+/** Removes everything of this account's from the browser (shared computers). */
 export function clearPrivate(email: string) {
   try {
-    for (const k of Object.keys(localStorage)) if (k === pendingKey(email) || k.startsWith(draftKey(email, ""))) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if ([pendingKey, copyKey, votesKey].some((f) => f(email) === k) || k.startsWith(draftKey(email, ""))) localStorage.removeItem(k);
   } catch { /* blocked */ }
 }

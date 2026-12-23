@@ -129,7 +129,7 @@ export default function About() {
             </p>
             <p>
               No profile photos, no analytics, no ads, no tracking cookies. The only cookies are the ones that handle signing in. Theme and Broken Keyboard preferences
-              are stored in your browser only. While you’re signed in, unsaved notes and answers are also kept in your browser until they reach your account; signing out clears them. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
+              are stored in your browser only. While you’re signed in, a copy of your notes, answers and votes is also kept in your browser, so Pepper keeps working if the database doesn’t; signing out clears it. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
             </p>
             <p>
               You can download everything I hold about you, or permanently delete your account (email, name, notes, tips, votes and progress) any time from your{" "}
