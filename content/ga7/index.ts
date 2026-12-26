@@ -10,14 +10,15 @@ export const ga7: WeekContent = {
   slug: "ga7",
   intro: [
     "Week 7 is about **security, from the web up**: how apps actually get broken, and how to fix the bug, test the fix and report it. Everything offensive happens only on targets you own or are given.",
-    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. Each has a picture you can poke. Then come two ideas the **graded assignment** adds, and a few optional extras.",
   ],
   outcomes: [
     { title: "Know the rules", detail: "Say what you may test, what's never allowed, and how to report a real finding." },
     { title: "Stop injection", detail: "Spot input turning into code, and fix it with parameters and escaping." },
     { title: "Check access", detail: "Add server-side ownership checks and test with a second user." },
-    { title: "Verify tokens", detail: "Signature with a fixed algorithm, plus exp, aud and iss." },
+    { title: "Verify tokens", detail: "Signature with a fixed algorithm, plus exp, aud and iss, and say exactly why a bad one fails." },
     { title: "Handle secrets", detail: "Keep them out of code, and rotate first when one leaks." },
+    { title: "Score a bug", detail: "Turn a description into a CVSS vector, a score and a rating." },
   ],
   concepts,
   gaQuestions,

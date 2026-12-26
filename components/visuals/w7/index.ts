@@ -9,3 +9,5 @@ export { CryptoPickerVisual } from "./CryptoPicker";
 export { SupplyChainVisual } from "./SupplyChain";
 export { CvssMeterVisual } from "./CvssMeter";
 export { PseudonymiseVisual } from "./Pseudonymise";
+export { BrowserLockVisual } from "./BrowserLock";
+export { HostPickerVisual } from "./HostPicker";

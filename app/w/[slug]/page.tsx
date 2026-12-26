@@ -26,6 +26,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
 
   const paperMarks = wc.practice.reduce((s, q) => s + q.marks, 0);
   const must = wc.concepts.filter((c) => c.tier === "must");
+  const ga = wc.concepts.filter((c) => c.tier === "ga");
   const good = wc.concepts.filter((c) => c.tier === "good");
   const mins = (cs: typeof wc.concepts) => cs.reduce((s, c) => s + c.minutes, 0);
   const warm = wc.practice.filter((q) => q.section === "warm-up").length;
@@ -104,9 +105,20 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
               </span>
             </Link>
           </li>
+          {ga.length > 0 && (
+            <li>
+              <Link href={`/w/${slug}/learn#${ga[0].id}`} className="path-step">
+                <span className="path-n pixel">3</span>
+                <span className="path-body">
+                  <strong>See what the GA adds</strong>
+                  <span className="muted">{ga.length} short ideas from the graded assignment · about {mins(ga)} min</span>
+                </span>
+              </Link>
+            </li>
+          )}
           <li>
             <Link href={`/w/${slug}/learn#${good[0]?.id ?? ""}`} className="path-step optional">
-              <span className="path-n pixel">3</span>
+              <span className="path-n pixel">{ga.length ? 4 : 3}</span>
               <span className="path-body">
                 <strong>If you have energy: the good-to-knows</strong>
                 <span className="muted">{good.length} more ideas · about {mins(good)} min · skip freely</span>
@@ -126,6 +138,16 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
             ))}
           </div>
         </div>
+        {ga.length > 0 && (
+          <div className="tier-row">
+            <span className="tier-label">From the GA</span>
+            <div className="concept-chips">
+              {ga.map((c) => (
+                <Link key={c.id} href={`/w/${slug}/learn#${c.id}`} className={`sticker chip-${c.color}`} style={{ ["--c" as string]: `var(--${c.color})` }}>{c.title}</Link>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="tier-row">
           <span className="tier-label muted">Good to know</span>
           <div className="concept-chips soft">

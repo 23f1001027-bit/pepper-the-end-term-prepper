@@ -29,9 +29,10 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
   if (!item || !wc || !wc.concepts.length) notFound();
 
   const must = wc.concepts.filter((c) => c.tier === "must");
+  const ga = wc.concepts.filter((c) => c.tier === "ga");
   const good = wc.concepts.filter((c) => c.tier === "good");
   const mins = (cs: typeof must) => cs.reduce((t, c) => t + c.minutes, 0);
-  const ordered = [...must, ...good];
+  const ordered = [...must, ...ga, ...good];
 
   const renderConcept = (c: (typeof ordered)[number], i: number) => {
     const next = ordered[i + 1];
@@ -43,7 +44,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             <h2 className="display concept-title">{c.title}</h2>
             <p className="hand concept-kicker">{c.kicker}</p>
             <div className="row" style={{ gap: 8 }}>
-              <span className={`tag sm ${c.tier === "must" ? "red" : "outline"}`}>{c.tier === "must" ? "must know" : "good to know"}</span>
+              <span className={`tag sm ${c.tier === "must" ? "red" : "outline"}`}>{c.tier === "must" ? "must know" : c.tier === "ga" ? "from the GA" : "good to know"}</span>
               <span className="tag sm outline">~{c.minutes} min</span>
             </div>
           </div>
@@ -84,6 +85,17 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
           {c.quiz.map((q, qi) => <MiniQuiz key={q.id} week={slug} quiz={q} n={qi + 1} />)}
         </div>
 
+        {c.ga && (
+          <p className="sources">
+            <span className="mono sources-label">In the GA</span>
+            {c.ga.map((ref) => {
+              const [w, id] = ref.split("/");
+              const i = CONTENT[w].gaQuestions.findIndex((q) => q.id === id);
+              return <Link key={ref} href={`/reflections/${ref}`}>{w === slug ? "" : `Week ${shelfItem(w)?.spineNumber} `}Q{i + 1}: {CONTENT[w].gaQuestions[i].title}</Link>;
+            })}
+          </p>
+        )}
+
         <Sources items={conceptSources(slug, c.id)} />
 
         <div className="concept-foot">
@@ -109,27 +121,36 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
           <h1 className="display learn-title">Week {item.spineNumber}, gently</h1>
           <p className="muted" style={{ maxWidth: 680 }}>
             Short explanations in plain words, a picture you can play with, and one quick check each.
-            Start with the <strong>must-knows</strong> (about {mins(must)} minutes). The rest is a bonus for when you have time.
+            Start with the <strong>must-knows</strong> (about {mins(must)} minutes). {ga.length > 0 ? "Then see what the GA adds, and skim the rest if you have time." : "The rest is a bonus for when you have time."}
           </p>
           <p className="faint" style={{ maxWidth: 680, fontSize: ".85rem" }}>
-            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. Not checked by the course team. Every idea links to its sources, so verify anything that matters.
+            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. {ga.length > 0 && "Where the GA says what a question teaches, that note is retold here in simpler words. "}Not checked by the course team. Every idea links to its sources, so verify anything that matters.
           </p>
           <SaveNudge what="progress" />
         </div>
       </div>
 
       <div className="learn-layout">
-        <aside className="learn-aside"><LearnTOC week={slug} concepts={ordered.map((c) => ({ id: c.id, title: c.title, color: c.color }))} mustCount={must.length} /></aside>
+        <aside className="learn-aside"><LearnTOC week={slug} concepts={ordered.map((c) => ({ id: c.id, title: c.title, color: c.color, added: c.added }))} splits={[must.length, must.length + ga.length]} /></aside>
         <div className="learn-main">
           <div className="tier-head"><span className="tag red">MUST KNOW</span><span className="faint mono">{must.length} ideas · ~{mins(must)} min</span></div>
           {must.map((c, i) => renderConcept(c, i))}
+          {ga.length > 0 && (
+            <>
+              <div className="tier-head good">
+                <span className="tag yellow">FROM THE GA</span>
+                <span className="faint mono">{ga.length} ideas · ~{mins(ga)} min · what the graded assignment adds to the week</span>
+              </div>
+              {ga.map((c, i) => renderConcept(c, must.length + i))}
+            </>
+          )}
           {good.length > 0 && (
             <>
               <div className="tier-head good">
                 <span className="tag outline">GOOD TO KNOW</span>
                 <span className="faint mono">{good.length} ideas · ~{mins(good)} min · read these if you have time</span>
               </div>
-              {good.map((c, i) => renderConcept(c, must.length + i))}
+              {good.map((c, i) => renderConcept(c, must.length + ga.length + i))}
             </>
           )}
           <div className="learn-end card hard">

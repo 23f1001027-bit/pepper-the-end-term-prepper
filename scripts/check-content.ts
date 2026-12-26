@@ -34,6 +34,7 @@ for (const [slug, w] of Object.entries(CONTENT)) {
     const src = conceptSources(slug, c.id);
     if (!src.length) err(slug, `concept ${c.id} cites no sources (content/sources.ts)`);
     for (const x of src) if (!/^https:\/\//.test(x.url) || !x.label.trim()) err(slug, `concept ${c.id} has a bad source: ${x.url}`);
+    for (const g of c.ga ?? []) { const [w, id] = g.split("/"); if (!CONTENT[w]?.gaQuestions.some((q) => q.id === id)) err(slug, `concept ${c.id} references unknown GA ${g}`); }
     if (!c.quiz.length) err(slug, `concept ${c.id} needs at least one quiz`);
     for (const q of c.quiz) {
       if (q.answer < 0 || q.answer >= q.options.length) err(slug, `quiz ${q.id} answer index out of range`);

@@ -36,10 +36,12 @@ import {
 import {
   CryptoPickerVisual, CvssMeterVisual, IdorVisual, InjectionLabVisual, JwtCheckVisual, LeakPlaybookVisual,
   OwaspMapVisual, PseudonymiseVisual, ScopeCheckVisual, SsrfCsrfVisual, SupplyChainVisual,
+  BrowserLockVisual, HostPickerVisual,
 } from "./w7";
 import {
   AgentStackVisual, EvalPickerVisual, FingerprintVisual, LongRunVisual, PoisonedPageVisual,
   ToolReviewVisual, TraceTreeVisual, TrifectaVisual, WatchListVisual,
+  BugChainVisual, CrashLedgerVisual, GuessWhoVisual, MerkleTreeVisual, ResearchDeskVisual, ShrinkModelVisual, SolverBridgeVisual, SpecInterviewVisual,
 } from "./w8";
 
 const MAP: Record<string, () => React.JSX.Element> = {
@@ -130,6 +132,8 @@ const MAP: Record<string, () => React.JSX.Element> = {
   "supply-chain": SupplyChainVisual,
   "cvss-meter": CvssMeterVisual,
   pseudonymise: PseudonymiseVisual,
+  "browser-lock": BrowserLockVisual,
+  "host-picker": HostPickerVisual,
   // Week 8
   "poisoned-page": PoisonedPageVisual,
   trifecta: TrifectaVisual,
@@ -140,6 +144,14 @@ const MAP: Record<string, () => React.JSX.Element> = {
   "agent-stack": AgentStackVisual,
   "long-run": LongRunVisual,
   "watch-list": WatchListVisual,
+  "bug-chain": BugChainVisual,
+  "research-desk": ResearchDeskVisual,
+  "spec-interview": SpecInterviewVisual,
+  "solver-bridge": SolverBridgeVisual,
+  "crash-ledger": CrashLedgerVisual,
+  "merkle-tree": MerkleTreeVisual,
+  "guess-who": GuessWhoVisual,
+  "shrink-model": ShrinkModelVisual,
 };
 
 export function Visual({ id }: { id: string }) {

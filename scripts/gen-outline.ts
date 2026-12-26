@@ -13,7 +13,7 @@ export function build() {
       w.slug,
       {
         slug: w.slug,
-        concepts: w.concepts.map((c) => ({ id: c.id, title: c.title, quiz: c.quiz.map((q) => q.id) })),
+        concepts: w.concepts.map((c) => ({ id: c.id, title: c.title, quiz: c.quiz.map((q) => q.id), ...(c.added && { added: true }) })),
         ga: w.gaQuestions.map((q) => ({ id: q.id, title: q.title })),
         pq: w.practice.map((p) => ({ id: p.id, topic: p.topic })),
       },

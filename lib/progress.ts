@@ -67,16 +67,19 @@ export function hasAnswer(a: unknown) {
 /** Learning progress for a week: explainer, quick checks and the practice paper. Reflections are counted separately. */
 export function weekStats(week: WeekOutline, progress: ProgressMap) {
   const w = week.slug;
-  const learnDone = week.concepts.filter((c) => progress[K.learn(w, c.id)]?.value?.done).length;
-  const quizzes = week.concepts.flatMap((c) => c.quiz);
+  // Ideas added later only count once someone has done them, so nobody's progress ever drops.
+  const isDone = (c: { id: string }) => !!progress[K.learn(w, c.id)]?.value?.done;
+  const concepts = week.concepts.filter((c) => !c.added || isDone(c));
+  const learnDone = concepts.filter(isDone).length;
+  const quizzes = week.concepts.flatMap((c) => c.quiz.filter((q) => !c.added || progress[K.quiz(w, q)]));
   const quizAnswered = quizzes.filter((q) => progress[K.quiz(w, q)]).length;
   const quizCorrect = quizzes.filter((q) => progress[K.quiz(w, q)]?.value?.correct).length;
   const pqAnswered = week.pq.filter((p) => hasAnswer(progress[K.pq(w, p.id)]?.value?.answer)).length;
   const paper = progress[K.paper(w)]?.value;
-  const total = week.concepts.length + quizzes.length + week.pq.length;
+  const total = concepts.length + quizzes.length + week.pq.length;
   const done = learnDone + quizAnswered + pqAnswered;
   return {
-    learnDone, learnTotal: week.concepts.length,
+    learnDone, learnTotal: concepts.length,
     quizAnswered, quizCorrect, quizTotal: quizzes.length,
     pqAnswered, pqTotal: week.pq.length,
     paper, total,
@@ -128,7 +131,7 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
   };
   const learned = (w: WeekOutline) => w.concepts.map((c) => !!progress[K.learn(w.slug, c.id)]?.value?.done);
   const bootcamp = weeks.filter((w) => w.slug === "ga0").flatMap(learned);
-  const quizRun = closest((w) => w.concepts.flatMap((c) => c.quiz).map((q) => !!progress[K.quiz(w.slug, q)]?.value?.correct));
+  const quizRun = closest((w) => w.concepts.filter((c) => !c.added).flatMap((c) => c.quiz).map((q) => !!progress[K.quiz(w.slug, q)]?.value?.correct));
   const reflected = closest((w) => w.ga.map((q) => !!progress[K.ga(w.slug, q.id)]?.value?.reviewed));
 
   const list: Achievement[] = [];

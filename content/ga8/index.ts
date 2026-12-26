@@ -10,7 +10,7 @@ export const ga8: WeekContent = {
   slug: "ga8",
   intro: [
     "Week 8 is about **AI security and agent engineering**: how agents get tricked by the text they read, how to lock down their tools, and how to see and test what they actually do.",
-    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. Each has a picture you can poke. Then come eight short ideas from the **graded assignment**, which goes well beyond security: clear specs, safe retries, tamper-proof logs and tiny models. The rest is optional.",
   ],
   outcomes: [
     { title: "Spot injection", detail: "Tell direct from indirect prompt injection, and why a better prompt isn't the fix." },
@@ -18,6 +18,8 @@ export const ga8: WeekContent = {
     { title: "Vet tools", detail: "Read MCP tool descriptions in full, pin versions, and never auto-approve risky tools." },
     { title: "Trace a run", detail: "Read spans to see where the time, tokens and wrong turns were." },
     { title: "Test an agent", detail: "Pick deterministic, trajectory or judge checks, cheapest first." },
+    { title: "Pin down a spec", detail: "Ask sharp questions, find the document that decides, and write the rules exactly." },
+    { title: "Survive the mess", detail: "Handle repeated messages and crashes, and spot a log that was tampered with." },
   ],
   concepts,
   gaQuestions,

@@ -13,6 +13,10 @@ const fastapi = (label: string, path: string) => s(`FastAPI docs: ${label}`, `ht
 const uv = (label: string, path: string) => s(`uv docs: ${label}`, `https://docs.astral.sh/uv/${path}/`);
 const git = (label: string, path: string) => s(label, `https://git-scm.com/${path}`);
 
+/** A GA question's own note on what it teaches, retold here in simpler words. */
+const gaNote = (week: 7 | 8, qid: string, title: string): Source =>
+  s(`GA${week}, “${week === 7 ? "You’ll learn to" : "What you are learning"}”: ${title}`, `https://exam.sanand.workers.dev/tds-2026-09-ga${week}#hq-${qid}-server`);
+
 /** Pages used in more than one place (also by the end-term papers). */
 export const REF = {
   bashManual: s("GNU Bash manual", "https://www.gnu.org/software/bash/manual/bash.html"),
@@ -166,6 +170,23 @@ export const REF = {
   sha: s("NIST: Hash functions", "https://csrc.nist.gov/projects/hash-functions"),
   skills: s("Agent Skills specification", "https://agentskills.io/specification"),
   metr: arxiv("Measuring AI ability to complete long tasks", "2503.14499"),
+  cwe602: s("CWE-602: Client-side enforcement of server-side security", "https://cwe.mitre.org/data/definitions/602.html"),
+  breakpoints: s("Chrome DevTools: Pause your code with breakpoints", "https://developer.chrome.com/docs/devtools/javascript/breakpoints"),
+  cdp: s("Chrome DevTools Protocol", "https://chromedevtools.github.io/devtools-protocol/"),
+  cfWorkers: s("Cloudflare docs: Workers, get started", "https://developers.cloudflare.com/workers/get-started/guide/"),
+  cfPages: s("Cloudflare docs: Pages, static HTML", "https://developers.cloudflare.com/pages/framework-guides/deploy-anything/"),
+  hfSpaces: s("Hugging Face docs: Manage your Space", "https://huggingface.co/docs/huggingface_hub/main/en/guides/manage-spaces"),
+  tgBots: s("Telegram: Bot features", "https://core.telegram.org/bots/features"),
+  solver: s("Google OR-Tools: CP-SAT solver", "https://developers.google.com/optimization/cp/cp_solver"),
+  userNeeds: s("GOV.UK Service Manual: Learning about users and their needs", "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs"),
+  awsRetries: s("Amazon Builders' Library: Making retries safe", "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"),
+  durable: s("Temporal docs: Durable execution", "https://docs.temporal.io/durable-execution"),
+  rfc6962: s("RFC 6962: Certificate Transparency", "https://www.rfc-editor.org/info/rfc6962/"),
+  ctLogs: s("How Certificate Transparency works", "https://certificate.transparency.dev/howctworks/"),
+  gitObjects: git("Pro Git: Git objects", "book/en/v2/Git-Internals-Git-Objects"),
+  sklearnTrees: s("scikit-learn: Decision trees", "https://scikit-learn.org/stable/modules/tree.html"),
+  quant: s("Hugging Face docs: Quantization concepts", "https://huggingface.co/docs/transformers/quantization/concept_guide"),
+  distil: arxiv("Distilling the knowledge in a neural network", "1503.02531"),
   webgpu: mdn("WebGPU API", "Web/API/WebGPU_API"),
   webllm: s("WebLLM docs", "https://webllm.mlc.ai/docs/"),
   ap2: s("Agent Payments Protocol docs", "https://ap2-protocol.org/"),
@@ -257,17 +278,19 @@ export const SOURCES: Record<string, Record<string, Source[]>> = {
     "why-teams-fail": [REF.mast],
   },
   ga7: {
-    "rules-of-engagement": [REF.disclosure, REF.juiceShop],
+    "rules-of-engagement": [REF.disclosure, REF.juiceShop, gaNote(7, "juice-shop-flags", "Juice Shop flags")],
     injection: [REF.sqli, REF.xss],
-    "access-control": [REF.idor, REF.authz, REF.massAssign],
-    "jwt-auth": [REF.jwtBcp, REF.jwtRfc, REF.session, REF.passkeys],
+    "access-control": [REF.idor, REF.authz, REF.massAssign, gaNote(7, "fix-idor-api", "Fix the leaky API")],
+    "jwt-auth": [REF.jwtBcp, REF.jwtRfc, REF.session, REF.passkeys, gaNote(7, "jwt-triage", "Token triage")],
     secrets: [REF.ghSensitive, REF.ghPush, REF.secretsMgmt, REF.sops],
-    "owasp-top10": [REF.top10, REF.cwe],
-    "ssrf-csrf": [REF.ssrf, REF.csrf, REF.sameSite],
+    "owasp-top10": [REF.top10, REF.cwe, gaNote(7, "juice-shop-flags", "Juice Shop flags")],
+    "ssrf-csrf": [REF.ssrf, REF.csrf, REF.sameSite, gaNote(7, "fix-idor-api", "Fix the leaky API")],
     crypto: [REF.passwords, REF.cryptoStorage, REF.hsts],
     "supply-chain": [REF.sbom, REF.slopsquat, REF.npmLock],
-    "cvss-reports": [REF.cvss, REF.disclosure],
+    "cvss-reports": [REF.cvss, REF.disclosure, gaNote(7, "cvss-score", "CVSS score")],
     privacy: [REF.dpdp],
+    "client-side-checks": [REF.cwe602, REF.breakpoints, REF.cdp],
+    "small-homes": [REF.cfWorkers, REF.cfPages, REF.hfSpaces, REF.tgBots, gaNote(7, "cf-worker-deploy", "Workers"), gaNote(7, "cf-pages-deploy", "Pages"), gaNote(7, "hf-spaces-deploy", "Spaces"), gaNote(7, "telegram-bot", "Telegram bot")],
   },
   ga8: {
     "prompt-injection": [REF.llm01, REF.indirectInjection],
@@ -275,9 +298,17 @@ export const SOURCES: Record<string, Record<string, Source[]>> = {
     "mcp-security": [REF.toolPoison, REF.mcpSecurity, REF.llm06],
     tracing: [REF.otelTraces, REF.otelGenai],
     evals: [REF.evalsAgents, REF.judge],
-    "rug-pull": [REF.toolPoison, REF.sha],
+    "rug-pull": [REF.toolPoison, REF.sha, REF.mcpTools],
     "agent-standards": [REF.skills, REF.mcpArch, REF.a2a],
     "long-horizon": [REF.longRunning, REF.metr],
     "watch-list": [REF.webgpu, REF.webllm, REF.ap2],
+    "bug-chains": [gaNote(8, "burn-notice", "Burn Notice"), REF.idor, REF.ssrf],
+    "research-agents": [gaNote(8, "deep-research", "Deep Research Desk"), REF.contextEng, REF.multiAgent],
+    elicitation: [gaNote(8, "spec-game", "The Specification Game"), REF.userNeeds],
+    "formal-specs": [gaNote(8, "formaliser-gauntlet", "The Formaliser’s Gauntlet"), REF.solver],
+    "exactly-once": [gaNote(8, "durable-resume", "The Durable Ledger"), REF.awsRetries, REF.durable],
+    "merkle-trees": [gaNote(8, "merkle-vault", "The Merkle Vault"), REF.rfc6962, REF.ctLogs, REF.gitObjects],
+    "smart-search": [gaNote(8, "codebreaker", "The Codebreaker"), REF.sklearnTrees],
+    "tiny-models": [REF.quant, REF.distil],
   },
 };

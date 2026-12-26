@@ -38,7 +38,7 @@ export type Concept = {
   color: "yellow" | "blue" | "pink" | "green" | "orange" | "lilac" | "teal" | "red";
   visual?: string;
   /** "must" = core idea worth knowing for the exam; "good" = helpful background. */
-  tier: "must" | "good";
+  tier: "must" | "ga" | "good";
   /** Rough reading time. */
   minutes: number;
   /** The plain-words explanation. Keep it short and jargon-free. */
@@ -49,6 +49,10 @@ export type Concept = {
   /** Optional, folded away by default. */
   deeper?: Rich[];
   quiz: MiniQuiz[];
+  /** GA questions this idea shows up in, as "week/question". */
+  ga?: string[];
+  /** Added after people had started the week: it can raise their progress, but never lower it. */
+  added?: boolean;
 };
 
 export type Outcome = { title: string; detail: Rich };
@@ -101,7 +105,7 @@ export type LinkGroup = { group: string; items: { label: string; url: string; no
 /** The light version the browser keeps: ids and titles only (see scripts/gen-outline.ts). */
 export type WeekOutline = {
   slug: string;
-  concepts: { id: string; title: string; quiz: string[] }[];
+  concepts: { id: string; title: string; quiz: string[]; added?: boolean }[];
   ga: { id: string; title: string }[];
   pq: { id: string; topic: string }[];
 };
