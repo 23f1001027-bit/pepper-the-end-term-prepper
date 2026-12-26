@@ -65,8 +65,11 @@ export type GAQuestion = {
 
 /** One guess at what a GA question could be teaching: a single simple point and one example. */
 export type LensPoint = { point: Rich; example: Rich };
-/** Two angles on a GA question: as a student, and in real work. Guesses, not the course's stated aims. */
-export type GALens = { student: LensPoint; world: LensPoint };
+/**
+ * Two angles on a GA question: as a student, and in real work. Guesses, unless `official` is set: then the points are the
+ * question's own "What you are learning" note in simpler words, and `official` is the question's id on the exam page.
+ */
+export type GALens = { student: LensPoint; world: LensPoint; official?: string };
 
 /** A page the claim can be checked against. */
 export type Source = { label: string; url: string };

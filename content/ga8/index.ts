@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaQuestions } from "./ga-questions";
+import { lenses } from "./lens";
 import { practice } from "./practice";
 
 const W = "https://tds.s-anand.net/2026-09/week-8";
@@ -18,8 +20,9 @@ export const ga8: WeekContent = {
     { title: "Test an agent", detail: "Pick deterministic, trajectory or judge checks, cheapest first." },
   ],
   concepts,
-  gaQuestions: [],
+  gaQuestions,
   practice,
+  lenses,
   links: [
     {
       group: "Official course pages",
@@ -31,6 +34,7 @@ export const ga8: WeekContent = {
         { label: "Tracing and evals", url: `${W}/04-tracing-and-evals/` },
         { label: "Long-horizon agents", url: `${W}/05-long-horizon-agents/` },
         { label: "Watch list", url: `${W}/06-watch-list/` },
+        { label: "GA8 (the graded assignment)", url: "https://exam.sanand.workers.dev/tds-2026-09-ga8" },
       ],
     },
     {

@@ -31,7 +31,8 @@ export default async function ReflectionsWeek({ params }: { params: Promise<{ sl
         <span className="mono faint refl-kicker">{itemName(item)}{n ? ` · ${n} questions · ${wc.gaQuestions.some((q) => q.marksNote) ? "up to " : ""}${marks} marks` : ""}</span>
         <h1 className="serif refl-h1">{item.title}</h1>
         <p className="muted">
-          {n ? "Each question has a one-line summary, a space for your own notes, and Claude’s guess at what it could be teaching."
+          {n ? "Each question has a one-line summary, a space for your own notes, and "
+            + (Object.values(wc.lenses ?? {}).some((l) => l.official) ? "what it could be teaching: the official note in simpler words where there is one, and Claude’s guess where there isn’t." : "Claude’s guess at what it could be teaching.")
             : isWeek ? "This week’s GA questions will land here once the GA is done."
             : "Its questions aren’t on the public exam site, so this one is just a space for your notes."}
           {!n || isWeek ? "" : " Projects and the ROE have no guesses, just your notes."}

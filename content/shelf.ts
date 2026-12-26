@@ -89,6 +89,7 @@ export const SHELF: ShelfItem[] = [
     art: "aisec",
     colors: { bg: "#e9e4ff", fg: "#161513", accent: "#8b7cf6", spine: "#c8bdfc", spineText: "#161513" },
     status: "available",
+    officialUrl: "https://exam.sanand.workers.dev/tds-2026-09-ga8",
     topics: ["Prompt injection", "Lethal trifecta", "MCP security", "Tracing"],
   },
   {
