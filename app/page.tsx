@@ -2,7 +2,6 @@ import Link from "@/components/Link";
 import { LandingButtons } from "@/components/LandingButtons";
 import { DeletedNotice } from "@/components/DeletedNotice";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { SHUTDOWN_SHORT } from "@/lib/dates";
 
 export const metadata = { title: { absolute: "Pepper, the end-term prepper" } };
 
@@ -78,7 +77,7 @@ export default function Landing() {
           <span aria-hidden> · </span>
           <Link href="/about">fine print</Link>
           <span aria-hidden> · </span>
-          <span>unofficial, and not checked by the course team. closes {SHUTDOWN_SHORT}.</span>
+          <span>unofficial, and not checked by the course team.</span>
         </p>
       </div>
     </div>

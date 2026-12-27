@@ -1,6 +1,6 @@
 import Link from "@/components/Link";
 import { BKToggle } from "@/components/practice/BrokenKeyboard";
-import { ET_LABEL, SHUTDOWN_LABEL } from "@/lib/dates";
+import { ET_LABEL } from "@/lib/dates";
 import { ReportLink } from "@/components/ReportIssue";
 
 export const metadata = { title: "About & disclaimers" };
@@ -25,14 +25,6 @@ export default function About() {
         </p>
         <p>
           Everything you can read is open without an account. Nothing you do is saved unless you sign in with a DS account: that adds notes, classmates’ tips, and progress that follows you between devices.
-        </p>
-      </div>
-
-      <div className="callout red" style={{ marginTop: 20 }} id="shutdown-short">
-        <div className="callout-title">⏻ Pepper is temporary</div>
-        <p style={{ margin: 0 }}>
-          The community board and all public tips are deleted, and the whole site shuts down with all its data deleted, on <strong>{SHUTDOWN_LABEL}</strong>.{" "}
-          <a href="#shutdown">Details below.</a>
         </p>
       </div>
 
@@ -84,31 +76,6 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section" id="shutdown">
-        <div className="section-title"><h2>Shutdown on 11 Jan 2027</h2></div>
-        <div className="grid-2">
-          <div className="prose">
-            <p>
-              Pepper was made for one exam: the TDS end term on <strong>Sunday 10 January 2027</strong>. Once that’s over its purpose is served, and the TDS course
-              content changes next term anyway. So on <strong>{SHUTDOWN_LABEL}</strong>:
-            </p>
-            <ul>
-              <li>the <strong>community board and every public tip</strong> are deleted,</li>
-              <li>the <strong>whole site shuts down</strong>, and</li>
-              <li><strong>all data is permanently deleted</strong> from Pepper’s database: every account (email and display name), every note, all progress, every vote, and every issue report and feedback message.</li>
-            </ul>
-            <p>Nothing is archived, exported or handed to anyone.</p>
-          </div>
-          <div className="card">
-            <div className="eyebrow">Want to keep your notes?</div>
-            <p>Download them before the shutdown from <Link href="/notes">My notes</Link> or your <Link href="/profile">profile</Link>. They come as a PDF you can print, or as one Markdown file you can open anywhere.</p>
-            <p className="faint" style={{ fontSize: ".85rem" }}>
-              You don’t have to wait: you can delete your account and everything in it yourself, any time, from your profile. If you never signed in, nothing was saved in the first place.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section className="section" id="privacy">
         <div className="section-title"><h2>Privacy</h2></div>
         <div className="grid-2">
@@ -130,7 +97,7 @@ export default function About() {
             </p>
             <p>
               No profile photos, no ads, no tracking cookies. I can see totals, like how many people signed up or were active this week. Visits are counted anonymously with Vercel Web Analytics (pages opened, country, type of device and browser, and the site you came from): it uses no cookies and isn’t linked to your account or email. The only cookies are the ones that handle signing in. Theme and Broken Keyboard preferences
-              are stored in your browser only. While you’re signed in, a copy of your notes, answers and votes is also kept in your browser, so Pepper keeps working if the database doesn’t; signing out clears it. Public tips show your display name next to the note — nothing else. Everything is deleted on {SHUTDOWN_LABEL}.
+              are stored in your browser only. While you’re signed in, a copy of your notes, answers and votes is also kept in your browser, so Pepper keeps working if the database doesn’t; signing out clears it. Public tips show your display name next to the note — nothing else. Your data stays until you delete it.
             </p>
             <p>
               You can download everything I hold about you, or permanently delete your account (email, name, notes, tips, votes and progress) any time from your{" "}

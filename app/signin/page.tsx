@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth, signIn, devLoginEnabled } from "@/auth";
 import { allowedDomain } from "@/lib/validate";
-import { ShutdownNote } from "@/components/Shutdown";
 
 export const metadata = { title: "Sign in" };
 
@@ -72,7 +71,6 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
             <li>Your thumbs up and down on classmates' tips. Others only see the totals.</li>
             <li>No profile photo, no Google ID, no tracking cookies. Visits are only counted anonymously. Delete everything anytime from your profile.</li>
           </ul>
-          <ShutdownNote what="signin" />
         </div>
       </div>
     </div>

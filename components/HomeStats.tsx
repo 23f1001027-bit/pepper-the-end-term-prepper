@@ -42,7 +42,7 @@ export function WelcomeStrip() {
           {signedIn ? (
             <>
               {!online && <span className="wstrip-off" title="Pepper can't reach the server. Your changes are kept on this device and sent when it's back.">saving paused, retrying · </span>}
-              {online && every > 0 && <span className="wstrip-every" title="To make the free database last until the exam, saves go out together. Until then they're kept safely on this device.">saves every {every} min · </span>}
+              {online && every > 0 && <span className="wstrip-every" title="To make the free database last, saves go out together. Until then they're kept safely on this device.">saves every {every} min · </span>}
               <Link href="/notes">{Object.keys(notes).length} notes</Link>
               <span aria-hidden> · </span>
               <Link href="/achievements">★ {got}/{ach.length}</Link>

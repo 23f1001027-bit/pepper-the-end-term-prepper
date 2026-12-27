@@ -1,6 +1,5 @@
 import { requireStudent } from "@/lib/gate";
 import { CommunityFeed } from "@/components/pages/CommunityFeed";
-import { ShutdownNote } from "@/components/Shutdown";
 
 export const metadata = { title: "Community tips" };
 
@@ -16,7 +15,6 @@ export default async function Community() {
           Do your own research, thinking and homework before you rely on anything here in the end-term.
         </div>
         <p className="muted" style={{ maxWidth: 640, margin: "18px 0 14px" }}>Found a tip useful? Give it a thumbs up so others spot it. Only the totals show, never who voted. This page is only for signed-in DS students.</p>
-        <ShutdownNote what="community" />
       </div>
       <CommunityFeed />
     </div>

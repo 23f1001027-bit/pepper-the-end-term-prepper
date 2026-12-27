@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { usePepper } from "./PepperProvider";
 import { startTour } from "./Tour";
 import { ReportLink } from "./ReportIssue";
-import { SHUTDOWN_SHORT } from "@/lib/dates";
 
 export function Footer() {
   const { signedIn } = usePepper();
@@ -19,7 +18,6 @@ export function Footer() {
             Not affiliated with, reviewed or endorsed by IIT Madras or the TDS course team.
           </p>
           <p className="faint mono" style={{ fontSize: ".72rem" }}>Explainers and questions are written by Claude, an AI. Notes are classmates' opinions. Verify everything.</p>
-          <p className="mono footer-shutdown">⏻ Pepper shuts down and deletes all data on {SHUTDOWN_SHORT}. <Link href="/about#shutdown">Details</Link></p>
         </div>
         <div>
           <div className="eyebrow">Pepper</div>

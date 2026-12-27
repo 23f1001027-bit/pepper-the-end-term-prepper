@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { AdminNav } from "@/components/AdminNav";
 import { requireAdmin } from "@/lib/admin";
-import { COMPUTE_SIZE, computeHours, LAST_MOMENT, saverEvery, SENT_LIMIT, USUAL } from "@/lib/budget";
+import { COMPUTE_SIZE, computeHours, BUSY_UNTIL, saverEvery, SENT_LIMIT, USUAL } from "@/lib/budget";
 import { computeLimit, correctUsage, readUsage, steady } from "@/lib/db";
 
 export const metadata = { title: "Database", robots: { index: false } };
@@ -18,7 +18,7 @@ export default async function Database() {
   const every = saverEvery(u, limit, now);
   const counted = (now - u.since.getTime()) / 3_600_000;
   const perDay = counted > 6 ? (computeHours(u.awakeSeconds - u.baseSeconds) / counted) * 24 : null;
-  const daysLeft = Math.max(0, LAST_MOMENT - now) / 86_400_000;
+  const daysLeft = Math.max(0, BUSY_UNTIL - now) / 86_400_000;
   const atEnd = perDay === null ? null : used + perDay * daysLeft;
   const runsOut = perDay && atEnd! > limit ? now + ((limit - used) / perDay) * 86_400_000 : null;
 
@@ -54,7 +54,8 @@ export default async function Database() {
         <strong>{every ? every > USUAL ? `Saver mode is on: saves go out together every ${every} minutes.` : `Saves go out together every ${every} minutes, as planned.` : "Saves are instant."}</strong>{" "}
         {perDay === null ? "Come back in a few hours for a forecast."
           : runsOut ? `At ${perDay.toFixed(1)} CU-hours a day it would run out around ${day(runsOut)}. Saver mode steps in before that.`
-          : `At ${perDay.toFixed(1)} CU-hours a day it will be at about ${Math.round(atEnd!)} of ${limit} when Pepper shuts down.`}
+          : !daysLeft ? `It’s using ${perDay.toFixed(1)} CU-hours a day. When Neon starts a new month, type in its new numbers below.`
+          : `At ${perDay.toFixed(1)} CU-hours a day it will be at about ${Math.round(atEnd!)} of ${limit} on 11 January.`}
       </div>
       <form action={correct} className="card" style={{ marginTop: 20, padding: 18, maxWidth: 560 }}>
         <div className="eyebrow">Does Neon say something else?</div>

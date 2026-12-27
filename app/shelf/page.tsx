@@ -4,7 +4,6 @@ import { Shelf } from "@/components/Shelf";
 import { BigCountdown } from "@/components/Countdown";
 import { GuestOnly } from "@/components/GuestOnly";
 import { SaveNudge } from "@/components/SaveNudge";
-import { ShutdownBanner } from "@/components/Shutdown";
 import { DailyQuip } from "@/components/DailyQuip";
 import { Safe } from "@/components/SelfHeal";
 import { Carlos } from "@/components/Carlos";
@@ -120,8 +119,6 @@ export default function ShelfPage() {
           </div>
         </div>
       </section>
-
-      <ShutdownBanner />
     </>
   );
 }

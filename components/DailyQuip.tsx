@@ -21,7 +21,7 @@ const QUIPS = [
   "Keep your secrets out of Git and your snacks out of the keyboard.",
   "git commit -m \"studied a bit\" is still a commit. Ship it.",
   "Idempotent study tip: re-reading a topic twice never breaks anything.",
-  "Your notes are the only cache that never expires (until 11 Jan).",
+  "Your notes are the only cache that never expires.",
 ];
 
 export function DailyQuip() {

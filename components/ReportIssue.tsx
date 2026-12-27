@@ -268,7 +268,7 @@ export function ReportForm({ mode, onClose }: { mode: FormMode; onClose?: () => 
 
             {err && <p className="report-err" role="alert">{err}</p>}
             <p className="faint report-fine">
-              {mode === "issue" ? "Reports are" : "It’s"} anonymous{signedIn ? " unless you tick the email box" : ""}. Don’t include passwords, tokens or personal details. All {t.noun}s are deleted when Pepper shuts down on 11 Jan 2027.
+              {mode === "issue" ? "Reports are" : "It’s"} anonymous{signedIn ? " unless you tick the email box" : ""}. Don’t include passwords, tokens or personal details.
             </p>
             <div className="row" style={{ justifyContent: "flex-end", gap: 10 }}>
               {onClose && <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>}

@@ -5,7 +5,6 @@ import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
 import { DownloadNotes, DownloadPdf } from "../DownloadNotes";
 import { ReplayTour } from "../Tour";
-import { SHUTDOWN_LABEL } from "@/lib/dates";
 
 export function ProfilePanel({ email }: { email: string }) {
   const { user, forget, leave, saveNow, notes, progress } = usePepper();
@@ -69,7 +68,6 @@ export function ProfilePanel({ email }: { email: string }) {
           <DownloadNotes />
           <button type="button" className="btn ghost sm" disabled={packing} onClick={download}>{packing ? "Getting it ready…" : "Download all my data (JSON)"}</button>
         </div>
-        <p className="faint" style={{ fontSize: ".85rem" }}>Everything here is deleted automatically when Pepper shuts down on {SHUTDOWN_LABEL}.</p>
       </div>
 
       <div className="card danger-zone">

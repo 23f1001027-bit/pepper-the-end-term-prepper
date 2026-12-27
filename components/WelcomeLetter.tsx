@@ -9,7 +9,7 @@ export function WelcomeLetter() {
         I was making breakfast one morning whilst simultaneously worrying about how the heck I was going to prep for the upcoming end term.
       </p>
       <p>
-        Then, a silly idea popped in my head and this temporary site was born. Vision, features, design and concept by me. Site code by Claude Code.
+        Then, a silly idea popped in my head and this site was born. Vision, features, design and concept by me. Site code by Claude Code.
       </p>
       <p>
         Since so much of this term was done with AI, why not ask AI to help me prep for the end term that has an AI focused syllabus? After all,
