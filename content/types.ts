@@ -71,9 +71,10 @@ export type GAQuestion = {
 export type LensPoint = { point: Rich; example: Rich };
 /**
  * Two angles on a GA question: as a student, and in real work. Guesses, unless `official` is set: then the points are the
- * question's own "What you are learning" note in simpler words, and `official` is the question's id on the exam page.
+ * question's own learning note in simpler words. `id` is the question's id on the exam page and `note` is the note's heading there.
+ * `worldGuess` means the note only covers the student side, so the real-world side is still a guess.
  */
-export type GALens = { student: LensPoint; world: LensPoint; official?: string };
+export type GALens = { student: LensPoint; world: LensPoint; official?: { id: string; note: string; worldGuess?: boolean } };
 
 /** A page the claim can be checked against. */
 export type Source = { label: string; url: string };

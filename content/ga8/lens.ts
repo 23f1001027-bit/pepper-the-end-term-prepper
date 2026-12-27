@@ -6,7 +6,7 @@ import { L } from "../lens";
  * id on the exam page and both points are that note in simpler words; the examples are Claude's.
  * The other three have no note, so they're Claude's guesses like in every other week.
  */
-const official = (id: string, lens: GALens): GALens => ({ ...lens, official: id });
+const official = (id: string, lens: GALens): GALens => ({ ...lens, official: { id, note: "What you are learning" } });
 
 export const lenses: Record<string, GALens> = {
   "burn-notice": official("q-burn-notice-server", L(

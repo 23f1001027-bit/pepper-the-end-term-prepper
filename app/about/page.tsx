@@ -53,7 +53,7 @@ export default function About() {
         </div>
         <div className="callout" style={{ marginTop: 12 }}>
           <strong>The course content belongs to the TDS course team.</strong> Pepper does not copy or paraphrase the TDS lessons or GA questions; they are used only
-          as a map of what each week covers. One exception: many GA7 and GA8 questions come with an official note on what they teach. The Week 7 and 8 explainers and the GA8 reflections retell those in simpler words, each linked to
+          as a map of what each week covers. One exception: many GA7 and GA8 questions come with an official note on what they teach. The Week 7 and 8 explainers and reflections retell those in simpler words, each linked to
           the original. Every explainer, diagram, GA summary and practice question here was written from scratch by Claude, at Ana’s request. For the real thing, follow the
           links to the official course pages and GA pages.
         </div>
