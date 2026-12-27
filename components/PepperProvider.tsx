@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { computeAchievements, computeXP, levelFor, NO_COMMUNITY, type CommunityStats, type NoteMap, type ProgressMap } from "@/lib/progress";
 import { OUTLINE } from "@/content/outline.gen";
 import { signOutAction } from "@/app/actions";
+import { archived } from "@/lib/dates";
 import { noteFits } from "@/lib/richnote";
 import { HEAL_EVENT } from "@/lib/boot";
 import { afterThis, getEvery, hearEvery, onEvery, slotWait } from "@/lib/saver";
@@ -67,6 +68,7 @@ class ApiError extends Error {
 }
 
 async function api(path: string, method: string, body?: unknown, keepalive = false) {
+  if (archived) { const d = await (await import("@/lib/demo")).demoApi(path, method, body); hearEvery(d.every); return d; }
   const res = await fetch(path, {
     method,
     keepalive,

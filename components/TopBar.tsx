@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Countdown } from "./Countdown";
+import { archived } from "@/lib/dates";
 import { ThemeToggle } from "./ThemeToggle";
 import { PepperMark } from "./Logo";
 import { usePepper } from "./PepperProvider";
@@ -94,10 +95,10 @@ export function TopBar() {
               <span className="av" aria-hidden>{initials}</span>
               <span className="nm"><small>Welcome back</small><b>{hello}</b></span>
             </Link>
-            <button type="button" className="signout" onClick={signOut} disabled={bye} title="Sign out" aria-label="Sign out">
+            {!archived && <button type="button" className="signout" onClick={signOut} disabled={bye} title="Sign out" aria-label="Sign out">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9.5" /></svg>
               <span>{bye ? "Saving…" : "Sign out"}</span>
-            </button>
+            </button>}
           </>
         ) : (
           <Link href={`/signin?next=${encodeURIComponent(path === "/signin" ? "/shelf" : path)}`} className="btn sm yellow signin-link" data-tour="me" style={status === "loading" ? { visibility: "hidden" } : undefined}>Sign in</Link>

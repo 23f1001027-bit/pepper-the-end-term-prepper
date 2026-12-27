@@ -1,7 +1,12 @@
+import { ARCHIVE_AT, ET_OVER } from "./dates";
+
 // Small scripts that run before React does. Kept out of "use client" files so the layout can read them as plain text.
 
 /** Sets light or dark before the first paint, so the page never flashes. */
 export const themeScript = `(function(){try{var t=localStorage.getItem('pepper-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})()`;
+
+/** Marks the page before the first paint when the exam is over or Pepper is archived. */
+export const dateScript = `(function(){var c=document.documentElement.classList,n=Date.now();if(n>=${ET_OVER})c.add('exam-over');if(n>=${ARCHIVE_AT})c.add('archived')})()`;
 
 /** Fired just before Pepper reloads itself, so anything only kept in memory can be tucked away first. */
 export const HEAL_EVENT = "pepper:heal";

@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import { signOutAction } from "@/app/actions";
+import { archived } from "@/lib/dates";
 import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
-import { DownloadNotes, DownloadPdf } from "../DownloadNotes";
+import { DownloadNotes, DownloadPdf, saveFile } from "../DownloadNotes";
 import { ReplayTour } from "../Tour";
 
 export function ProfilePanel({ email }: { email: string }) {
@@ -15,6 +16,7 @@ export function ProfilePanel({ email }: { email: string }) {
   // The file comes from the account, so anything still waiting on this device has to get there first.
   const [packing, setPacking] = useState(false);
   const download = async () => {
+    if (archived) return saveFile(new Blob([JSON.stringify({ note: "Made-up sample data from the archived site.", user, notes, progress }, null, 2)], { type: "application/json" }), "pepper-my-data.json");
     setPacking(true);
     await saveNow().catch(() => {});
     setPacking(false);
@@ -46,7 +48,7 @@ export function ProfilePanel({ email }: { email: string }) {
         <div className="eyebrow" style={{ marginTop: 18 }}>Signed in as</div>
         <p className="mono">{email}</p>
         <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn ghost sm" onClick={leave}>Sign out</button>
+          {!archived && <button className="btn ghost sm" onClick={leave}>Sign out</button>}
           <ReplayTour />
         </div>
       </div>
@@ -77,8 +79,9 @@ export function ProfilePanel({ email }: { email: string }) {
         <label className="faint" htmlFor="del-confirm" style={{ fontSize: ".85rem" }}>Type <strong className="mono">DELETE</strong> to confirm</label>
         <div className="row" style={{ marginTop: 6 }}>
           <input id="del-confirm" className="input mono" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="DELETE" autoComplete="off" />
-          <button className="btn red sm" disabled={confirm !== "DELETE" || deleting} onClick={del}>{deleting ? "Deleting…" : "Delete forever"}</button>
+          <button className="btn red sm" disabled={archived || confirm !== "DELETE" || deleting} onClick={del}>{deleting ? "Deleting…" : "Delete forever"}</button>
         </div>
+        {archived && <p className="faint" style={{ fontSize: ".85rem" }}>Switched off in the archive. There’s no real account here to delete.</p>}
         {err && <p className="err">{err}</p>}
       </div>
     </div>

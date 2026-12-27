@@ -1,6 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { archived } from "@/lib/dates";
 import { usePepper } from "./PepperProvider";
 import { K } from "@/lib/progress";
 
@@ -20,7 +21,7 @@ const steps = (signedIn: boolean): Step[] => [
   { target: "achievements", menu: "main", title: "Achievements", body: <>Everything you can unlock, and how close you are.</> },
   { target: "more", menu: "more", title: "The extras", body: <>Send me an idea, report a problem, or replay this tour whenever you like.</> },
   signedIn
-    ? { target: "me", title: "That’s you", body: <>Download your notes or delete your account here. Everything you do is saved from now on.</> }
+    ? { target: "me", title: "That’s you", body: <>{archived ? "The profile of a made-up student. While Pepper was running, everyone had their own." : "Download your notes or delete your account here. Everything you do is saved from now on."}</> }
     : { target: "me", title: "Sign in to keep things", body: <>You can read everything as a guest, but nothing you do is saved until you sign in.</> },
 ];
 

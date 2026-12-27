@@ -1,12 +1,14 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { isArchived } from "./dates";
 import { currentEvery, isLost } from "./db";
 import { isAllowedEmail } from "./validate";
 
 export type Me = { email: string };
 
 export async function currentMe(): Promise<Me | null> {
+  if (isArchived()) return null;
   const s = await auth();
   const email = s?.user?.email?.toLowerCase();
   return isAllowedEmail(email) ? { email } : null;

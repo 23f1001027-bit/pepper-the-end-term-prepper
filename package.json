@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:content": "tsx scripts/check-content.ts",
-    "gen": "tsx scripts/gen-outline.ts"
+    "gen": "tsx scripts/gen-outline.ts",
+    "gen:demo": "tsx scripts/gen-demo.ts"
   },
   "engines": {
     "node": ">=20"

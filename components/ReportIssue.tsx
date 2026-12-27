@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { archived } from "@/lib/dates";
 import { usePepper } from "./PepperProvider";
 
 /** The same form does both jobs: reporting a problem (pop-up, any page) and sending feedback (its own page). */
@@ -257,7 +258,7 @@ export function ReportForm({ mode, onClose }: { mode: FormMode; onClose?: () => 
               <span className="switch-ui" aria-hidden />
               <span>Include this page’s address <span className="mono faint">({path})</span></span>
             </label>}
-            {signedIn && (
+            {signedIn && !archived && (
               <label className="switch report-opt">
                 <input type="checkbox" checked={contact} onChange={(e) => setContact(e.target.checked)} />
                 <span className="switch-ui" aria-hidden />
@@ -267,12 +268,13 @@ export function ReportForm({ mode, onClose }: { mode: FormMode; onClose?: () => 
             <input ref={honey} name="website" tabIndex={-1} autoComplete="off" className="report-honey" aria-hidden />
 
             {err && <p className="report-err" role="alert">{err}</p>}
+            {archived && <p className="report-err">This site is archived, so messages aren’t collected any more.</p>}
             <p className="faint report-fine">
               {mode === "issue" ? "Reports are" : "It’s"} anonymous{signedIn ? " unless you tick the email box" : ""}. Don’t include passwords, tokens or personal details.
             </p>
             <div className="row" style={{ justifyContent: "flex-end", gap: 10 }}>
               {onClose && <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>}
-              <button type="submit" className="btn yellow" disabled={state === "sending"}>{state === "sending" ? "Sending…" : t.send}</button>
+              <button type="submit" className="btn yellow" disabled={archived || state === "sending"}>{state === "sending" ? "Sending…" : t.send}</button>
             </div>
           </form>
         )}

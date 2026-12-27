@@ -1,5 +1,8 @@
+import { archived } from "./dates";
+
 /** Fetches JSON, trying again a few times if the server is having a moment. Client mistakes (4xx) aren't retried. */
 export async function getJSON<T>(url: string, tries = 4): Promise<T> {
+  if (archived) return (await (await import("./demo")).demoApi(url)) as T;
   for (let i = 1; ; i++) {
     let status = 0;
     try {

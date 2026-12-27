@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import type { Provider } from "next-auth/providers";
 import { allowedDomain, cleanName, isAllowedEmail } from "@/lib/validate";
+import { isArchived } from "@/lib/dates";
 import { upsertUser } from "@/lib/store";
 
 export const devLoginEnabled =
@@ -48,6 +49,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/signin", error: "/signin" },
   callbacks: {
     async signIn({ user, account, profile }) {
+      if (isArchived()) return "/signin";
       const email = (user.email ?? "").toLowerCase();
       if (!isAllowedEmail(email)) return "/signin?error=domain";
       if (account?.provider === "google") {

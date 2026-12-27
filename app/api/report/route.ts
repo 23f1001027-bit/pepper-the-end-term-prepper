@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { steady } from "@/lib/db";
 import { guarded } from "@/lib/api";
+import { isArchived } from "@/lib/dates";
 import { currentEmail } from "@/lib/session";
 import {
   REPORT_IMAGES_MAX, REPORT_IMAGE_MAX_BYTES, REPORT_KINDS, REPORT_TEXT_MAX,
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export const POST = guarded(async (req: Request) => {
+  if (isArchived()) return bad("This site is archived, so messages aren't collected any more.", 410);
   const len = Number(req.headers.get("content-length") || 0);
   if (len > 4_400_000) return bad("That's too big — try fewer or smaller screenshots.", 413);
   let form: FormData;

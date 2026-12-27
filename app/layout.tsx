@@ -12,6 +12,7 @@ import "./styles/motion.css";
 import "./styles/mobile.css";
 import { TopBar } from "@/components/TopBar";
 import { WelcomeStrip } from "@/components/HomeStats";
+import { ArchiveBanner } from "@/components/Archived";
 import { Footer } from "@/components/Footer";
 import { PepperProvider } from "@/components/PepperProvider";
 import { PageMotion, PepperCurtain } from "@/components/Motion";
@@ -20,7 +21,7 @@ import { Tour } from "@/components/Tour";
 import { ReportButton } from "@/components/ReportIssue";
 import { Safe } from "@/components/SelfHeal";
 import { VisitCount } from "@/components/VisitCount";
-import { healScript, themeScript } from "@/lib/boot";
+import { dateScript, healScript, themeScript } from "@/lib/boot";
 
 export const metadata: Metadata = {
   title: { default: "Pepper — TDS end-term prep", template: "%s · Pepper" },
@@ -41,11 +42,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={fontClasses}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript + ";" + healScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + ";" + dateScript + ";" + healScript }} />
       </head>
       <body>
         <a href="#main" className="sr-only">Skip to content</a>
         <PepperProvider>
+          <ArchiveBanner />
           <div className="topstack">
             <Safe><TopBar /></Safe>
             <Safe><WelcomeStrip /></Safe>

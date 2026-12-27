@@ -4,7 +4,7 @@ import { usePepper } from "./PepperProvider";
 import { notesInOrder } from "@/lib/notelist";
 import { noteMarkdown } from "@/lib/richnote";
 
-function save(blob: Blob, name: string) {
+export function saveFile(blob: Blob, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -26,7 +26,7 @@ export function DownloadPdf({ className = "btn sm yellow", label = "Download as 
       const { makeNotesPdf } = await import("@/lib/makepdf");
       const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       const list = notesInOrder(notes).map((n) => ({ week: n.d.week, label: n.d.label, body: n.body, shared: n.isPublic }));
-      save(await makeNotesPdf({ notes: list, name: user?.name ?? undefined, date }), "pepper-notes.pdf");
+      saveFile(await makeNotesPdf({ notes: list, name: user?.name ?? undefined, date }), "pepper-notes.pdf");
       toast("Your PDF is ready. Check your downloads.", "✓");
     } catch (e) {
       console.error(e);
@@ -58,7 +58,7 @@ export function DownloadNotes({ className = "btn sm ghost", label = "Download my
       }
       parts.push(`### ${r.d.label}${r.isPublic ? " (shared as a tip)" : ""}`, "", noteMarkdown(r.body), "");
     }
-    save(new Blob([parts.join("\n")], { type: "text/markdown;charset=utf-8" }), "pepper-notes.md");
+    saveFile(new Blob([parts.join("\n")], { type: "text/markdown;charset=utf-8" }), "pepper-notes.md");
   };
   return (
     <button type="button" className={className} onClick={go} disabled={!loaded}>

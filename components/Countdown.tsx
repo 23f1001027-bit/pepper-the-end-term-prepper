@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-import { ET_DATE } from "@/lib/dates";
+import { ET_DATE, ET_OVER } from "@/lib/dates";
 
 function parts(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -19,18 +19,18 @@ export function useCountdown() {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
-  return now === null ? null : parts(ET_DATE.getTime() - now);
+  return now === null ? null : { ...parts(ET_DATE.getTime() - now), today: now >= ET_DATE.getTime(), over: now >= ET_OVER };
 }
 
 export function Countdown() {
   const p = useCountdown();
-  const done = p && p.d + p.h + p.m + p.s === 0;
+  if (p?.over) return null;
   return (
     <a className="countdown" href="/shelf#endterm" title="End term: Sunday 10 January 2027 (in person)">
       <span className="dot" aria-hidden />
       <span className="lbl">END TERM</span>
       <span className="digits" suppressHydrationWarning>
-        {p ? (done ? "TODAY!" : <>{p.d}D <span className="hms"><Digits>{`${pad(p.h)}:${pad(p.m)}`}</Digits><span className="secs">:<Digits>{pad(p.s)}</Digits></span></span></>) : <>--D <span className="hms">--:--<span className="secs">:--</span></span></>}
+        {p ? (p.today ? "TODAY!" : <>{p.d}D <span className="hms"><Digits>{`${pad(p.h)}:${pad(p.m)}`}</Digits><span className="secs">:<Digits>{pad(p.s)}</Digits></span></span></>) : <>--D <span className="hms">--:--<span className="secs">:--</span></span></>}
       </span>
     </a>
   );
@@ -38,6 +38,8 @@ export function Countdown() {
 
 export function BigCountdown() {
   const p = useCountdown();
+  if (p?.over) return null;
+  if (p?.today) return <div className="bigcd bigcd-today pixel">TODAY!</div>;
   const cells = p ? [["days", p.d], ["hrs", p.h], ["min", p.m], ["sec", p.s]] : [["days", "--"], ["hrs", "--"], ["min", "--"], ["sec", "--"]];
   return (
     <div className="bigcd" aria-label="Time left until the end term">
