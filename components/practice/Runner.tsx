@@ -29,10 +29,10 @@ export function PracticeRunner({ slug, n, questions: qs }: { slug: string; n: nu
   const q = qs[n - 1];
   const total = qs.length;
   const { progress, setProgress, loaded } = usePepper();
-  const { paper, start } = usePaper(slug, qs);
+  const { paper, start, extra } = usePaper(slug, qs);
   const key = K.pq(slug, q.id);
   const stored = progress[key]?.value as { answer?: unknown; flag?: boolean } | undefined;
-  const locked = !!paper.submittedAt;
+  const locked = !!paper.submittedAt && !extra.includes(q);
   const paperMarks = qs.reduce((s, x) => s + x.marks, 0);
   const started = useRef(false);
 
@@ -70,12 +70,12 @@ export function PracticeRunner({ slug, n, questions: qs }: { slug: string; n: nu
             <span className={`tag type-${q.type}`}>{TYPE_LABEL[q.type].short}</span>
             <span className="tag outline">{q.marks} mark{q.marks === 1 ? "" : "s"}</span>
           </div>
-          <Elapsed since={paper.startedAt} budget={minutesFor(paperMarks)} />
+          {!paper.submittedAt && <Elapsed since={paper.startedAt} budget={minutesFor(paperMarks)} />}
         </div>
 
         {firstOfSection && !locked && (
           <p className="section-hint hand">
-            {q.section === "warm-up" ? "Warm-up: quick checks on the basics. No tricks." : "Exam-style: a short situation, then a question about it. Take your time."}
+            {q.section === "warm-up" ? "Warm-up: quick checks on the basics. No tricks." : q.section === "ga" ? "From the GA: the ideas behind the graded work, in new situations." : "Exam-style: a short situation, then a question about it. Take your time."}
           </p>
         )}
 

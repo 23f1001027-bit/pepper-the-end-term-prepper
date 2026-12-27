@@ -9,6 +9,7 @@ export const concepts: Concept[] = [
   // ─────────────────────────── MUST KNOW ───────────────────────────
   {
     id: "terminal",
+    ga: ["ga0/move-rename-files", "ga0/replace-across-files"],
     title: "The terminal",
     kicker: "typing instructions instead of clicking",
     color: "green",
@@ -29,11 +30,13 @@ export const concepts: Concept[] = [
       { term: "Terminal / shell", def: "The window you type commands into, and the program that understands them." },
       { term: "Path", def: "A file's address. `..` means “the folder above”, `.` means “this folder”, `~` means your home folder." },
       { term: "Script", def: "A file full of commands you can run again and again, like a recipe." },
+      { term: "Wildcard (`*`)", def: "Stands for “anything”: `*.txt` means every file that ends in .txt." },
     ],
     deeper: [
       "Permissions look like `-rwxr-xr--`: **r**ead, **w**rite, e**x**ecute (run), shown for the owner, a group, and everyone else.",
       "`bash script.sh` only needs to *read* the file; `./script.sh` asks to *run* it, which needs the `x` permission.",
       "`>` saves a command's output into a file (replacing it); `>>` adds to the end; `|` passes one command's output into the next.",
+      "To replace a word in many files at once: `sed -i 's/old/new/g' *.txt`. Run it without `-i` first to see the result, because there's no undo.",
     ],
     quiz: [
       {
@@ -90,6 +93,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "apis",
+    ga: ["ga0/fastapi", "ga0/vercel-latency", "ga0/fastapi-sentiment-batch"],
     title: "APIs",
     kicker: "programs ordering from each other's menus",
     color: "lilac",
@@ -110,12 +114,14 @@ export const concepts: Concept[] = [
       { term: "API", def: "A way for one program to ask another for data or actions, using agreed rules." },
       { term: "JSON", def: "A simple text format for data: `{\"name\": \"Asha\", \"marks\": 9}`." },
       { term: "Deploy", def: "Putting your code on a computer that's always online (like Vercel) so others can use it." },
+      { term: "Batch request", def: "Many items sent in one request, instead of one request for each." },
     ],
     deeper: [
       "CORS is fixed on the **server**, by sending headers such as `Access-Control-Allow-Origin`.",
       "Before some requests (like sending JSON with POST), the browser first asks permission with an `OPTIONS` request — the “preflight”.",
       "`0.0.0.0` in a server's settings means “listen on every network connection”, not a public address you can share.",
       "Serverless apps (like Vercel functions) start up for each request and forget everything afterwards.",
+      "An **average** response time hides the slow visits. The 95th percentile (**p95**) is the time that 95 out of 100 requests stay under, so it shows what the unlucky ones feel.",
     ],
     quiz: [
       {
@@ -146,6 +152,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "git",
+    ga: ["ga0/use-github", "ga0/github-action"],
     title: "Git & GitHub",
     kicker: "save points for your folders",
     color: "orange",
@@ -166,6 +173,7 @@ export const concepts: Concept[] = [
       { term: "Repository (repo)", def: "A folder that Git is tracking, plus all its save points." },
       { term: "Commit", def: "One save point, with a short message about what changed." },
       { term: "GitHub Actions", def: "Little robots on GitHub that run commands for you when something happens (like a push)." },
+      { term: "Workflow file", def: "A YAML file that tells GitHub Actions what to run, and when: on every push, or on a schedule." },
     ],
     deeper: [
       "`git status` shows what's changed and what's in the box; run it before every commit.",
@@ -184,6 +192,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "llm",
+    ga: ["ga0/get-llm-to-say-yes", "ga0/binary-eval-rubric", "ga0/llm-sentiment-analysis", "ga0/fastapi-sentiment-batch", "ga0/code-interpreter-ai-analysis"],
     title: "LLMs as tools",
     kicker: "brilliant, fast, and sometimes confidently wrong",
     color: "blue",
@@ -204,6 +213,8 @@ export const concepts: Concept[] = [
       { term: "Prompt", def: "What you send the model. The system prompt sets the rules; the user prompt is the request." },
       { term: "Structured output", def: "Asking the model to reply in a fixed format (like JSON) so a program can read it." },
       { term: "LLM judge", def: "Using an LLM to grade something, ideally with simple yes/no checks." },
+      { term: "Sentiment analysis", def: "Sorting text by feeling: positive, negative or neutral." },
+      { term: "Code interpreter", def: "A tool that lets a model write code and run it, so that it calculates instead of guessing." },
     ],
     deeper: [
       "Good yes/no checks for a judge are specific (“Does the prompt include an example?”), not vague (“Is it good?”).",
@@ -304,6 +315,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "data",
+    ga: ["ga0/unicode-data", "ga0/sort-filter-json"],
     title: "Working with data",
     kicker: "text, tables and a few numbers",
     color: "red",
@@ -323,6 +335,7 @@ export const concepts: Concept[] = [
       { term: "Encoding", def: "The rulebook for turning bytes into characters (UTF-8, UTF-16, CP-1252…)." },
       { term: "CSV", def: "A table saved as text, one row per line, values separated by commas." },
       { term: "Hash", def: "A short fingerprint of some data. Same data → same hash, always." },
+      { term: "Delimiter", def: "The character between two values: a comma, a tab or a semicolon." },
     ],
     deeper: [
       "Sorting by several things: Python compares tuples left to right, e.g. `key=lambda p: (p['category'], -p['price'])`.",
@@ -346,6 +359,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "charts",
+    ga: ["ga0/axis-scale-manipulation-repair", "ga0/colorencoding-server"],
     title: "Honest charts",
     kicker: "pictures that don't fib",
     color: "yellow",
@@ -386,6 +400,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "testing",
+    ga: ["ga0/bug-hunter-property-based-testing"],
     title: "Checking your work",
     kicker: "trust, but verify",
     color: "green",
@@ -403,6 +418,8 @@ export const concepts: Concept[] = [
     terms: [
       { term: "Test", def: "Code that checks other code gives the right answer." },
       { term: "Edge case", def: "An unusual input at the edges — empty lists, 0, 29 February." },
+      { term: "Property", def: "A rule that should hold for every input, like “sorting never loses an item”." },
+      { term: "Counterexample", def: "One input that breaks the rule. The smaller it is, the easier the bug is to see." },
     ],
     deeper: [
       "Hypothesis (Python) generates random inputs and checks that a rule always holds, e.g. “saving then loading a date gives the same date”.",

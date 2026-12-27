@@ -9,6 +9,7 @@ export const concepts: Concept[] = [
   // ─────────────────────────── MUST KNOW ───────────────────────────
   {
     id: "fastapi",
+    ga: ["ga0/fastapi", "ga2/analytics-endpoint"],
     title: "FastAPI: a tiny web API",
     kicker: "a menu of URLs, each with a function behind it",
     color: "teal",
@@ -52,6 +53,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "cors",
+    ga: ["ga2/stats-cors"],
     title: "CORS: who may call your API from a browser",
     kicker: "a guest list the browser checks for you",
     color: "orange",
@@ -95,6 +97,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "config",
+    ga: ["ga1/config-precedence", "ga2/config-layers"],
     title: "Settings and secrets live outside the code",
     kicker: "the same app, different settings in each place",
     color: "green",
@@ -115,6 +118,7 @@ export const concepts: Concept[] = [
       { term: "Environment variable", def: "A named value the operating system gives a program, like `API_KEY=abc`. Read it in Python with `os.environ`." },
       { term: ".env file", def: "A text file of `NAME=value` lines that a library loads into the environment when the app starts." },
       { term: "Fail fast", def: "Check settings at startup and stop immediately if one is wrong, instead of crashing mid-request." },
+      { term: "Precedence", def: "Which setting wins when several places set the same thing." },
     ],
     deeper: [
       "`pydantic-settings` reads environment variables and `.env` into a typed class, so a missing or wrongly typed setting stops the app at startup.",
@@ -133,6 +137,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "docker",
+    ga: ["ga2/build-cache"],
     title: "Containers: ship the whole kitchen",
     kicker: "an image is the recipe, a container is the meal",
     color: "blue",
@@ -176,6 +181,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "observe",
+    ga: ["ga2/observability"],
     title: "Watching a live app: logs, metrics, health",
     kicker: "a diary, a scoreboard and a pulse check",
     color: "pink",
@@ -221,6 +227,7 @@ export const concepts: Concept[] = [
   // ─────────────────────────── GOOD TO KNOW ───────────────────────────
   {
     id: "oauth",
+    ga: ["ga2/token-verify"],
     title: "“Sign in with Google”, explained",
     kicker: "Google vouches for you with a signed note",
     color: "lilac",
@@ -307,6 +314,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "tunnels",
+    ga: ["ga2/local-llm-tunnel", "ga0/ollama"],
     title: "Tunnels: share your laptop's app",
     kicker: "a private doorway from the internet to localhost",
     color: "red",
@@ -350,6 +358,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "local-llms",
+    ga: ["ga2/modelfile", "ga2/local-llm-tunnel", "ga0/ollama"],
     title: "Running LLMs on your own laptop",
     kicker: "a smaller brain that never leaves your desk",
     color: "teal",
@@ -370,6 +379,7 @@ export const concepts: Concept[] = [
       { term: "Open weights", def: "A model whose trained numbers you can download and run yourself. Check its license before commercial use." },
       { term: "GGUF", def: "A single-file model format used by llama.cpp, Ollama and LM Studio, often already quantized." },
       { term: "KV cache", def: "Memory the model uses to remember the conversation so far. It grows with the context length." },
+      { term: "Modelfile", def: "A short recipe for Ollama: which model to start from, plus its settings and system prompt." },
     ],
     deeper: [
       "llama.cpp gives low-level control (threads, GPU layers, grammar-constrained JSON). vLLM is built for serving many users at once on GPUs.",
@@ -393,6 +403,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "api-patterns",
+    ga: ["ga2/orders-api", "ga2/analytics-endpoint"],
     title: "Polite, safe APIs",
     kicker: "no double charges, no floods, no giant replies",
     color: "orange",

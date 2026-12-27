@@ -16,9 +16,9 @@ const V: Record<Verdict, { label: string; cls: string }> = {
   unanswered: { label: "Not answered", cls: "outline" },
 };
 
-export function AnswerKey({ slug, questions: qs, sources, gaTitles }: { slug: string; questions: PracticeQuestion[]; sources: Record<string, Source[]>; gaTitles: Record<string, string> }) {
+export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: string; questions: PracticeQuestion[]; sources: Record<string, Source[]>; gaTitles: Record<string, string> }) {
   const { loaded } = usePepper();
-  const { paper, answers } = usePaper(slug, qs);
+  const { paper, answers, extra, counted: qs } = usePaper(slug, all);
   const [peek, setPeek] = useState(false);
   const submitted = !!paper.submittedAt;
 
@@ -32,7 +32,7 @@ export function AnswerKey({ slug, questions: qs, sources, gaTitles }: { slug: st
         <p className="muted">The answer key unlocks once you submit — that’s how the real exam feels. You can always retake afterwards.</p>
         <div className="row">
           <Link className="btn ghost" href={`/w/${slug}/practice`}>Back to the paper</Link>
-          <PaperControls slug={slug} questions={qs} compact />
+          <PaperControls slug={slug} questions={all} compact />
           <button className="linkbtn" onClick={() => setPeek(true)}>just show me (no score)</button>
         </div>
       </div>
@@ -70,6 +70,7 @@ export function AnswerKey({ slug, questions: qs, sources, gaTitles }: { slug: st
             <div><span className="pixel">{s.wrongCount}</span><span>wrong</span></div>
             <div><span className="pixel">{s.unanswered}</span><span>skipped</span></div>
           </div>
+          {extra.length > 0 && <p className="callout yellow" style={{ gridColumn: "1 / -1" }}><strong>{extra.length === 1 ? "One question" : `${extra.length} questions`} from the GA</strong> {extra.length === 1 ? "isn’t" : "aren’t"} part of this score yet. Answer {extra.length === 1 ? "it" : "them"} whenever you like, then add {extra.length === 1 ? "it" : "them"}.</p>}
           <div className="topic-bars">
             {[...sections.entries()].map(([t, e]) => (
               <div key={t} className="topic-bar">
@@ -80,7 +81,7 @@ export function AnswerKey({ slug, questions: qs, sources, gaTitles }: { slug: st
             ))}
           </div>
           <div className="row" style={{ marginTop: 14 }}>
-            <PaperControls slug={slug} questions={qs} onAnswers />
+            <PaperControls slug={slug} questions={all} onAnswers />
           </div>
           <p className="faint" style={{ fontSize: ".82rem", marginTop: 10 }}>
             No negative marking here (I don’t know this term’s rule). MSQs count only when your set of options is exactly right.

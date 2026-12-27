@@ -46,7 +46,7 @@ export function AsyncTimelineVisual() {
       />
       <div className="vx-cols">
         <label className="vx-box"><span className="vx-h">run at most {limit} at a time</span><input type="range" min={1} max={6} value={limit} onChange={(e) => setLimit(+e.target.value)} /></label>
-        <div className="vx-box"><span className="vx-h">price API</span><Toggle on={rl} set={setRl}><Tip tip="The API answers “429 Too Many Requests” if more than 3 requests are in flight. We wait 1 s and retry.">allows only 3 at once (429 otherwise)</Tip></Toggle></div>
+        <div className="vx-box"><span className="vx-h">price API</span><span className="vx-row"><Toggle on={rl} set={setRl}>allows only 3 at once (429 otherwise)</Toggle><Tip tip="The API answers “429 Too Many Requests” if more than 3 requests are in flight. We wait 1 s and retry.">what’s this?</Tip></span></div>
       </div>
       <div className="vx-gantt" role="img" aria-label={`Total time ${total.toFixed(1)} seconds`}>
         {TASKS.map((x, i) => (

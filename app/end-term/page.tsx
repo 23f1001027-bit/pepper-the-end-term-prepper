@@ -12,7 +12,7 @@ export default function EndTermHome() {
     <div className="wrap et-hub">
       <header className="et-hub-head">
         <h1 className="serif">End-term practice</h1>
-        <p className="muted">Three full papers across Weeks 0 to 8. Everything starts with a situation, and there’s nothing to write: only MCQs and MSQs.</p>
+        <p className="muted">Four full papers across Weeks 0 to 8. The fourth is built around the GAs and projects. Everything starts with a situation, and there’s nothing to write: only MCQs and MSQs.</p>
       </header>
       <AIDisclaimer />
       <SaveNudge what="answers" />

@@ -17,7 +17,7 @@ export default function About() {
         <p className="lead">
           Pepper is a study room for the IITM BS <em>Tools in Data Science</em> course (Sep 2026 term), built to help me
           prep for the end-term on <strong>{ET_LABEL}</strong>. Vision, brand, design and concept by Ana, a TDS student; site code, explainers and practice questions by Claude, an AI.
-          Each week gets an explainer and a practice paper, every GA, project and ROE question gets a place to reflect, and there are three full end-term practice papers.
+          Each week gets an explainer and a practice paper, every GA, project and ROE question gets a place to reflect, and there are four full end-term practice papers.
         </p>
         <p>
           The idea is simple: in the exam hall there is no ChatGPT. So here there isn’t either. Read, think, poke the interactive diagrams, write notes in your own
@@ -54,7 +54,7 @@ export default function About() {
         <div className="callout" style={{ marginTop: 12 }}>
           <strong>The course content belongs to the TDS course team.</strong> Pepper does not copy or paraphrase the TDS lessons or GA questions; they are used only
           as a map of what each week covers. One exception: many GA7 and GA8 questions come with an official note on what they teach. The Week 7 and 8 explainers and reflections retell those in simpler words, each linked to
-          the original. Every explainer, diagram, GA summary and practice question here was written from scratch by Claude, at Ana’s request. For the real thing, follow the
+          the original. The earlier GAs and the projects have no such note, so the ideas taken from them are Claude’s own reading of what they practise. Every explainer, diagram, GA summary and practice question here was written from scratch by Claude, at Ana’s request. For the real thing, follow the
           links to the official course pages and GA pages.
         </div>
         <div className="callout" style={{ marginTop: 12 }} id="sources">

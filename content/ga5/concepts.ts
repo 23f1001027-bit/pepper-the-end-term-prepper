@@ -82,6 +82,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "mcp",
+    ga: ["ga1/mcp-server"],
     title: "MCP: one plug for every tool",
     kicker: "like USB-C, but for AI apps",
     color: "teal",
@@ -224,6 +225,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "multi-agent",
+    ga: ["p2/agent-relay"],
     title: "Many agents: a team, with a manager",
     kicker: "only when one isn't enough",
     color: "pink",

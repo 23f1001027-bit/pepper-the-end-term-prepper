@@ -83,8 +83,8 @@ export type Option = { id: string; text: Rich };
 
 type PQBase = {
   id: string; // stable key, e.g. "w01"
-  /** warm-up = easy recall of basics; exam = short scenario, end-term style. */
-  section: "warm-up" | "exam";
+  /** warm-up = easy recall of basics; exam = short scenario, end-term style; ga = ideas from the GA, added later (never lowers a score). */
+  section: "warm-up" | "exam" | "ga";
   marks: number;
   topic: string;
   concepts: string[];
@@ -108,7 +108,7 @@ export type WeekOutline = {
   slug: string;
   concepts: { id: string; title: string; quiz: string[]; added?: boolean }[];
   ga: { id: string; title: string }[];
-  pq: { id: string; topic: string }[];
+  pq: { id: string; topic: string; added?: boolean }[];
 };
 
 export type WeekContent = {

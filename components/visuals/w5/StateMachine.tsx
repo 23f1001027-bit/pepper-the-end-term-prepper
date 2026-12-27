@@ -62,7 +62,7 @@ export function StateMachineVisual() {
             <button type="button" className="btn sm red" onClick={crash}>💥 simulate crash</button>
             <button type="button" className="btn sm ghost" onClick={reset}>Restart</button>
           </div>
-          {fsm && <Toggle on={checkpoint} set={setCheckpoint}><Tip tip="Save the current state after every step, so a restart resumes instead of starting over.">checkpoint after each step</Tip></Toggle>}
+          {fsm && <span className="vx-row"><Toggle on={checkpoint} set={setCheckpoint}>checkpoint after each step</Toggle><Tip tip="Save the current state after every step, so a restart resumes instead of starting over.">what’s this?</Tip></span>}
         </div>
         <div className="vx-box">
           <span className="vx-h">audit log · refunds paid: <span className={pays > 1 ? "bad-count" : ""}>{pays}</span></span>

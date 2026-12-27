@@ -52,6 +52,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "structured",
+    ga: ["ga2/local-llm-extract", "ga3/invoice-agent"],
     title: "Structured output: JSON you can trust",
     kicker: "a form the model has to fill in",
     color: "blue",
@@ -95,6 +96,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "embeddings",
+    ga: ["ga1/cosine-similarity"],
     title: "Embeddings: meaning as numbers",
     kicker: "a map where similar ideas sit close together",
     color: "teal",
@@ -181,6 +183,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "injection",
+    ga: ["ga3/mailroom-agent"],
     title: "Prompt injection and safe agents",
     kicker: "text from outside is data, never orders",
     color: "red",
@@ -269,6 +272,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "tool-calling",
+    ga: ["ga1/mcp-server", "ga3/invoice-agent"],
     title: "Tools, agents and MCP",
     kicker: "the model asks, your code does",
     color: "lilac",
@@ -312,6 +316,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "llm-arch",
+    ga: ["ga1/llm-yes-no-split", "ga2/model-disagree"],
     title: "How LLMs work, in one page",
     kicker: "very good autocomplete, with a dial for surprise",
     color: "yellow",
@@ -337,6 +342,7 @@ export const concepts: Concept[] = [
       "Top-p sampling keeps only the smallest set of tokens whose probabilities add up to p, then samples from those.",
       "Multimodal models (like CLIP) learn a shared map for images and text, so a photo and its caption sit close together.",
       "Step-by-step reasoning helps partly because each written step becomes context the next tokens can attend to.",
+      "Two models that learned from different text can answer the same question differently, and both can sound certain. When they disagree, treat it as a sign to check.",
     ],
     quiz: [
       {

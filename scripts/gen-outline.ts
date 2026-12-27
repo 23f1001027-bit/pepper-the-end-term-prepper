@@ -15,7 +15,7 @@ export function build() {
         slug: w.slug,
         concepts: w.concepts.map((c) => ({ id: c.id, title: c.title, quiz: c.quiz.map((q) => q.id), ...(c.added && { added: true }) })),
         ga: w.gaQuestions.map((q) => ({ id: q.id, title: q.title })),
-        pq: w.practice.map((p) => ({ id: p.id, topic: p.topic })),
+        pq: w.practice.map((p) => ({ id: p.id, topic: p.topic, ...(p.section === "ga" && { added: true }) })),
       },
     ]),
   );

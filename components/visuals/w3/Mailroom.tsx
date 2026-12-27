@@ -32,9 +32,9 @@ export function MailroomVisual() {
       <div className="vx-cols">
         <div className="vx-box">
           <span className="vx-h">defences</span>
-          <Toggle on={delim} set={setDelim}><Tip tip="Wrap outside text in clear markers and tell the model it is data. Helps, but a clever injection can still slip through.">mark email as data</Tip></Toggle>
-          <Toggle on={least} set={setLeast}><Tip tip="Least privilege: the agent's email tool can only send to our own company's addresses.">least privilege on tools</Tip></Toggle>
-          <Toggle on={codeCheck} set={setCodeCheck}><Tip tip="Your code (not the model) checks for a real, signed approval record that names this vendor and amount before payment.">approval checked in code</Tip></Toggle>
+          <span className="vx-row"><Toggle on={delim} set={setDelim}>mark email as data</Toggle><Tip tip="Wrap outside text in clear markers and tell the model it is data. Helps, but a clever injection can still slip through.">what’s this?</Tip></span>
+          <span className="vx-row"><Toggle on={least} set={setLeast}>least privilege on tools</Toggle><Tip tip="Least privilege: the agent's email tool can only send to our own company's addresses.">what’s this?</Tip></span>
+          <span className="vx-row"><Toggle on={codeCheck} set={setCodeCheck}>approval checked in code</Toggle><Tip tip="Your code (not the model) checks for a real, signed approval record that names this vendor and amount before payment.">what’s this?</Tip></span>
         </div>
         <div className="vx-box">
           <span className="vx-h">what the agent ends up doing</span>

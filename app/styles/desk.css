@@ -40,6 +40,7 @@
 .sources { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 14px 0 0; font-size: .84rem; line-height: 1.5; }
 .sources-label { font-size: .74rem; font-weight: 700; color: var(--ink-2); }
 .sources a { color: var(--ink-2); text-decoration-color: var(--line-2); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.gaq-ideas { margin-bottom: 18px; }
 .sources a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .concept .sources { margin: 18px 0; }
 

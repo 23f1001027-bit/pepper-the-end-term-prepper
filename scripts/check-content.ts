@@ -63,9 +63,11 @@ for (const [slug, w] of Object.entries(CONTENT)) {
     if (p.type === "msq" && p.answer.length < 1) err(slug, `practice ${p.id} MSQ needs at least one answer`);
     if (p.type === "msq" && p.answer.length === opt.length) warn.push(`[${slug}] practice ${p.id}: every option is correct`);
   }
-  // Warm-ups first, then exam-style.
-  const firstExam = w.practice.findIndex((p) => p.section === "exam");
-  if (firstExam >= 0 && w.practice.slice(firstExam).some((p) => p.section === "warm-up")) err(slug, "warm-up questions must all come before exam-style ones");
+  // Warm-ups first, then exam-style, then the GA ideas.
+  const order = ["warm-up", "exam", "ga"], secs = w.practice.map((p) => order.indexOf(p.section));
+  if (secs.some((x, i) => i > 0 && x < secs[i - 1])) err(slug, "practice sections are out of order");
+  // Every idea taken from the GA is practised somewhere in the paper.
+  for (const c of w.concepts) if (c.tier === "ga" && !w.practice.some((p) => p.concepts.includes(c.id))) err(slug, `no practice question for ${c.id}`);
   // MCQ answer-letter spread: a paper where every answer is "B" is a giveaway.
   const letters = w.practice.filter((p) => p.type === "mcq").map((p) => (p as { answer: string[] }).answer[0]);
   const counts = letters.reduce<Record<string, number>>((m, l) => ((m[l] = (m[l] ?? 0) + 1), m), {});

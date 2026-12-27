@@ -25,7 +25,8 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
   const marks = qs.reduce((s, q) => s + q.marks, 0);
   const count = (t: string) => qs.filter((q) => q.type === t).length;
   const warm = qs.filter((q) => q.section === "warm-up").length;
-  const exam = qs.length - warm;
+  const ga = qs.filter((q) => q.section === "ga").length;
+  const exam = qs.length - warm - ga;
 
   return (
     <div className="wrap">
@@ -75,10 +76,11 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
             </ol>
           </div>
           <div>
-            <h3 className="boxed-title">Two parts</h3>
+            <h3 className="boxed-title">{ga ? "Three" : "Two"} parts</h3>
             <ol className="steps-list">
               <li><strong>Warm-up ({warm})</strong>: quick checks on the basics from the explainer. If you did the explainer, these should feel friendly.</li>
               <li><strong>Exam-style ({exam})</strong>: a short situation, then a question about it — closer to how the end term asks things.</li>
+              {ga > 0 && <li><strong>From the GA ({ga})</strong>: the ideas behind the graded work, in new situations. They only count if you answer them, and you can add them after you submit.</li>}
             </ol>
           </div>
         </div>

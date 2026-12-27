@@ -44,6 +44,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "good-brief",
+    ga: ["ga6/night-chart", "ga6/animation-prompt"],
     title: "Writing a brief an agent can follow",
     kicker: "most failed runs are failed briefs",
     color: "blue",
@@ -152,6 +153,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "sub-agents",
+    ga: ["p2/agent-relay"],
     title: "Sub-agents: fan out, fan in",
     kicker: "workers do the noisy reading",
     color: "lilac",
@@ -172,6 +174,7 @@ export const concepts: Concept[] = [
       { term: "Fan-out / fan-in", def: "Split work across several workers, then merge their results in one place." },
       { term: "Handoff contract", def: "The task, inputs, tools, output format and done condition a worker receives." },
       { term: "Spot-check", def: "Checking a few of a worker's claims (quotes, numbers, line numbers) against the source." },
+      { term: "Handoff note", def: "What one agent leaves for the next: what's done, what isn't, and what it was unsure about." },
     ],
     deeper: [
       "Sub-agents hurt when steps are sequential and each needs the last one's details, when workers need the parent's full reasoning, or when the task is so small that briefing and merging cost more than just doing it.",

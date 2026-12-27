@@ -416,7 +416,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "smart-search",
-    ga: ["ga8/codebreaker"],
+    ga: ["ga3/guess-number", "ga8/codebreaker"],
     added: true,
     title: "Asking the most useful question",
     kicker: "cut the possibilities in half",

@@ -9,6 +9,7 @@ export const concepts: Concept[] = [
   // ─────────────────────────── MUST KNOW ───────────────────────────
   {
     id: "vscode",
+    ga: ["ga1/vs-code-version"],
     title: "VS Code, your workbench",
     kicker: "one window for files, code and the terminal",
     color: "blue",
@@ -52,6 +53,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "uv",
+    ga: ["ga1/uv-http-post", "ga1/npx-prettier"],
     title: "Python projects with uv",
     kicker: "a shopping list, a receipt, and a lunchbox",
     color: "teal",
@@ -72,6 +74,7 @@ export const concepts: Concept[] = [
       { term: "pyproject.toml", def: "The project's settings and its list of needed packages." },
       { term: "uv.lock", def: "The exact version of every package, so everyone gets the identical set." },
       { term: "uvx", def: "Run a tool (like a formatter) once, in a throwaway environment." },
+      { term: "npx", def: "The same trick for JavaScript tools: `npx prettier` runs one without installing it for good." },
     ],
     deeper: [
       "Older projects use `requirements.txt`; uv handles those too with `uv pip install -r requirements.txt`.",
@@ -90,6 +93,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "bash",
+    ga: ["ga1/rename-files", "ga1/csv-sales"],
     title: "Bash scripts and pipes",
     kicker: "small commands, snapped together",
     color: "green",
@@ -110,6 +114,7 @@ export const concepts: Concept[] = [
       { term: "Pipe", def: "The `|` symbol: “send this command's output into the next command”." },
       { term: "grep", def: "Keeps only the lines that contain some text." },
       { term: "Shebang", def: "The first line, `#!/usr/bin/env bash`, saying which program should run the script." },
+      { term: "awk", def: "A small tool that reads a file line by line. Handy for adding up one column." },
     ],
     deeper: [
       "`2>&1` sends error messages to the same place as normal output, so `cmd > log.txt 2>&1` captures both.",
@@ -133,6 +138,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "formats",
+    ga: ["ga1/fix-broken-json"],
     title: "Data formats",
     kicker: "JSON, YAML, CSV — same data, different clothes",
     color: "orange",
@@ -176,6 +182,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "git-history",
+    ga: ["ga1/git-forensics"],
     title: "Git remembers everything",
     kicker: "deleting a file doesn't erase the past",
     color: "pink",
@@ -196,6 +203,7 @@ export const concepts: Concept[] = [
       { term: "Branch", def: "A separate line of work. Make changes there, then merge them back into main." },
       { term: ".gitignore", def: "A list of files and folders Git should never track." },
       { term: "git log -S", def: "Searches the history for the commit where some text appeared or disappeared." },
+      { term: "git blame", def: "Shows who last changed each line, and in which commit." },
     ],
     deeper: [
       "`git revert` undoes a commit by adding a new “opposite” commit — safe on shared branches. `git reset --hard` throws work away; use it carefully.",
@@ -221,6 +229,7 @@ export const concepts: Concept[] = [
   // ─────────────────────────── GOOD TO KNOW ───────────────────────────
   {
     id: "curl",
+    ga: ["ga1/http-headers", "ga1/uv-http-post", "ga2/termlog-httpbin"],
     title: "Talking to APIs from the terminal",
     kicker: "curl, and its Python cousins",
     color: "lilac",
@@ -296,6 +305,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "pages",
+    ga: ["ga1/github-pages"],
     title: "GitHub Pages",
     kicker: "free hosting for plain web pages",
     color: "red",
@@ -318,6 +328,7 @@ export const concepts: Concept[] = [
     deeper: [
       "A repo named exactly `username.github.io` becomes your user site at the root address.",
       "Pages can deploy straight from a branch, or from a GitHub Actions workflow when a build step is needed.",
+      "Your change doesn't show up? You may be looking at a saved copy. Add something like `?v=2` to the address to ask for a fresh one.",
     ],
     quiz: [
       {

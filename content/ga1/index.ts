@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaIdeas } from "./ga-ideas";
+import { gaPractice } from "./ga-practice";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
 import { lenses } from "./lens";
@@ -10,7 +12,7 @@ export const ga1: WeekContent = {
   slug: "ga1",
   intro: [
     "Week 1 is about your **everyday tools**: the editor you write in, how Python projects stay tidy, small shell scripts, data files, and a few ways to share or inspect your work.",
-    "Start with the five **must-know** ideas. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. The rest are short extras, including three ideas that the graded assignment adds.",
   ],
   outcomes: [
     { title: "Find your way around VS Code", detail: "Open a project folder, use the Command Palette, and spot which Python it's using." },
@@ -18,10 +20,11 @@ export const ga1: WeekContent = {
     { title: "Snap commands together", detail: "Read a pipe like `cat | grep | wc -l`, and quote your variables." },
     { title: "Read and fix data files", detail: "Spot broken JSON, and know Base64 isn't a lock." },
     { title: "Handle a leaked secret", detail: "Know that Git history remembers, and that the first fix is a new key." },
+    { title: "Tell encoding, hashing and signing apart", detail: "And know which one keeps a secret, and which one proves nothing was changed." },
   ],
-  concepts,
+  concepts: [...concepts, ...gaIdeas],
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

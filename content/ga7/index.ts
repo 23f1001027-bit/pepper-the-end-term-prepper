@@ -1,6 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
 import { gaQuestions } from "./ga-questions";
+import { gaPractice } from "./ga-practice";
 import { practice } from "./practice";
 import { lenses } from "./lens";
 
@@ -22,7 +23,7 @@ export const ga7: WeekContent = {
   ],
   concepts,
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

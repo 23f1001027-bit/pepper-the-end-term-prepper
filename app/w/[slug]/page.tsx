@@ -111,7 +111,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
                 <span className="path-n pixel">3</span>
                 <span className="path-body">
                   <strong>See what the GA adds</strong>
-                  <span className="muted">{ga.length} short ideas from the graded assignment · about {mins(ga)} min</span>
+                  <span className="muted">{ga.length} short ideas from the graded work · about {mins(ga)} min</span>
                 </span>
               </Link>
             </li>
@@ -167,7 +167,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
           <div className="paper-card-l">
             <span className="tag red">AI-GENERATED · NOT OFFICIAL</span>
             <h3 className="display" style={{ fontSize: "1.5rem", margin: "10px 0 6px" }}>Week {item.spineNumber} mock end-term</h3>
-            <p className="muted">{wc.practice.length} questions · {paperMarks} marks · warm-up, then exam-style · MCQ & MSQ · answers at the end</p>
+            <p className="muted">{wc.practice.length} questions · {paperMarks} marks · warm-up, exam-style{wc.practice.some((q) => q.section === "ga") && ", then the GA"} · MCQ & MSQ · answers at the end</p>
             <span className="btn">Start paper →</span>
           </div>
           <div className="paper-card-r" aria-hidden>

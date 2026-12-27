@@ -74,14 +74,16 @@ export function weekStats(week: WeekOutline, progress: ProgressMap) {
   const quizzes = week.concepts.flatMap((c) => c.quiz.filter((q) => !c.added || progress[K.quiz(w, q)]));
   const quizAnswered = quizzes.filter((q) => progress[K.quiz(w, q)]).length;
   const quizCorrect = quizzes.filter((q) => progress[K.quiz(w, q)]?.value?.correct).length;
-  const pqAnswered = week.pq.filter((p) => hasAnswer(progress[K.pq(w, p.id)]?.value?.answer)).length;
+  const answered = (p: { id: string }) => hasAnswer(progress[K.pq(w, p.id)]?.value?.answer);
+  const pq = week.pq.filter((p) => !p.added || answered(p));
+  const pqAnswered = pq.filter(answered).length;
   const paper = progress[K.paper(w)]?.value;
-  const total = concepts.length + quizzes.length + week.pq.length;
+  const total = concepts.length + quizzes.length + pq.length;
   const done = learnDone + quizAnswered + pqAnswered;
   return {
     learnDone, learnTotal: concepts.length,
     quizAnswered, quizCorrect, quizTotal: quizzes.length,
-    pqAnswered, pqTotal: week.pq.length,
+    pqAnswered, pqTotal: pq.length,
     paper, total,
     pct: total ? done / total : 0,
   };
@@ -117,7 +119,7 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
   const shared = Object.entries(notes).filter(([, n]) => n.isPublic).map(([scope]) => scope);
   const quizCorrect = Object.entries(progress).filter(([k, v]) => k.startsWith("quiz:") && v.value?.correct).length;
   const papers = Object.entries(progress).filter(([k, v]) => k.startsWith("paper:") && v.value?.submittedAt);
-  const bestPaper = Math.max(0, ...papers.map(([, v]) => (v.value.autoMax ? v.value.autoScore / v.value.autoMax : 0)));
+  const bestPaper = Math.max(0, ...papers.map(([, v]) => Math.max(v.value.best ?? 0, v.value.autoMax ? v.value.autoScore / v.value.autoMax : 0)));
   const days = new Set([...Object.values(progress), ...noteList].map((v) => v.updatedAt.slice(0, 10)));
   /** The week someone is closest to finishing, so the progress shown is the encouraging one. */
   const closest = (list: (w: WeekOutline) => boolean[]) => {
@@ -129,7 +131,7 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
     }
     return best;
   };
-  const learned = (w: WeekOutline) => w.concepts.map((c) => !!progress[K.learn(w.slug, c.id)]?.value?.done);
+  const learned = (w: WeekOutline) => w.concepts.filter((c) => !c.added).map((c) => !!progress[K.learn(w.slug, c.id)]?.value?.done);
   const bootcamp = weeks.filter((w) => w.slug === "ga0").flatMap(learned);
   const quizRun = closest((w) => w.concepts.filter((c) => !c.added).flatMap((c) => c.quiz).map((q) => !!progress[K.quiz(w.slug, q)]?.value?.correct));
   const reflected = closest((w) => w.ga.map((q) => !!progress[K.ga(w.slug, q.id)]?.value?.reviewed));
@@ -144,7 +146,7 @@ export function computeAchievements(progress: ProgressMap, notes: NoteMap, weeks
   add("start", "streak-3", "Three-Day Simmer", "Study on 3 different days.", "🔥", days.size, 3, "days");
   add("start", "carlos", "Carlos", "Find the site doggo and say hi. He’s hiding somewhere on the shelf page.", "🐶", !!progress[K.carlos]?.value?.found);
 
-  add("learn", "bootcamp-grad", "Bootcamp Graduate", "Mark every section of the Week 0 explainer as “got it”.", "🎓", bootcamp.filter(Boolean).length, bootcamp.length, "sections");
+  add("learn", "bootcamp-grad", "Bootcamp Graduate", "Mark every section of the Week 0 explainer as “got it”. The GA extras are optional.", "🎓", bootcamp.filter(Boolean).length, bootcamp.length, "sections");
   add("learn", "quiz-whiz", "Quiz Whiz", "Get 10 mini-quizzes right.", "⚡", quizCorrect, 10, "quizzes");
   add("learn", "flawless", "Flawless Run", "Get every mini-quiz in one week right.", "💎", quizRun.have, quizRun.need, "in your best week");
   add("learn", "completionist", "Completionist", "Mark every reflection question in one week as done.", "🗂️", reflected.have, reflected.need, "in your best week");

@@ -1,3 +1,4 @@
+import { HashSettle } from "@/components/HashSettle";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { CONTENT, SHELF, conceptSources, shelfItem } from "@/content/registry";
@@ -44,7 +45,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             <h2 className="display concept-title">{c.title}</h2>
             <p className="hand concept-kicker">{c.kicker}</p>
             <div className="row" style={{ gap: 8 }}>
-              <span className={`tag sm ${c.tier === "must" ? "red" : "outline"}`}>{c.tier === "must" ? "must know" : c.tier === "ga" ? "from the GA" : "good to know"}</span>
+              <span className={`tag sm ${c.tier === "must" ? "red" : "outline"}`}>{c.tier === "must" ? "must know" : c.tier === "ga" ? (c.ga?.every((r) => !r.startsWith("ga")) ? "from the projects" : "from the GA") : "good to know"}</span>
               <span className="tag sm outline">~{c.minutes} min</span>
             </div>
           </div>
@@ -87,11 +88,11 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
 
         {c.ga && (
           <p className="sources">
-            <span className="mono sources-label">In the GA</span>
+            <span className="mono sources-label">Shows up in</span>
             {c.ga.map((ref) => {
               const [w, id] = ref.split("/");
               const i = CONTENT[w].gaQuestions.findIndex((q) => q.id === id);
-              return <Link key={ref} href={`/reflections/${ref}`}>{w === slug ? "" : `Week ${shelfItem(w)?.spineNumber} `}Q{i + 1}: {CONTENT[w].gaQuestions[i].title}</Link>;
+              return <Link key={ref} href={`/reflections/${ref}`}>{w === slug ? "GA " : w === "roe" ? "ROE " : /^p/.test(w) ? `Project ${Number(shelfItem(w)?.spineNumber)} ` : `GA${w.slice(2)} `}Q{i + 1}: {CONTENT[w].gaQuestions[i].title}</Link>;
             })}
           </p>
         )}
@@ -111,6 +112,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
 
   return (
     <div className="wrap">
+      <HashSettle />
       <div className="page-head">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/shelf">Shelf</Link><span className="sep">/</span>
@@ -124,7 +126,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             Start with the <strong>must-knows</strong> (about {mins(must)} minutes). {ga.length > 0 ? "Then see what the GA adds, and skim the rest if you have time." : "The rest is a bonus for when you have time."}
           </p>
           <p className="faint" style={{ maxWidth: 680, fontSize: ".85rem" }}>
-            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. {ga.length > 0 && "Where the GA says what a question teaches, that note is retold here in simpler words. "}Not checked by the course team. Every idea links to its sources, so verify anything that matters.
+            Written by Claude, an AI, at Ana’s request, using the official lessons only as a map of topics. {["ga7", "ga8"].includes(slug) ? "Where the GA says what a question teaches, that note is retold here in simpler words. " : ga.length > 0 && "This week’s GA has no official list of what it teaches, so the ideas taken from it are Claude’s reading. "}Not checked by the course team. Every idea links to its sources, so verify anything that matters.
           </p>
           <SaveNudge what="progress" />
         </div>
@@ -138,8 +140,8 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
           {ga.length > 0 && (
             <>
               <div className="tier-head good">
-                <span className="tag yellow">FROM THE GA</span>
-                <span className="faint mono">{ga.length} ideas · ~{mins(ga)} min · what the graded assignment adds to the week</span>
+                <span className="tag yellow">FROM THE GA{ga.some((c) => c.ga?.some((r) => !r.startsWith("ga"))) && " & PROJECTS"}</span>
+                <span className="faint mono">{ga.length} ideas · ~{mins(ga)} min · what the graded work adds to the week</span>
               </div>
               {ga.map((c, i) => renderConcept(c, must.length + i))}
             </>

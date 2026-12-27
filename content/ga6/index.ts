@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaIdeas } from "./ga-ideas";
+import { gaPractice } from "./ga-practice";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
 import { lenses } from "./lens";
@@ -10,7 +12,7 @@ export const ga6: WeekContent = {
   slug: "ga6",
   intro: [
     "Week 6 moves from running **one** agent to running **many**: loops, sub-agents and whole teams. Your job shifts from doing the work to **briefing, coordinating and checking** it.",
-    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short extras, including five ideas from the graded assignment, the projects and the ROE.",
   ],
   outcomes: [
     { title: "Pick the right rung", detail: "Choose between a script, one agent, a loop, sub-agents or a team, and say why." },
@@ -18,10 +20,11 @@ export const ga6: WeekContent = {
     { title: "Explain agent loops", detail: "Fresh context each run, progress in files, tests as backpressure." },
     { title: "Spot overfitting", detail: "Why a self-improving loop needs a protected scorer and a hidden test set." },
     { title: "Coordinate many agents", detail: "Sub-agent handoffs, task boards with claims and leases, and shared memory you can trust." },
+    { title: "Leave work running, and use time well", detail: "Plan a job that runs overnight, count time once, and pick what to do first when you can't do it all." },
   ],
-  concepts,
+  concepts: [...concepts, ...gaIdeas],
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaIdeas } from "./ga-ideas";
+import { gaPractice } from "./ga-practice";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
 import { lenses } from "./lens";
@@ -10,7 +12,7 @@ export const ga3: WeekContent = {
   slug: "ga3",
   intro: [
     "Week 3 is about **working with LLMs as a developer**: writing prompts that work, getting clean JSON back, searching by meaning, keeping costs down, and building agents that can't be talked into mistakes.",
-    "Start with the five **must-know** ideas. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. The rest are short extras, including three ideas that the graded assignment adds.",
   ],
   outcomes: [
     { title: "Write a clear prompt", detail: "Give the task, context, format and an example, with pasted text wrapped in delimiters." },
@@ -18,10 +20,11 @@ export const ga3: WeekContent = {
     { title: "Search by meaning", detail: "Know what embeddings and cosine similarity do, and why one model must serve both sides." },
     { title: "Estimate and cut LLM costs", detail: "Count tokens, see why agents get expensive, and order prompts so caching helps." },
     { title: "Keep agents safe", detail: "Treat outside text as data, and enforce permissions and approvals in code." },
+    { title: "Decide when an agent may act", detail: "Match an approval to the exact action, and look for evidence before you fix anything." },
   ],
-  concepts,
+  concepts: [...concepts, ...gaIdeas],
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

@@ -1,4 +1,11 @@
 import { Safe } from "../SelfHeal";
+import { CssPickerVisual, GroupByVisual, GraphWalkVisual, PixelGrayVisual } from "./ga/w0";
+import { EncodeHashSignVisual, ApiExplorerVisual, PageRobotVisual } from "./ga/w1";
+import { StreamBytesVisual, ComposeNetVisual, MiddlewareOnionVisual } from "./ga/w2";
+import { ApprovalMatchVisual, DiagnoseVisual, MorphPointsVisual } from "./ga/w3";
+import { PairwiseVisual, SharedPotVisual, OneStoryVisual } from "./ga/w4";
+import { ModelOverlapVisual, BallTrackVisual, SafetyGateVisual, ForecastBandVisual, SplitPeopleVisual } from "./ga/w5";
+import { NightWatchVisual, SmallNumbersVisual, TenSecondsVisual, OverlapTimeVisual, TimeBoxVisual } from "./ga/w6";
 import { TerminalVisual } from "./Terminal";
 import { VenvVisual } from "./Venv";
 import { HttpVisual } from "./Http";
@@ -152,6 +159,33 @@ const MAP: Record<string, () => React.JSX.Element> = {
   "merkle-tree": MerkleTreeVisual,
   "guess-who": GuessWhoVisual,
   "shrink-model": ShrinkModelVisual,
+  // From the GAs and projects, Weeks 0 to 6
+  "css-picker": CssPickerVisual,
+  "group-by": GroupByVisual,
+  "graph-walk": GraphWalkVisual,
+  "pixel-gray": PixelGrayVisual,
+  "encode-hash-sign": EncodeHashSignVisual,
+  "api-explorer": ApiExplorerVisual,
+  "page-robot": PageRobotVisual,
+  "stream-bytes": StreamBytesVisual,
+  "compose-net": ComposeNetVisual,
+  "middleware-onion": MiddlewareOnionVisual,
+  "approval-match": ApprovalMatchVisual,
+  "diagnose": DiagnoseVisual,
+  "morph-points": MorphPointsVisual,
+  "pairwise": PairwiseVisual,
+  "shared-pot": SharedPotVisual,
+  "one-story": OneStoryVisual,
+  "model-overlap": ModelOverlapVisual,
+  "ball-track": BallTrackVisual,
+  "safety-gate": SafetyGateVisual,
+  "forecast-band": ForecastBandVisual,
+  "split-people": SplitPeopleVisual,
+  "night-watch": NightWatchVisual,
+  "small-numbers": SmallNumbersVisual,
+  "ten-seconds": TenSecondsVisual,
+  "overlap-time": OverlapTimeVisual,
+  "time-box": TimeBoxVisual,
 };
 
 export function Visual({ id }: { id: string }) {

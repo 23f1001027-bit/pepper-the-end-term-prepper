@@ -76,7 +76,7 @@ export function ToolContractVisual() {
         </>
       ) : (
         <>
-          <Toggle on={confirm} set={setConfirm}><Tip tip="A rule in your code: write tools that change or delete things only run after the user confirms the exact action.">cancel_order needs user confirmation (enforced in code)</Tip></Toggle>
+          <span className="vx-row"><Toggle on={confirm} set={setConfirm}>cancel_order needs user confirmation (enforced in code)</Toggle><Tip tip="A rule in your code: write tools that change or delete things only run after the user confirms the exact action.">what’s this?</Tip></span>
           <div className="vx-flow">
             <div className="vx-step on">model wants<small>cancel_order × 3</small></div>
             <span className="vx-arrow">→</span>

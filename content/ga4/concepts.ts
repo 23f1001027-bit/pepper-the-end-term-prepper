@@ -9,6 +9,7 @@ export const concepts: Concept[] = [
   // ─────────────────────────── MUST KNOW ───────────────────────────
   {
     id: "rag",
+    ga: ["ga5/rag-gauntlet"],
     title: "RAG: an open-book exam for the model",
     kicker: "look it up first, then answer",
     color: "teal",
@@ -324,6 +325,7 @@ export const concepts: Concept[] = [
   },
   {
     id: "rag-failures",
+    ga: ["ga5/rag-gauntlet"],
     title: "How RAG breaks in real life",
     kicker: "and the fix for each",
     color: "red",

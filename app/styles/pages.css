@@ -333,7 +333,7 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .timer { font-size: .8rem; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); }
 .timer.over { background: var(--red); color: #fff; }
 .timer.over .faint { color: #ffd8d8; }
-.tag.type-mcq { --c: var(--blue); color: #fff; } .tag.type-msq { --c: var(--pink); } .tag.section-warm-up { --c: var(--green); color: #fff; } .tag.section-exam { --c: var(--ink); color: var(--paper); }
+.tag.type-mcq { --c: var(--blue); color: #fff; } .tag.type-msq { --c: var(--pink); } .tag.section-warm-up { --c: var(--green); color: #fff; } .tag.section-exam { --c: var(--ink); color: var(--paper); } .tag.section-ga { --c: var(--yellow); color: #161513; }
 .qcard { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: clamp(18px, 3vw, 28px); box-shadow: 5px 5px 0 var(--hard); }
 .qtype-hint { font-size: .8rem; font-family: var(--f-sub); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1.5px dashed var(--line-2); }
 .qstem { font-size: 1.05rem; }

@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaIdeas } from "./ga-ideas";
+import { gaPractice } from "./ga-practice";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
 import { lenses } from "./lens";
@@ -10,7 +12,7 @@ export const ga2: WeekContent = {
   slug: "ga2",
   intro: [
     "Week 2 is about **putting your code on the internet**: a small API, the browser's rules for calling it, settings and secrets, containers, and how to tell whether it's healthy once it's live.",
-    "Start with the five **must-know** ideas. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. The rest are short extras, including three ideas that the graded assignment adds.",
   ],
   outcomes: [
     { title: "Read a small FastAPI app", detail: "Tell path, query and body apart, and what 404, 405 and 422 mean." },
@@ -18,10 +20,11 @@ export const ga2: WeekContent = {
     { title: "Keep settings and secrets out of code", detail: "Know which settings layer wins, and keep `.env` out of Git." },
     { title: "Build containers that rebuild fast", detail: "Order Dockerfile steps so a code change skips the slow install." },
     { title: "Tell logs, metrics and health checks apart", detail: "Know which one answers which question about a live app." },
+    { title: "Handle streams, containers and layers", detail: "Rebuild a reply from pieces, connect two containers, and put middleware in the right order." },
   ],
-  concepts,
+  concepts: [...concepts, ...gaIdeas],
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

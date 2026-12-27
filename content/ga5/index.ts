@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaIdeas } from "./ga-ideas";
+import { gaPractice } from "./ga-practice";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
 import { lenses } from "./lens";
@@ -10,7 +12,7 @@ export const ga5: WeekContent = {
   slug: "ga5",
   intro: [
     "Week 5 is about **AI agents**: LLMs that don't just answer, but take actions in a loop with tools. You'll see how they work, how they plug into tools, and, most importantly, how to keep them safe and reliable.",
-    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. Each has a picture you can poke. The rest are short extras, including five ideas from the graded assignment and the projects.",
   ],
   outcomes: [
     { title: "Explain the agent loop", detail: "Decide, act with a tool, observe, repeat, and stop at the right time." },
@@ -18,10 +20,11 @@ export const ga5: WeekContent = {
     { title: "Say what MCP is for", detail: "One standard way for AI apps to plug into tools, and the trust that requires." },
     { title: "Run agent code safely", detail: "Isolate it in a sandbox with no secrets, no network and tight limits." },
     { title: "Expect and contain failures", detail: "Know why errors compound, and the checks that keep agents on track." },
+    { title: "Trust a number for the right reasons", detail: "Give forecasts a range, test on people the model has never met, and don't mistake agreement for truth." },
   ],
-  concepts,
+  concepts: [...concepts, ...gaIdeas],
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

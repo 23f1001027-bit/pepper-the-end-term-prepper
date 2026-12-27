@@ -1,5 +1,7 @@
 import type { WeekContent } from "../types";
 import { concepts } from "./concepts";
+import { gaIdeas } from "./ga-ideas";
+import { gaPractice } from "./ga-practice";
 import { gaQuestions } from "./ga-questions";
 import { practice } from "./practice";
 import { lenses } from "./lens";
@@ -10,7 +12,7 @@ export const ga4: WeekContent = {
   slug: "ga4",
   intro: [
     "Week 4 is about **RAG**: getting an LLM to answer from *your* documents instead of guessing. You'll see how documents are cut up, searched, ranked, handed to the model and checked.",
-    "Start with the five **must-know** ideas. Each one has a picture you can poke. The rest are short, optional extras.",
+    "Start with the five **must-know** ideas. Each one has a picture you can poke. The rest are short extras, including three ideas from the graded assignment and the projects.",
   ],
   outcomes: [
     { title: "Explain RAG in one breath", detail: "Retrieve the right passages, put them in the prompt, answer only from them, with citations." },
@@ -18,10 +20,11 @@ export const ga4: WeekContent = {
     { title: "Combine keyword and meaning search", detail: "Know when BM25 beats embeddings, and how rank fusion merges them." },
     { title: "Use a reranker well", detail: "Fast first stage for recall, careful second stage for precision." },
     { title: "Measure a RAG system", detail: "Tell retrieval failures from answer failures using faithfulness, relevancy, precision and recall." },
+    { title: "Judge fairly and tell one clear story", detail: "Compare two at a time, and make a chart say one thing." },
   ],
-  concepts,
+  concepts: [...concepts, ...gaIdeas],
   gaQuestions,
-  practice,
+  practice: [...practice, ...gaPractice],
   lenses,
   links: [
     {

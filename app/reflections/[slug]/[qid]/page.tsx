@@ -31,6 +31,7 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
   const prev = wc.gaQuestions[idx - 1];
   const next = wc.gaQuestions[idx + 1];
   const total = wc.gaQuestions.length;
+  const ideas = Object.values(CONTENT).flatMap((w) => w.concepts.filter((c) => c.ga?.includes(`${slug}/${qid}`)).map((c) => ({ week: w.slug, id: c.id, title: c.title })));
 
   return (
     <div className="wrap narrow-wide">
@@ -70,6 +71,13 @@ export default async function GAQuestionPage({ params }: { params: Promise<{ slu
           />
 
           {wc.lenses?.[q.id] && <GALensBox lens={wc.lenses[q.id]} officialUrl={item.officialUrl} week={itemName(item)} slug={slug} />}
+
+          {ideas.length > 0 && (
+            <p className="sources gaq-ideas">
+              <span className="mono sources-label">Read up on it</span>
+              {ideas.map((c) => <Link key={c.week + c.id} href={`/w/${c.week}/learn#${c.id}`}>{c.title} (Week {Number(c.week.slice(2))})</Link>)}
+            </p>
+          )}
 
           <div className="gaq-actions">
             <MarkDone pkey={K.ga(slug, q.id)} field="reviewed" label="Mark as done" doneLabel="Done ✓" />
