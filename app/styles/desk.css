@@ -130,3 +130,15 @@
 }
 .notedock.notedock:has(.modal-backdrop) { z-index: 100; }
 @media print { .notedock { display: none; } }
+
+/* ---------- "Pick up where you left off?" ---------- */
+.pickup { position: fixed; left: 20px; bottom: 20px; z-index: 65; width: min(340px, calc(100vw - 24px)); padding: 18px 20px 16px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--yellow); animation: pickup .4s cubic-bezier(.2,1.1,.4,1); }
+@keyframes pickup { from { opacity: 0; transform: translateY(24px); } }
+.pickup p { margin: 0; }
+.pickup-ask { font-size: .86rem; color: var(--ink-2); }
+.pickup .pickup-title { margin: 4px 0 2px; font-size: 1.12rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.pickup-where { font-size: .72rem; color: var(--ink-2); }
+.pickup-btns { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+@media (max-width: 720px) { .pickup { left: 12px; right: 12px; bottom: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .pickup { animation: none; } }
+@media print { .pickup { display: none; } }

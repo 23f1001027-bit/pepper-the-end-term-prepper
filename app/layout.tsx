@@ -17,6 +17,7 @@ import { Footer } from "@/components/Footer";
 import { PepperProvider } from "@/components/PepperProvider";
 import { PageMotion, PepperCurtain } from "@/components/Motion";
 import { NamePrompt } from "@/components/NamePrompt";
+import { PickUp } from "@/components/PickUp";
 import { Tour } from "@/components/Tour";
 import { ReportButton } from "@/components/ReportIssue";
 import { Safe } from "@/components/SelfHeal";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageMotion>{children}</PageMotion>
           <Safe><Footer /></Safe>
           <Safe><ReportButton /></Safe>
+          <Safe><PickUp /></Safe>
           <Safe><Tour /></Safe>
           <Safe><NamePrompt /></Safe>
           <Safe><PepperCurtain /></Safe>

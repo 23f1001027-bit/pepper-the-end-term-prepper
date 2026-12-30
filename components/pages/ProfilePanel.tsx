@@ -6,6 +6,7 @@ import { usePepper } from "../PepperProvider";
 import { HeatMeter } from "../HomeStats";
 import { DownloadNotes, DownloadPdf, saveFile } from "../DownloadNotes";
 import { ReplayTour } from "../Tour";
+import { placeKey } from "@/lib/place";
 
 export function ProfilePanel({ email }: { email: string }) {
   const { user, forget, leave, saveNow, notes, progress } = usePepper();
@@ -34,6 +35,7 @@ export function ProfilePanel({ email }: { email: string }) {
     }
     localStorage.removeItem("pepper-bk");
     localStorage.removeItem("pepper-bk-seen");
+    if (user) localStorage.removeItem(placeKey(user.email));
     forget();
     await signOutAction();
     window.location.assign("/?deleted=1");
