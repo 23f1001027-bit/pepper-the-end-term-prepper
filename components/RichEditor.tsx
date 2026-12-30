@@ -27,6 +27,24 @@ const LineSpacing = Extension.create({
   },
 });
 
+/**
+ * What a real Backspace does. The editor's own shortcut only covers special cases (joining lines, leaving a list);
+ * deleting a letter is normally the browser's job, and a made-up key press never triggers that.
+ */
+function eraseBack(ed: Editor) {
+  ed.commands.focus();
+  const { empty, $from, from } = ed.state.selection;
+  if (!empty) return void ed.commands.deleteSelection();
+  const before = $from.nodeBefore;
+  if (!before || !$from.parent.isTextblock) return void ed.commands.keyboardShortcut("Backspace");
+  let size = before.nodeSize; // a line break or similar goes in one piece
+  if (before.isText) {
+    const last = [...new Intl.Segmenter().segment(before.text!)].pop()!.segment;
+    size = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(last) ? last.length : [...last].pop()!.length; // whole emoji, not half
+  }
+  ed.view.dispatch(ed.state.tr.delete(from - size, from).scrollIntoView());
+}
+
 const NAV_KEYS = ["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown", "Escape"];
 
 export type EditorOps = {
@@ -142,7 +160,7 @@ export function RichEditor({ initial, onChange, onBlur, placeholder, label, lock
       };
       return {
         insert: (t) => run((ed) => ed.chain().focus().insertContent(t).run()),
-        backspace: () => run((ed) => { ed.commands.focus(); ed.commands.keyboardShortcut("Backspace"); }),
+        backspace: () => run(eraseBack),
         enter: () => run((ed) => { ed.commands.focus(); ed.commands.keyboardShortcut("Enter"); }),
         tab: () =>
           run((ed) => {
