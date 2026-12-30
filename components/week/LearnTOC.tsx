@@ -1,23 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { usePepper } from "../PepperProvider";
+import { useCurrentSection } from "./useCurrentSection";
 import { K } from "@/lib/progress";
 
 export function LearnTOC({ week, concepts, splits }: { week: string; concepts: { id: string; title: string; color: string; added?: boolean }[]; splits: number[] }) {
   const { progress } = usePepper();
-  const [current, setCurrent] = useState(concepts[0]?.id);
-  useEffect(() => {
-    const els = concepts.map((c) => document.getElementById(c.id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (vis[0]) setCurrent(vis[0].target.id);
-      },
-      { rootMargin: "-20% 0px -65% 0px" },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [concepts]);
+  const ids = useMemo(() => concepts.map((c) => c.id), [concepts]);
+  const current = useCurrentSection(ids);
   const isDone = (c: { id: string }) => !!progress[K.learn(week, c.id)]?.value?.done;
   const counted = concepts.filter((c) => !c.added || isDone(c)); // same rule as weekStats
   const done = counted.filter(isDone).length;

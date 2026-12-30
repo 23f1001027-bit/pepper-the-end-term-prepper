@@ -7,7 +7,7 @@ import { Visual } from "@/components/visuals";
 import { MiniQuiz } from "@/components/week/MiniQuiz";
 import { MarkDone } from "@/components/week/MarkDone";
 import { LearnTOC } from "@/components/week/LearnTOC";
-import { NoteBox } from "@/components/NoteBox";
+import { NoteDock } from "@/components/week/NoteDock";
 import { Sources } from "@/components/Sources";
 import { SaveNudge } from "@/components/SaveNudge";
 import { K } from "@/lib/progress";
@@ -105,13 +105,12 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             {next ? `Next: ${next.title} ↓` : "On to the practice paper →"}
           </a>
         </div>
-        <NoteBox scope={`${slug}/learn/${c.id}`} title={`Notes · ${c.title}`} prompt="In your own words…" />
       </article>
     );
   };
 
   return (
-    <div className="wrap">
+    <div className="wrap learn-wrap">
       <HashSettle />
       <div className="page-head">
         <nav className="crumbs" aria-label="Breadcrumb">
@@ -164,6 +163,7 @@ export default async function Learn({ params }: { params: Promise<{ slug: string
             </div>
           </div>
         </div>
+        <NoteDock week={slug} concepts={ordered.map((c) => ({ id: c.id, title: c.title, color: c.color }))} />
       </div>
     </div>
   );

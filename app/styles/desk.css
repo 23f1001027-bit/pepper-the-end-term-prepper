@@ -91,3 +91,42 @@
 .archive-bar { display: none; background: #161513; color: #f2eee4; text-align: center; padding: 9px 16px; font-size: .9rem; line-height: 1.45; border-bottom: 2px solid var(--yellow); }
 .archive-bar strong { color: var(--yellow); }
 .archived .archive-bar { display: block; }
+
+/* ---------- Explainers: the notes panel that follows along ---------- */
+.notedock { z-index: 59; } /* under the report button until it's opened */
+.notedock.open { z-index: 61; }
+.notedock.kb .rich-edit { min-height: 64px; }
+
+.notedock-panel { background: var(--paper); border: 2px solid var(--ink); border-top: 6px solid var(--c); border-radius: 14px; overflow: auto; overscroll-behavior: contain; box-shadow: 4px 4px 0 var(--hard); }
+.notedock-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 8px 10px 6px 14px; background: var(--paper); font-size: .72rem; }
+.notedock-btn { font: inherit; font-weight: 600; padding: 5px 9px; border: 1.5px solid var(--line-2); border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+.notedock-btn:hover { border-color: var(--ink); } .notedock-btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.notedock .notebox { margin: 0; border: 0; border-radius: 0; background: none; padding: 2px 12px 12px; }
+.notedock .notebox::before { display: none; }
+.notedock .notebox-head { flex-direction: column; gap: 2px; }
+.notedock :is(.notebox-head, .rich-wrap, .notebox-foot, .tips, .notebox-guest-msg) { padding-left: 2px; }
+.notedock-pill { display: none; position: fixed; right: 196px; bottom: 16px; z-index: 59; align-items: center; gap: 8px; height: 42px; max-width: 320px; padding: 0 16px; border: 2px solid var(--ink); border-left: 8px solid var(--c); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: .86rem; font-weight: 600; box-shadow: 3px 3px 0 var(--hard); cursor: pointer; }
+.notedock-pill-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notedock-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+.notedock.shut .notedock-pill { display: inline-flex; }
+
+/* Beside the text. The on-screen keyboard needs more room than that, so with it on the panel floats instead. */
+@media (min-width: 1280px) {
+  .learn-wrap { --maxw: 1480px; }
+  .learn-layout:has(.notedock.open:not(.kb)) { grid-template-columns: 200px minmax(0, 1fr) 330px; gap: 28px; }
+  .notedock.open:not(.kb) { z-index: 1; position: sticky; top: calc(var(--bar) + 20px); }
+  .notedock.open:not(.kb) .notedock-panel { max-height: calc(100vh - var(--bar) - 100px); }
+  .notedock.kb.open .notedock-panel { position: fixed; right: 16px; bottom: 16px; z-index: 61; width: min(800px, calc(100vw - 32px)); max-height: calc(100vh - var(--bar) - 32px); }
+}
+@media (max-width: 1279px) {
+  .notedock.boot .notedock-panel { display: none; }
+  .notedock.boot .notedock-pill { display: inline-flex; }
+  .notedock.open .notedock-panel { position: fixed; right: 16px; bottom: calc(16px + var(--kb, 0px)); z-index: 61; width: min(440px, calc(100vw - 32px)); max-height: min(66vh, calc(100dvh - 120px - var(--kb, 0px))); }
+  .notedock.kb.open .notedock-panel { width: min(800px, calc(100vw - 32px)); max-height: min(82dvh, calc(100dvh - var(--bar) - 24px)); }
+}
+@media (max-width: 720px) {
+  .notedock-pill { right: 58px; bottom: 9px; height: 40px; max-width: calc(100vw - 72px); }
+  .notedock.open .notedock-panel, .notedock.kb.open .notedock-panel { right: 8px; bottom: calc(8px + var(--kb, 0px)); width: calc(100vw - 16px); }
+}
+.notedock.notedock:has(.modal-backdrop) { z-index: 100; }
+@media print { .notedock { display: none; } }
