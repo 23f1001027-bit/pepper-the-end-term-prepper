@@ -10,7 +10,12 @@ export const NOTE_WORDS_MAX = 500;
 export const NOTE_TEXT_MAX = 6000; // visible characters, for text without spaces
 export const NOTE_BODY_MAX = 80_000; // stored JSON
 
-export type Mark = { type: "bold" | "italic" | "underline" | "strike" | "code" | "highlight" };
+/** Highlighter colours, stored by name so they can look right on light, dark and printed pages. No name = butter. */
+export const HIGHLIGHTS = ["butter", "peach", "pink", "lilac", "sky", "mint"] as const;
+export type Hue = (typeof HIGHLIGHTS)[number];
+export const hueOf = (v: unknown): Hue => HIGHLIGHTS.find((h) => h === v) ?? "butter";
+
+export type Mark = { type: "bold" | "italic" | "underline" | "strike" | "code" | "highlight"; attrs?: { color: Hue } };
 export type Spacing = "tight" | "normal" | "loose";
 export type RNode =
   | { type: "doc"; content: RNode[] }
@@ -61,7 +66,11 @@ function clean(n: unknown, parent: string, budget: { nodes: number }, depth: num
       ? [...new Set(node.marks.map((m) => (m && typeof m === "object" ? (m as Record<string, unknown>).type : null)).filter((t): t is string => typeof t === "string" && MARKS.has(t)))]
       : [];
     const usable = parent === "codeBlock" ? [] : marks;
-    return usable.length ? { type: "text", text: node.text, marks: usable.map((t) => ({ type: t as Mark["type"] })) } : { type: "text", text: node.text };
+    const hl = usable.includes("highlight") && (node.marks as Record<string, unknown>[]).find((m) => m?.type === "highlight");
+    const hue = hueOf(hl && (hl.attrs as Record<string, unknown> | undefined)?.color);
+    return usable.length
+      ? { type: "text", text: node.text, marks: usable.map((t) => ({ type: t as Mark["type"], ...(t === "highlight" && hue !== "butter" ? { attrs: { color: hue } } : {}) })) }
+      : { type: "text", text: node.text };
   }
 
   if (!BLOCK_PARENTS[parent]?.has(type)) return null;

@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import Highlight from "@tiptap/extension-highlight";
 import { Placeholder } from "@tiptap/extensions";
 import { Extension } from "@tiptap/core";
-import { toDoc, type Spacing } from "@/lib/richnote";
+import { HIGHLIGHTS, hueOf, toDoc, type Hue, type Spacing } from "@/lib/richnote";
 
 /** Adds a line-spacing attribute (tight / normal / loose) to paragraphs and headings. */
 const LineSpacing = Extension.create({
@@ -24,6 +24,18 @@ const LineSpacing = Extension.create({
         },
       },
     ];
+  },
+});
+
+const HueHighlight = Highlight.extend({
+  addAttributes() {
+    return {
+      color: {
+        default: null,
+        parseHTML: (el) => { const h = hueOf(el.getAttribute("data-hl")); return h === "butter" ? null : h; },
+        renderHTML: (a) => ({ "data-hl": hueOf(a.color) }),
+      },
+    };
   },
 });
 
@@ -89,7 +101,7 @@ export function RichEditor({ initial, onChange, onBlur, placeholder, label, lock
       StarterKit.configure({ heading: { levels: [2, 3] }, link: false }),
       TaskList,
       TaskItem.configure({ nested: true }),
-      Highlight,
+      HueHighlight,
       LineSpacing,
       Placeholder.configure({ placeholder: () => placeholderRef.current }),
     ],
@@ -201,6 +213,54 @@ function B({ on, label, tip, onClick, disabled, children }: { on?: boolean; labe
   );
 }
 
+const HUE_KEY = "pepper-highlighter";
+
+/** "H" highlights with the colour used last; the arrow next to it opens the other colours. */
+function HighlightButton({ editor, on, hue }: { editor: Editor; on: boolean; hue: Hue }) {
+  const [pen, setPen] = useState<Hue>("butter");
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => { try { setPen(hueOf(localStorage.getItem(HUE_KEY))); } catch { /* blocked */ } }, []);
+  const place = () => {
+    const r = box.current!.getBoundingClientRect();
+    return { left: Math.max(8, Math.min(r.left, innerWidth - 246)), top: r.bottom + 6 };
+  };
+  const isOpen = !!at;
+  useEffect(() => {
+    if (!isOpen) return;
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setAt(null); };
+    const follow = () => setAt(place());
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setAt(null); box.current?.querySelector<HTMLElement>(".rb-more")?.focus(); } };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    window.addEventListener("scroll", follow, true); // the menu is pinned to the screen: keep it by its button
+    window.addEventListener("resize", follow);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+      window.removeEventListener("scroll", follow, true);
+      window.removeEventListener("resize", follow);
+    };
+  }, [isOpen]);
+  const paint = (h: Hue) => editor.chain().focus(undefined, { scrollIntoView: false }).setMark("highlight", { color: h === "butter" ? null : h }).run();
+  const clear = () => editor.chain().focus(undefined, { scrollIntoView: false }).unsetHighlight().run();
+  return (
+    <span className="rb-hlbox" ref={box}>
+      <B on={on} label="Highlight" tip={`Highlight in ${pen}`} onClick={() => (on ? clear() : paint(pen))}><span className="rb-hl" data-hl={pen}>H</span></B>
+      <button type="button" className="rb rb-more" aria-label="Highlight colours" aria-expanded={!!at} title="Highlight colours" onMouseDown={(e) => e.preventDefault()} onClick={() => setAt(at ? null : place())}>▾</button>
+      {at && (
+        <span className="rb-hues" role="group" aria-label="Highlight colours" style={at}>
+          {HIGHLIGHTS.map((h) => (
+            <button key={h} type="button" className="rb-hue" data-hl={h} title={h[0].toUpperCase() + h.slice(1)} aria-label={h} aria-pressed={on && hue === h} onMouseDown={(e) => e.preventDefault()}
+              onClick={() => { setPen(h); try { localStorage.setItem(HUE_KEY, h); } catch { /* blocked */ } paint(h); setAt(null); }}>{on && hue === h ? "✓" : ""}</button>
+          ))}
+          <button type="button" className="rb-hue none" title="No highlight" aria-label="No highlight" disabled={!on} onMouseDown={(e) => e.preventDefault()} onClick={() => { clear(); setAt(null); }}>✕</button>
+        </span>
+      )}
+    </span>
+  );
+}
+
 function Toolbar({ editor }: { editor: Editor | null }) {
   const s = useEditorState({
     editor,
@@ -212,6 +272,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
             underline: ed.isActive("underline"),
             strike: ed.isActive("strike"),
             highlight: ed.isActive("highlight"),
+            hue: hueOf(ed.getAttributes("highlight").color),
             code: ed.isActive("code"),
             bullet: ed.isActive("bulletList"),
             ordered: ed.isActive("orderedList"),
@@ -260,7 +321,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
         <B on={s.italic} label="Italic" tip="Italic (Ctrl+I)" onClick={() => c().toggleItalic().run()}><i>I</i></B>
         <B on={s.underline} label="Underline" tip="Underline (Ctrl+U)" onClick={() => c().toggleUnderline().run()}><u>U</u></B>
         <B on={s.strike} label="Strikethrough" tip="Strikethrough (Ctrl+Shift+S)" onClick={() => c().toggleStrike().run()}><s>S</s></B>
-        <B on={s.highlight} label="Highlight" tip="Highlight (Ctrl+Shift+H)" onClick={() => c().toggleHighlight().run()}><span className="rb-hl">H</span></B>
+        <HighlightButton editor={editor} on={s.highlight} hue={s.hue} />
         <B on={s.code} label="Inline code" tip="Inline code, for commands like git push (Ctrl+E)" onClick={() => c().toggleCode().run()}><span className="mono">{"<>"}</span></B>
       </div>
       <div className="rb-group">

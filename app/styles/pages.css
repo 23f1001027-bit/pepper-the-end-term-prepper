@@ -560,8 +560,18 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .rb:disabled { opacity: .35; cursor: default; }
 .rb:focus-visible, .rb-select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .rb-select { height: 30px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-size: .76rem; padding: 0 4px; cursor: pointer; }
-.rb-hl { background: var(--yellow); color: #161513; padding: 0 4px; border-radius: 3px; font-weight: 700; }
+.rb-hl { background: var(--hl); color: var(--ink); padding: 0 4px; border-radius: 3px; font-weight: 700; }
+[data-hl] { --hl: #fbeeb4; } [data-hl="peach"] { --hl: #fddcc0; } [data-hl="pink"] { --hl: #fbd3e4; } [data-hl="lilac"] { --hl: #e2dbfb; } [data-hl="sky"] { --hl: #cfe4fb; } [data-hl="mint"] { --hl: #cdeed9; }
+:root[data-theme="dark"] { & [data-hl] { --hl: #5a4e1c; } & [data-hl="peach"] { --hl: #6b4025; } & [data-hl="pink"] { --hl: #6b2f4c; } & [data-hl="lilac"] { --hl: #493f80; } & [data-hl="sky"] { --hl: #274d78; } & [data-hl="mint"] { --hl: #235a3d; } }
+.rb-hlbox { display: inline-flex; }
+.rb-more { min-width: 20px; padding: 0 3px; font-size: .7rem; }
+.rb-hues { position: fixed; z-index: 120; display: flex; gap: 6px; padding: 8px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--paper); box-shadow: 3px 3px 0 var(--hard); }
+.rb-hue { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 1.5px solid var(--line-2); border-radius: 50%; background: var(--hl); color: var(--ink); font: inherit; font-size: .76rem; line-height: 1; cursor: pointer; }
+.rb-hue:hover, .rb-hue[aria-pressed="true"] { border-color: var(--ink); }
+.rb-hue:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rb-hue.none { background: none; } .rb-hue:disabled { opacity: .35; cursor: default; }
 .rich-edit { min-height: 128px; outline: none; padding: 10px 6px 6px; font-family: var(--f-body); font-size: 1rem; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.rich-edit ::selection, .rich-edit::selection { background: color-mix(in srgb, var(--blue) 26%, transparent); color: var(--ink); } /* see-through, so highlights show under it */
 .rich-edit:focus { background: color-mix(in srgb, var(--yellow) 5%, transparent); }
 .rich-edit p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--ink-3); pointer-events: none; }
 .rich-wrap.is-locked .rich-edit { caret-color: var(--red); background: color-mix(in srgb, var(--red) 4%, transparent); }
@@ -585,7 +595,7 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .rich-note code { font-family: var(--f-mono); font-size: .72em; background: var(--cream); border: 1px solid var(--line-2); border-radius: 4px; padding: .05em .35em; }
 .rich-note pre { background: #161513; color: #f2eee4; border-radius: 8px; padding: 10px 12px; margin: .3em 0 .5em; overflow-x: auto; font-family: var(--f-mono); font-size: .8rem; line-height: 1.5; white-space: pre; }
 .rich-note pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
-.rich-note mark { background: color-mix(in srgb, var(--yellow) 70%, transparent); color: inherit; padding: 0 .12em; border-radius: 2px; }
+.rich-note mark { background: var(--hl); color: inherit; padding: 0 .12em; border-radius: 2px; }
 .rich-note hr { border: 0; border-top: 2px dashed var(--line-2); margin: .7em 0; }
 .tip .rich-note, .board-tip .rich-note { font-size: .92rem; }
 .tip { white-space: normal; }

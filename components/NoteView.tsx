@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { toDoc, type RNode } from "@/lib/richnote";
+import { hueOf, toDoc, type RNode } from "@/lib/richnote";
 
 /** Renders a stored note as React elements. Only the allow-listed node types exist, so nothing here can inject HTML. */
 function renderNode(n: RNode, key: number): ReactNode {
@@ -12,7 +12,7 @@ function renderNode(n: RNode, key: number): ReactNode {
         else if (m.type === "underline") el = <u>{el}</u>;
         else if (m.type === "strike") el = <s>{el}</s>;
         else if (m.type === "code") el = <code>{el}</code>;
-        else if (m.type === "highlight") el = <mark>{el}</mark>;
+        else if (m.type === "highlight") el = <mark data-hl={hueOf(m.attrs?.color)}>{el}</mark>;
       }
       return <span key={key}>{el}</span>;
     }

@@ -1,6 +1,6 @@
 import type { TDocumentDefinitions, Content } from "./pdfmake";
 import { GLYPHS } from "./pdfglyphs";
-import { noteText, toDoc, type RNode } from "./richnote";
+import { hueOf, noteText, toDoc, type Hue, type RNode } from "./richnote";
 
 /**
  * Lays notes out as an A4 document for printing. This file only describes the document, so the same code makes a
@@ -49,6 +49,7 @@ export function pieces(text: string, first: Family): { text: string; font: Famil
 }
 
 const INK = "#1d1a16", SOFT = "#6a6254", LINE = "#d9d1bf", RED = "#c4161f", YELLOW = "#ffe27a", PALE = "#f5f1e6";
+const HL: Record<Hue, string> = { butter: "#fbeeb4", peach: "#fddcc0", pink: "#fbd3e4", lilac: "#e2dbfb", sky: "#cfe4fb", mint: "#cdeed9" };
 const SMALL = 1100; // a heading and a first paragraph shorter than this always stay together on a page
 
 const run = (text: string, font: Family, style: object = {}) =>
@@ -63,7 +64,7 @@ function inline(nodes: RNode[] = []) {
     const deco = [m.has("underline") && "underline", m.has("strike") && "lineThrough"].filter(Boolean);
     const style = {
       ...(m.has("bold") && { bold: true }), ...(m.has("italic") && { italics: true }), ...(deco.length && { decoration: deco }),
-      ...(m.has("highlight") && { background: YELLOW }), ...(m.has("code") && { background: "#ece6d8", fontSize: 9 }),
+      ...(m.has("highlight") && { background: HL[hueOf(n.marks?.find((x) => x.type === "highlight")?.attrs?.color)] }), ...(m.has("code") && { background: "#ece6d8", fontSize: 9 }),
     };
     out.push(...run(n.text, m.has("code") ? "Code" : "Text", style));
   }
