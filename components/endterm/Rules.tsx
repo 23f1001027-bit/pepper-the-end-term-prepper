@@ -26,8 +26,8 @@ export function Rules({ mode, qs, minutes }: { mode: Mode; qs: ETItem[]; minutes
             <li>Finish whenever you like to see your score and breakdown.</li>
           </>
         )}
-        {written && <li><strong>Written</strong>: a plain text box with a word limit. When a question asks for letters, type just the letters. You mark the open answers yourself at the end, with help.</li>}
-        {choice && <li><strong>MCQ</strong>: one option is correct. <strong>MSQ</strong>: one or more are, and you get marks only for the exact set.</li>}
+        {written && <li><strong>Written</strong>: a plain text box with a word limit. When a question asks for letters, type just the letters: partly right lists earn part of the marks. You mark the open answers yourself at the end, with help.</li>}
+        {choice && <li><strong>MCQ</strong>: one option is correct. <strong>MSQ</strong>: one or more are. Each right pick earns a share of the marks, but one wrong pick means zero.</li>}
         <li>No negative marking here. For the real exam, go by the official instructions.</li>
         <li>{bk.on ? <><strong>Broken keyboard is on:</strong> shortcuts are off, and you can type only with the on-screen keyboard.</> : <>{written && !choice ? "Shortcuts, outside the text box: " : "Shortcuts: "}{choice && <><kbd>A</kbd>–<kbd>E</kbd> pick, </>}<kbd>→</kbd> save & next, <kbd>←</kbd> previous, <kbd>M</kbd> mark & next.</>}</li>
       </ol>

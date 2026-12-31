@@ -34,5 +34,5 @@ const make = (type: "mcq" | "msq") => ({ at, opts, marks, ...q }: Q): ETQuestion
 };
 /** One right answer. */
 export const mcq = make("mcq");
-/** One or more right answers; marks only for the exact set. */
+/** One or more right answers; partial marks if nothing wrong is picked. */
 export const msq = make("msq");

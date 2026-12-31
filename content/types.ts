@@ -97,7 +97,7 @@ type PQBase = {
 };
 /** One correct option. */
 export type MCQ = PQBase & { type: "mcq"; answer: [string] };
-/** One or more correct options; marks only for the exact set. */
+/** One or more correct options; partial marks if nothing wrong is picked. */
 export type MSQ = PQBase & { type: "msq"; answer: string[] };
 export type PracticeQuestion = MCQ | MSQ;
 

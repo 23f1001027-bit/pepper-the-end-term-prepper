@@ -70,7 +70,7 @@ export default async function PracticeHome({ params }: { params: Promise<{ slug:
             <h3 className="boxed-title">How it works</h3>
             <ol className="steps-list">
               <li>One question per page. Use the palette to jump around, and ☆ mark anything you want to come back to.</li>
-              <li><strong>MCQ</strong>: pick one. <strong>MSQ</strong>: pick every right option — marks only for the exact set.</li>
+              <li><strong>MCQ</strong>: pick one. <strong>MSQ</strong>: pick every right option. Each one earns a share of the marks, but one wrong pick means zero.</li>
               <li>Submit when you’re done to see your score, a short explanation for each answer and its sources. If you’re signed in, answers save as you go.</li>
               <li>The timer is only a guide. Going slower is completely fine.</li>
             </ol>

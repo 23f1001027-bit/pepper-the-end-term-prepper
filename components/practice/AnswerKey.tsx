@@ -6,12 +6,13 @@ import { Rich, RichP } from "../Rich";
 import type { PracticeQuestion, Source } from "@/content/types";
 import { Sources } from "../Sources";
 import { SaveNudge } from "../SaveNudge";
-import { scorePaper, verdict, type Verdict } from "@/lib/scoring";
+import { earned, scorePaper, tidy, verdict, type Verdict } from "@/lib/scoring";
 import { PaperControls, usePaper } from "./PaperControls";
 import { SECTION_LABEL, TYPE_LABEL } from "./paper";
 
 const V: Record<Verdict, { label: string; cls: string }> = {
   correct: { label: "Correct", cls: "green" },
+  partial: { label: "Partly right", cls: "yellow" },
   wrong: { label: "Wrong", cls: "red" },
   unanswered: { label: "Not answered", cls: "outline" },
 };
@@ -48,7 +49,7 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
     const t = SECTION_LABEL[q.section];
     const e = sections.get(t) ?? { got: 0, max: 0 };
     e.max += q.marks;
-    if (verdict(q, answers[q.id]) === "correct") e.got += q.marks;
+    e.got = tidy(e.got + earned(q, answers[q.id]));
     sections.set(t, e);
   }
 
@@ -67,6 +68,7 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
           </div>
           <div className="score-parts">
             <div><span className="pixel">{s.correctCount}</span><span>correct</span></div>
+            {s.partialCount > 0 && <div><span className="pixel">{s.partialCount}</span><span>partly</span></div>}
             <div><span className="pixel">{s.wrongCount}</span><span>wrong</span></div>
             <div><span className="pixel">{s.unanswered}</span><span>skipped</span></div>
           </div>
@@ -84,7 +86,7 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
             <PaperControls slug={slug} questions={all} onAnswers />
           </div>
           <p className="faint" style={{ fontSize: ".82rem", marginTop: 10 }}>
-            No negative marking here (I don’t know this term’s rule). MSQs count only when your set of options is exactly right.
+            No negative marking here (I don’t know this term’s rule). In an MSQ, each right option earns a share of the marks, but one wrong pick means zero. The real exam may do it differently.
           </p>
         </div>
       ) : (
@@ -107,7 +109,7 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
                 <span className={`tag section-${q.section}`}>{SECTION_LABEL[q.section]}</span>
                 <span className={`tag type-${q.type}`}>{TYPE_LABEL[q.type].short}</span>
                 <span className="tag outline">{q.marks} mk</span>
-                {submitted && <span className={`tag ${V[v].cls}`} style={{ marginLeft: "auto" }}>{V[v].label}</span>}
+                {submitted && <span className={`tag ${V[v].cls}`} style={{ marginLeft: "auto" }}>{V[v].label}{v === "partial" && ` · ${earned(q, a)}/${q.marks}`}</span>}
               </div>
               <div className="ans-stem"><RichP items={q.stem} /></div>
               <ul className="ans-opts">

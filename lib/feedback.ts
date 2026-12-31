@@ -1,4 +1,5 @@
 import { isLow, isPriority } from "@/content/endterm/tasks";
+import { credit } from "@/lib/scoring";
 import type { ETWritten, PromptCase } from "@/content/endterm/types";
 
 /**
@@ -32,12 +33,13 @@ export function lettersIn(t: string): string[] {
   const caps = find(x);
   return uniq(caps.length ? caps : find(x.toUpperCase())).sort();
 }
-export const lettersRight = (q: ETWritten, t: string) => lettersIn(t).join() === [...(q.answer ?? [])].sort().join();
+/** Marks for a "list the letters" answer. Only the trace questions say how many letters to list. */
+export const lettersMarks = (q: ETWritten, t: string) => credit(q.marks, q.answer ?? [], lettersIn(t), q.kind === "trace");
 
 /** What a written answer earned: letters mark themselves, the rest is what the student gave themselves. */
 export function writtenMarks(q: ETWritten, text: string, own?: (number | null)[]): number | null {
   if (!text.trim()) return 0;
-  if (q.answer) return lettersRight(q, text) ? q.marks : 0;
+  if (q.answer) return lettersMarks(q, text);
   if (!own || own.length !== q.points!.length || own.some((x) => x === null || x === undefined)) return null;
   return q.points!.reduce((s, p, i) => s + Math.min(p.m, Math.max(0, own[i] ?? 0)), 0);
 }

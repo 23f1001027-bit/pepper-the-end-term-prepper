@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Rich } from "../Rich";
 import { Sources } from "../Sources";
 import type { ETWritten } from "@/content/endterm/types";
-import { checkReply, fillPrompt, lettersRight, review, type Note } from "@/lib/feedback";
+import { checkReply, fillPrompt, lettersIn, lettersMarks, review, type Note } from "@/lib/feedback";
 import { SendToAI } from "./AskAI";
 import { Blocks } from "./Blocks";
 
@@ -48,10 +48,11 @@ export function Feedback({ q, text, own, onOwn }: { q: ETWritten; text: string; 
   const fb = useMemo(() => review(q, text), [q, text]);
   const empty = !text.trim();
   if (q.answer) {
-    const ok = lettersRight(q, text);
+    const got = lettersMarks(q, text), ok = got === q.marks, mine = lettersIn(text);
+    const off = mine.filter((x) => !q.answer!.includes(x)), left = q.answer.filter((x) => !mine.includes(x));
     return (
       <div className={`wr-fb ${ok ? "right" : ""}`}>
-        <p className="wr-fb-top" role="status"><strong>{ok ? `Right! +${q.marks}` : `The answer is ${q.answer.join(", ")}.`}</strong> <span className="faint">You get the marks here only for exactly these letters.</span></p>
+        <p className="wr-fb-top" role="status"><strong>{ok ? `Right! +${q.marks}` : `${got ? `Partly right: +${got} of ${q.marks}. ` : ""}The answer is ${q.answer.join(", ")}.`}</strong>{!ok && mine.length > 0 && <> {left.length > 0 && `You left out ${left.join(", ")}. `}{off.length > 0 && `${off.join(", ")} ${off.length > 1 ? "don’t" : "doesn’t"} belong. `}</>} <span className="faint">{q.kind === "trace" ? "Each right letter earns a share, and a wrong one cancels a right one." : "Each right letter earns a share, but one wrong letter means zero."}</span></p>
         <ul className="wr-opts">
           {q.options!.map((o) => { const y = q.answer!.includes(o.id); return <li key={o.id} className={y ? "right" : ""}><b>{o.id}</b><div><p><Rich text={o.text} /></p><p className="wr-why"><strong>{y ? "✓ Holds up." : "✗ Doesn’t."}</strong> <Rich text={o.why} /></p></div></li>; })}
         </ul>

@@ -20,7 +20,7 @@ export function usePaper(slug: string, questions: PracticeQuestion[]) {
     const s = scorePaper(mine, answers);
     const share = (got = 0, max = 0) => (max ? got / max : 0);
     const best = Math.max(paper.best ?? 0, share(paper.autoScore, paper.autoMax), share(s.autoScore, s.autoMax));
-    await setProgress(K.paper(slug), { ...paper, submittedAt: new Date().toISOString(), autoScore: s.autoScore, autoMax: s.autoMax, correctCount: s.correctCount, best, counted: mine.filter((q) => q.section === "ga").map((q) => q.id) });
+    await setProgress(K.paper(slug), { ...paper, submittedAt: new Date().toISOString(), autoScore: s.autoScore, autoMax: s.autoMax, correctCount: s.correctCount, best, partial: true, counted: mine.filter((q) => q.section === "ga").map((q) => q.id) });
   };
   const reset = async () => {
     await clearProgress({ prefix: `pq:${slug}:` });

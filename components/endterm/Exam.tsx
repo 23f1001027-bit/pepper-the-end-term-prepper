@@ -8,8 +8,8 @@ import { SaveNudge } from "../SaveNudge";
 import { Sources } from "../Sources";
 import { useBrokenKeyboard } from "../practice/BrokenKeyboard";
 import { hasAnswer } from "@/lib/progress";
-import { lettersRight } from "@/lib/feedback";
-import { verdict } from "@/lib/scoring";
+import { lettersMarks } from "@/lib/feedback";
+import { earned, verdict } from "@/lib/scoring";
 import { MINUTES } from "@/content/endterm/meta";
 import { TASKS } from "@/content/endterm/tasks";
 import type { ETItem, ETPaper } from "@/content/endterm/types";
@@ -182,10 +182,10 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
   const locked = revealed && !!(cq || wq?.answer); // open answers can always be improved
   const firstWritten = qs.findIndex(isWritten);
   const cell = (x: ETItem, n: number) => {
-    const res = cur.checked.includes(x.id) ? (isWritten(x) ? (x.answer && answers.read(x.id).t ? (lettersRight(x, answers.read(x.id).t) ? "correct" : "wrong") : null) : verdict(x, cur.a[x.id])) : null;
+    const res = cur.checked.includes(x.id) ? (isWritten(x) ? (x.answer && answers.read(x.id).t ? ((m) => (m === x.marks ? "correct" : m ? "partial" : "wrong"))(lettersMarks(x, answers.read(x.id).t)) : null) : verdict(x, cur.a[x.id])) : null;
     return (
       <button key={x.id} type="button" className={`cell ${states[n]} ${n === i ? "cur" : ""}`} aria-current={n === i || undefined} aria-label={`Question ${n + 1}, ${CELL_LABEL[states[n]].toLowerCase()}`} onClick={() => jump(n)}>
-        {n + 1}{res && <em aria-hidden>{res === "correct" ? "✓" : "✗"}</em>}
+        {n + 1}{res && <em aria-hidden>{res === "correct" ? "✓" : res === "partial" ? "½" : "✗"}</em>}
       </button>
     );
   };
@@ -229,7 +229,7 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
                 </details>
                 <div className="xm-stem"><RichP items={cq.stem} /></div>
                 {cq.code && <pre className="xm-code"><code>{cq.code}</code></pre>}
-                <p className="xm-hint">{q.type === "mcq" ? "Select one option" : "Select every correct option. Marks only for the exact set."}</p>
+                <p className="xm-hint">{q.type === "mcq" ? "Select one option" : "Select every correct option. Partial marks if you miss some, zero if you pick a wrong one."}</p>
                 <div className="xm-opts" role={q.type === "mcq" ? "radiogroup" : "group"} aria-label="Options">
                   {cq.options.map((o) => {
                     const on = pick.includes(o.id), right = cq.answer.includes(o.id);
@@ -245,7 +245,7 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
                 </div>
                 {revealed && (
                   <div className={`xm-reveal ${v}`} role="status">
-                    <strong>{v === "correct" ? `Right! +${q.marks}` : v === "wrong" ? `Not quite. The answer is ${cq.answer.join(", ")}.` : `The answer is ${cq.answer.join(", ")}.`}</strong>
+                    <strong>{v === "correct" ? `Right! +${q.marks}` : v === "partial" ? `Partly right: +${earned(cq, cur.a[q.id])} of ${q.marks}. The answer is ${cq.answer.join(", ")}.` : v === "wrong" ? `Not quite. The answer is ${cq.answer.join(", ")}.` : `The answer is ${cq.answer.join(", ")}.`}</strong>
                     <p><Rich text={q.takeaway} /></p>
                     <Sources items={q.sources} />
                   </div>

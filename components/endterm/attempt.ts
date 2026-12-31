@@ -3,7 +3,7 @@ import { useCallback, useRef } from "react";
 import { usePepper } from "../PepperProvider";
 import { K, hasAnswer } from "@/lib/progress";
 import { writtenMarks } from "@/lib/feedback";
-import { scorePaper } from "@/lib/scoring";
+import { scorePaper, tidy } from "@/lib/scoring";
 import { MINUTES, WRITTEN_MINUTES } from "@/content/endterm/meta";
 import type { ETItem, ETPaper, ETQuestion, ETWritten } from "@/content/endterm/types";
 
@@ -15,6 +15,8 @@ export type Attempt = {
   part?: Part;
   /** Time limit in seconds, if it isn't the MCQ part's. */
   limit?: number;
+  /** Scored with partial marks. Results from before that are brought up to date (lib/rescore.ts). */
+  partial?: boolean;
   /** Marks for the written questions, so far. */
   w?: number;
   startedAt: string;
@@ -79,10 +81,10 @@ export function useAttempt(key: string, qs: ETItem[]) {
     put({ ...latest.current, cur: { ...c, ...fn(c) } });
   }, [put]);
   /** Marks for the written questions. `fresh` = an answer that was saved just now, so it may not be in `progress` yet. */
-  const written = useCallback((fresh: Record<string, WrittenValue> = {}) => qs.filter(isWritten).reduce((s, q) => {
+  const written = useCallback((fresh: Record<string, WrittenValue> = {}) => tidy(qs.filter(isWritten).reduce((s, q) => {
     const v = fresh[q.id] ?? (all.current[K.wa(q.id)]?.value as WrittenValue | undefined);
     return s + (writtenMarks(q, v?.t ?? "", v?.m) ?? (v?.m ?? []).reduce<number>((x, m) => x + (m ?? 0), 0));
-  }, 0), [qs]);
+  }, 0)), [qs]);
 
   const start = useCallback((mode: Mode, items: ETItem[], part: Part, minutes: number) => {
     put({ ...latest.current, cur: { mode, part, ...(minutes * 60 === LIMIT_S ? {} : { limit: minutes * 60 }), startedAt: new Date().toISOString(), at: 0, a: {}, seen: [items[0].id], mark: [], checked: [], t: {}, away: 0 } });
@@ -95,7 +97,7 @@ export function useAttempt(key: string, qs: ETItem[]) {
     const spent = Object.values(cur.t).reduce((x, y) => x + y, 0);
     const used = cur.mode === "exam" ? limitOf(cur) - secondsLeft(cur) : spent;
     const at = new Date().toISOString();
-    const next: PaperValue = { ...v, cur: { ...cur, submittedAt: at, used } };
+    const next: PaperValue = { ...v, cur: { ...cur, submittedAt: at, used, partial: true } };
     const choice = qs.filter(isChoice);
     if (choice.length) {
       const s = scorePaper(choice, cur.a);
@@ -111,7 +113,7 @@ export function useAttempt(key: string, qs: ETItem[]) {
   /** Someone changed the marks they gave themselves. */
   const remark = useCallback((fresh: Record<string, WrittenValue>) => {
     const v = latest.current;
-    if (v.cur?.submittedAt) put({ ...v, cur: { ...v.cur, w: written(fresh) } });
+    if (v.cur?.submittedAt) put({ ...v, cur: { ...v.cur, w: written(fresh), partial: true } });
   }, [put, written]);
 
   const reset = useCallback(() => {

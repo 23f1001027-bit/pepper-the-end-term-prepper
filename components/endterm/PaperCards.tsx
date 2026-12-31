@@ -16,7 +16,7 @@ export function PaperCards({ papers, mini = false }: { papers: CardInfo[]; mini?
         const state = cur && !cur.submittedAt ? `In progress · ${cur.mode === "exam" ? "clock running" : "practice"}` : cur ? "Finished" : best || wbest !== null ? "Taken before" : "Not started";
         return (
           <li key={p.slug}>
-            <Link href={`/${mini ? "written" : "end-term"}/${p.slug}`} className={`et-card ${p.color}`}>
+            <Link href={`/${mini ? "prompt-kitchen" : "end-term"}/${p.slug}`} className={`et-card ${p.color}`}>
               <span className="et-tape" aria-hidden />
               <span className="et-card-n">{mini ? "Mini paper" : "Paper"} {p.n}</span>
               <strong className="serif">{p.title}</strong>

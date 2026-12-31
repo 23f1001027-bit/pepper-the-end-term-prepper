@@ -8,7 +8,7 @@ import { Sources } from "../Sources";
 import { OUTLINE } from "@/content/outline.gen";
 import { shelfItem } from "@/content/shelf";
 import { writtenMarks } from "@/lib/feedback";
-import { scorePaper, verdict } from "@/lib/scoring";
+import { earned as earnedFor, scorePaper, tidy, verdict } from "@/lib/scoring";
 import { TASKS } from "@/content/endterm/tasks";
 import type { ETItem, ETPaper, ETQuestion } from "@/content/endterm/types";
 import { AskAI } from "../written/AskAI";
@@ -19,9 +19,9 @@ import { isChoice, isWritten, marksOf, mmss, writtenBest, type Attempt, type Pap
 import { AIDisclaimer, WrittenDisclaimer } from "./Disclaimer";
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []);
-const FILTERS = [["all", "All"], ["wrong", "Wrong"], ["unanswered", "Skipped"], ["marked", "Marked"], ["correct", "Correct"]] as const;
+const FILTERS = [["all", "All"], ["partial", "Partly right"], ["wrong", "Wrong"], ["unanswered", "Skipped"], ["marked", "Marked"], ["correct", "Correct"]] as const;
 type Filter = (typeof FILTERS)[number][0];
-const VERDICT = { correct: "✓ Correct", wrong: "✗ Wrong", unanswered: "– Skipped" };
+const VERDICT = { correct: "✓ Correct", partial: "½ Partly right", wrong: "✗ Wrong", unanswered: "– Skipped" };
 
 function Bar({ label, got, max, href }: { label: string; got: number; max: number; href?: string }) {
   const pct = max ? Math.round((got / max) * 100) : 0;
@@ -46,17 +46,18 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
   useEffect(() => { if (!location.hash) window.scrollTo({ top: 0, behavior: "instant" }); }, []);
   const s = useMemo(() => scorePaper(qs, cur.a), [qs, cur.a]);
   const vs = useMemo(() => qs.map((q) => verdict(q, cur.a[q.id])), [qs, cur.a]);
+  const got = useMemo(() => qs.map((q) => earnedFor(q, cur.a[q.id])), [qs, cur.a]);
   const wMarks = wr.map((q) => { const v = answers.read(q.id); return writtenMarks(q, v.t, v.m); }), toMark = wMarks.filter((m) => m === null).length;
   const wGot = cur.w ?? 0, wMax = marksOf(wr);
-  const max = s.autoMax + wMax, score = s.autoScore + wGot, pct = Math.round((score / max) * 100);
+  const max = s.autoMax + wMax, score = tidy(s.autoScore + wGot), pct = Math.round((score / max) * 100);
   const earned = (keep: (q: ETQuestion) => boolean) => ({
-    got: qs.reduce((x, q, i) => x + (keep(q) && vs[i] === "correct" ? q.marks : 0), 0),
+    got: tidy(qs.reduce((x, q, i) => x + (keep(q) ? got[i] : 0), 0)),
     max: qs.reduce((x, q) => x + (keep(q) ? q.marks : 0), 0),
   });
 
   const weeks = [...new Set(qs.map((q) => q.week))].sort().map((w) => ({ w, ...earned((q) => q.week === w) }));
   const close = qs.filter((q, i) => {
-    if (q.type !== "msq" || vs[i] !== "wrong") return false;
+    if (q.type !== "msq" || (vs[i] !== "wrong" && vs[i] !== "partial")) return false;
     const mine = list(cur.a[q.id]);
     return q.answer.filter((x) => !mine.includes(x)).length + mine.filter((x) => !q.answer.includes(x)).length === 1;
   }).length;
@@ -66,10 +67,10 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
     qs.forEach((q, i) => {
       if (vs[i] === "correct") return;
       const k = `${q.week}/${q.concept}`, r = m.get(k) ?? { week: q.week, concept: q.concept, lost: 0, qs: [] };
-      r.lost += q.marks; r.qs.push(i + 1); m.set(k, r);
+      r.lost = tidy(r.lost + q.marks - got[i]); r.qs.push(i + 1); m.set(k, r);
     });
     return [...m.values()].sort((a, b) => b.lost - a.lost).slice(0, 6);
-  }, [qs, vs]);
+  }, [qs, vs, got]);
   const slow = all.map((q, i) => ({ i, s: cur.t[q.id] ?? 0 })).sort((a, b) => b.s - a.s).slice(0, 3).filter((x) => x.s >= 5);
   const num = (w: string) => shelfItem(w)?.spineNumber;
   const conceptTitle = (w: string, c: string) => OUTLINE[w]?.concepts.find((x) => x.id === c)?.title ?? c;
@@ -94,6 +95,7 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
           <div><dt>Score</dt><dd>{pct}%</dd></div>
           {qs.length > 0 && <>
             <div className="ok"><dt>Correct</dt><dd>{s.correctCount}</dd></div>
+            {s.partialCount > 0 && <div><dt>Partly right</dt><dd>{s.partialCount}</dd></div>}
             <div className="no"><dt>Wrong</dt><dd>{s.wrongCount}</dd></div>
             <div><dt>Skipped</dt><dd>{s.unanswered}</dd></div>
           </>}
@@ -128,7 +130,7 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
           {revise.length ? (
             <ul className="et-revise">
               {revise.map((r) => (
-                <li key={r.week + r.concept}><Link href={`/w/${r.week}/learn#${r.concept}`}>{conceptTitle(r.week, r.concept)}</Link><span className="faint">Week {num(r.week)} · {r.lost} mark{r.lost > 1 ? "s" : ""} · {r.qs.map((x) => `Q${x}`).join(", ")}</span></li>
+                <li key={r.week + r.concept}><Link href={`/w/${r.week}/learn#${r.concept}`}>{conceptTitle(r.week, r.concept)}</Link><span className="faint">Week {num(r.week)} · {r.lost} mark{r.lost !== 1 ? "s" : ""} · {r.qs.map((x) => `Q${x}`).join(", ")}</span></li>
               ))}
             </ul>
           ) : <p>Nothing. Full marks!</p>}
@@ -150,7 +152,7 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
             <li key={q.id} id={q.id} className={`et-ans ${v}`}>
               <div className="et-ans-head">
                 <strong>Q{i + 1}</strong><span className={`et-verdict ${v}`}>{VERDICT[v]}</span>
-                <span className="faint">{q.type.toUpperCase()} · {v === "correct" ? q.marks : 0}/{q.marks} · {q.topic}{cur.mark.includes(q.id) ? " · ★ marked" : ""}{cur.t[q.id] ? ` · ${mmss(cur.t[q.id])}` : ""}</span>
+                <span className="faint">{q.type.toUpperCase()} · {got[i]}/{q.marks} · {q.topic}{cur.mark.includes(q.id) ? " · ★ marked" : ""}{cur.t[q.id] ? ` · ${mmss(cur.t[q.id])}` : ""}</span>
               </div>
               <details className="et-setup"><summary>The situation: {kase.title}</summary><RichP items={kase.setup} /></details>
               <RichP items={q.stem} />
@@ -186,7 +188,7 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
               return (
                 <li key={q.id} id={q.id} className="et-ans">
                   <div className="et-ans-head">
-                    <strong>Q{qs.length + n + 1}</strong><span className={`et-verdict ${m === null ? "" : m === q.marks ? "correct" : m === 0 ? "wrong" : ""}`}>{!v.t.trim() ? "– Skipped" : m === null ? "Yours to mark" : `${own}/${q.marks}`}</span>
+                    <strong>Q{qs.length + n + 1}</strong><span className={`et-verdict ${m === null ? "" : m === q.marks ? "correct" : m === 0 ? "wrong" : q.answer ? "partial" : ""}`}>{!v.t.trim() ? "– Skipped" : m === null ? "Yours to mark" : `${own}/${q.marks}`}</span>
                     <span className="faint">{TASKS[q.kind].label} · {q.marks} marks · {q.topic}{cur.mark.includes(q.id) ? " · ★ marked" : ""}{cur.t[q.id] ? ` · ${mmss(cur.t[q.id])}` : ""}</span>
                   </div>
                   <details className="et-setup"><summary>The question</summary><Blocks items={q.setup} /><div className="wr-task"><strong>The task</strong><Blocks items={q.task} /></div></details>
