@@ -11,7 +11,7 @@ const find = async (params: Promise<{ paper: string }>) => { const { paper } = a
 
 export async function generateMetadata({ params }: { params: Promise<{ paper: string }> }) {
   const p = await find(params);
-  return { title: p ? `${p.title} · Written answers` : "Written answers" };
+  return { title: p ? `${p.title} · Prompt Kitchen` : "Prompt Kitchen" };
 }
 
 export default async function MiniPage({ params }: { params: Promise<{ paper: string }> }) {

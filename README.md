@@ -6,7 +6,7 @@ in-person end term on **10 January 2027**. Concept and design by a student; code
 - **The shelf** (`/shelf`): one game case per week, with an explainer (plain words, an interactive picture, quick checks, sources) and a short MCQ/MSQ practice paper.
 - **Reflections** (`/reflections`): every GA, project and ROE question as a one-line summary with space for your own notes.
 - **End-term practice** (`/end-term`): four scenario papers, each with 30 MCQs and MSQs (39 marks) and 9 written questions (41 marks). Sit all of it or one part, in practice mode or timed, with a breakdown, reasons and sources at the end.
-- **Written answers** (`/written`): seven short lessons and three mini papers. Feedback comes from rules in `lib/feedback.ts` that run in the browser (no AI, nothing sent). A button opens the student's own choice of AI with the question and answer filled in or copied.
+- **Prompt Kitchen** (`/prompt-kitchen`): practice for the subjective questions, with seven short lessons and three mini papers. Feedback comes from rules in `lib/feedback.ts` that run in the browser (no AI, nothing sent). A button opens the student's own choice of AI with the question and answer filled in or copied.
 - **Notes everywhere**: autosaved as you type (up to 500 words each), private by default, optionally shared as tips for classmates.
 - **Broken keyboard mode**: rehearse with an on-screen keyboard only.
 - **Guests save nothing.** Signing in with a DS account keeps notes, answers and progress.

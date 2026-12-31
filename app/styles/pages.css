@@ -95,6 +95,11 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .step h3 { margin: 12px 0 6px; font-size: 1.1rem; }
 .step p { margin: 0; font-size: .92rem; }
 .step:nth-child(odd) { transform: rotate(-.6deg); } .step:nth-child(even) { transform: rotate(.6deg); }
+@media (min-width: 901px) {
+  .steps:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .steps:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .steps:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+}
 @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
 .boss-panel {

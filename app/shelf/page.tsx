@@ -40,6 +40,7 @@ export default function ShelfPage() {
           <div className="row hero-btns">
             <Link href="#shelf" className="btn">▶ Pick a week</Link>
             <Link href="/end-term" className="btn ghost">End-term practice</Link>
+            <Link href="/prompt-kitchen" className="btn ghost">Prompt Kitchen</Link>
             <GuestOnly><Link href="/signin?next=/shelf" className="btn ghost">Sign in to save</Link></GuestOnly>
             <Link href="/how-to-use" className="btn ghost">How to use</Link>
           </div>
@@ -86,13 +87,14 @@ export default function ShelfPage() {
             { n: "01", t: "Learn it from zero", d: "Short, plain-words explainers with pictures and one tiny quiz each. Must-knows first; the rest is optional.", c: "yellow" },
             { n: "02", t: "Sit a practice paper", d: "A gentle warm-up, then a few exam-style MCQs and MSQs. Short explanations at the end, with sources.", c: "blue" },
             { n: "03", t: "Reflect on the GA", d: "Every question has its own page in Reflections, with a space to write what you took from it.", c: "pink" },
-            { n: "04", t: "Practise writing", d: "Short lessons on prompts and written answers, then mini papers with feedback. Find them under Written answers.", c: "yellow" },
+            { n: "04", t: "Cook up some prompts", d: "Practise the subjective questions in the Prompt Kitchen: short lessons, then mini papers with feedback.", c: "yellow", href: "/prompt-kitchen", go: "Open the Prompt Kitchen" },
             { n: "05", t: "Leave a note", d: "Jot what you learnt next to anything. It autosaves as you type. Keep it private, or share it as a tip for classmates.", c: "green" },
           ].map((s, i) => (
             <div key={s.n} className={`step card rise d${i + 1}`}>
               <span className={`tag ${s.c}`}>STEP {s.n}</span>
               <h3>{s.t}</h3>
               <p className="muted">{s.d}</p>
+              {"href" in s && s.href && <Link href={s.href} className="step-go">{s.go} →</Link>}
             </div>
           ))}
         </div>

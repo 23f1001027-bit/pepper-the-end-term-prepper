@@ -1,7 +1,7 @@
 "use client";
 import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Countdown } from "./Countdown";
 import { archived } from "@/lib/dates";
 import { ThemeToggle } from "./ThemeToggle";
@@ -10,22 +10,25 @@ import { usePepper } from "./PepperProvider";
 import { OPEN_REPORT } from "./ReportIssue";
 import { startTour, TOUR_MENU } from "./Tour";
 
-/** Links open a page; the report one opens its pop-up right where you are. */
 type Item = { href: string; label: string; icon: string; members?: boolean; tour?: string };
-const MAIN: Item[] = [
+type Group = { id: "practice" | "more"; label: string; items: Item[] };
+/** Five things on the bar. Everything else lives in one of its two groups, so the bar never outgrows the screen. */
+const MAIN: (Item | Group)[] = [
   { href: "/shelf", label: "Shelf", icon: "▦" },
   { href: "/reflections", label: "Reflections", icon: "❏", tour: "reflections" },
-  { href: "/end-term", label: "End-term practice", icon: "✦", tour: "endterm" },
-  { href: "/written", label: "Written answers", icon: "¶", tour: "written" },
+  { id: "practice", label: "Practice", items: [
+    { href: "/end-term", label: "End-term papers", icon: "✦", tour: "endterm" },
+    { href: "/prompt-kitchen", label: "Prompt Kitchen", icon: "♨\uFE0E", tour: "written" },
+    { href: "/keyboard", label: "Broken keyboard", icon: "⌨\uFE0E", tour: "keyboard" },
+  ] },
   { href: "/notes", label: "My notes", icon: "✎", tour: "notes" },
-  { href: "/community", label: "Community", icon: "☺", members: true, tour: "community" },
-  { href: "/keyboard", label: "Broken keyboard", icon: "⌨", tour: "keyboard" },
-  { href: "/achievements", label: "Achievements", icon: "★", tour: "achievements" },
-];
-const MORE: Item[] = [
-  { href: "/how-to-use", label: "How to use", icon: "☞" },
-  { href: "/about", label: "About", icon: "?" },
-  { href: "/feedback", label: "Ideas and feedback", icon: "✉" },
+  { id: "more", label: "More", items: [
+    { href: "/community", label: "Community", icon: "☺", members: true, tour: "community" },
+    { href: "/achievements", label: "Achievements", icon: "★", tour: "achievements" },
+    { href: "/how-to-use", label: "How to use", icon: "☞" },
+    { href: "/about", label: "About", icon: "?" },
+    { href: "/feedback", label: "Ideas and feedback", icon: "✉" },
+  ] },
 ];
 
 export function TopBar() {
@@ -34,13 +37,17 @@ export function TopBar() {
   const signOut = async () => { setBye(true); try { await leave(); } finally { setBye(false); } };
   const path = usePathname();
   const [open, setOpen] = useState(false); // the whole menu, on small screens
-  const [more, setMore] = useState(false); // the "More" dropdown, on wide ones
-  const moreRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { setOpen(false); setMore(false); }, [path]);
+  const [group, setGroup] = useState<Group["id"] | null>(null); // the open dropdown, on wide ones
+  const close = () => { setGroup(null); setOpen(false); };
+  useEffect(close, [path]);
   useEffect(() => {
-    const on = (e: Event) => { const v = (e as CustomEvent).detail; setOpen(!!v); setMore(v === "more"); };
-    const away = (e: Event) => { if (e.isTrusted && !moreRef.current?.contains(e.target as Node) && !document.querySelector(".tour")) setMore(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setMore(false); setOpen(false); } };
+    const on = (e: Event) => { const v = (e as CustomEvent).detail; setOpen(!!v); setGroup(v === "more" || v === "practice" ? v : null); };
+    const away = (e: Event) => { if (e.isTrusted && !(e.target as Element).closest?.(".nav-more") && !document.querySelector(".tour")) setGroup(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key !== "Escape") return;
+      const list = document.activeElement?.closest(".nav-more-list");
+      close();
+      (list?.previousElementSibling as HTMLElement | null)?.focus();
+    };
     window.addEventListener(TOUR_MENU, on);
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
@@ -71,21 +78,25 @@ export function TopBar() {
         </Link>
         <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
           {signedIn && <div className="nav-hello">Welcome back, {hello}</div>}
-          {MAIN.filter((n) => signedIn || !n.members).map(link)}
-          <div className={`nav-more ${more ? "open" : ""}`} ref={moreRef}>
-            <button type="button" className="nav-more-btn" aria-expanded={more} aria-controls="nav-more" onClick={() => setMore((m) => !m)} data-current={MORE.some((n) => active(n.href)) || undefined}>
-              More <span aria-hidden>▾</span>
-            </button>
-            <div className="nav-more-list" id="nav-more" data-tour="more">
-              {MORE.map(link)}
-              <button type="button" onClick={() => { setMore(false); setOpen(false); window.dispatchEvent(new Event(OPEN_REPORT)); }}>
-                <span className="nav-icon" aria-hidden>⚑</span>Report an issue
+          {MAIN.map((n) => !("items" in n) ? link(n) : (
+            <div key={n.id} className={`nav-more ${group === n.id ? "open" : ""}`}>
+              <button type="button" className="nav-more-btn" aria-expanded={group === n.id} aria-controls={`nav-${n.id}`} onClick={() => setGroup((g) => (g === n.id ? null : n.id))} data-current={n.items.some((x) => active(x.href)) || undefined}>
+                {n.label} <span aria-hidden>▾</span>
               </button>
-              <button type="button" onClick={() => { setMore(false); setOpen(false); startTour(); }}>
-                <span className="nav-icon" aria-hidden>↻</span>Replay the tour
-              </button>
+              <div className="nav-more-list" id={`nav-${n.id}`} data-tour={n.id}>
+                <span className="nav-group" aria-hidden>{n.label}</span>
+                {n.items.filter((x) => signedIn || !x.members).map(link)}
+                {n.id === "more" && <>
+                  <button type="button" onClick={() => { close(); window.dispatchEvent(new Event(OPEN_REPORT)); }}>
+                    <span className="nav-icon" aria-hidden>⚑</span>Report an issue
+                  </button>
+                  <button type="button" onClick={() => { close(); startTour(); }}>
+                    <span className="nav-icon" aria-hidden>↻</span>Replay the tour
+                  </button>
+                </>}
+              </div>
             </div>
-          </div>
+          ))}
         </nav>
         <span className="spacer" />
         <Countdown />

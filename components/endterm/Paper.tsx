@@ -26,7 +26,7 @@ export function EndTermPaper({ paper, mini = false }: { paper: ETPaper; mini?: b
   const qs = useMemo(() => itemsOfPart(paper, part), [paper, part]);
   const { value, cur, start, patch, submit, remark, reset } = useAttempt(key, qs);
   const [mode, setMode] = useState<Mode>("practice");
-  const home = mini ? "/written" : "/end-term", homeName = mini ? "Written answers" : "End-term practice", name = `${mini ? "Mini paper" : "Paper"} ${paper.n}`;
+  const home = mini ? "/prompt-kitchen" : "/end-term", homeName = mini ? "Prompt Kitchen" : "End-term practice", name = `${mini ? "Mini paper" : "Paper"} ${paper.n}`;
 
   if (loaded && cur && !cur.submittedAt) return <Exam paper={paper} qs={qs} cur={cur} patch={patch} submit={submit} home={home} />;
   if (loaded && cur) return <Results paper={paper} qs={qs} cur={cur} value={value} remark={remark} home={home} homeName={homeName} name={name} onRetake={() => { reset(); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
@@ -61,7 +61,7 @@ export function EndTermPaper({ paper, mini = false }: { paper: ETPaper; mini?: b
               return <button key={p.id} type="button" role="radio" aria-checked={part === p.id} onClick={() => setPart(p.id)}><strong>{p.title}</strong><small>{items.length} questions · {marksOf(items)} marks</small></button>;
             })}
           </div>
-          {part !== "mcq" && <p className="muted">New to written questions? Do the <Link href="/written">short lessons and mini papers</Link> first.</p>}
+          {part !== "mcq" && <p className="muted">New to written questions? Do the <Link href="/prompt-kitchen">Prompt Kitchen lessons</Link> first.</p>}
         </>
       )}
 

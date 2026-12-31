@@ -102,7 +102,7 @@ export function Lessons() {
             <div className="wl-tips"><h3 className="serif">In the exam</h3><ul>{b.tips.map((t, n) => <li key={n}>{t}</li>)}</ul></div>
             <div className="wl-foot-row">
               <button type="button" className={`btn sm ${done ? "ghost" : "yellow"}`} aria-pressed={done} onClick={() => setProgress(K.lesson(l.id), { done: !done })}>{done ? "✓ Got it" : "Got it"}</button>
-              <span>Practise it in {l.practise.map((m, n) => <span key={m}>{n ? ", " : ""}<Link href={`/written/${m}`}>Mini paper {m.slice(-1)}</Link></span>)}.</span>
+              <span>Practise it in {l.practise.map((m, n) => <span key={m}>{n ? ", " : ""}<Link href={`/prompt-kitchen/${m}`}>Mini paper {m.slice(-1)}</Link></span>)}.</span>
             </div>
           </section>
         );
@@ -116,7 +116,7 @@ export function LessonCards() {
   const { progress } = usePepper();
   return (
     <ol className="wl-cards">
-      {LESSONS.map((l) => <li key={l.id}><Link href={`/written/lessons#${l.id}`}><strong>{l.title}</strong><span>{l.sub}</span><small>{progress[K.lesson(l.id)]?.value?.done ? "✓ done" : `${l.mins} min`}</small></Link></li>)}
+      {LESSONS.map((l) => <li key={l.id}><Link href={`/prompt-kitchen/lessons#${l.id}`}><strong>{l.title}</strong><span>{l.sub}</span><small>{progress[K.lesson(l.id)]?.value?.done ? "✓ done" : `${l.mins} min`}</small></Link></li>)}
     </ol>
   );
 }

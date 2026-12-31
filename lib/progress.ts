@@ -21,6 +21,8 @@ export const K = {
   etRough: (paper: string) => `rough:${paper}`,
   /** The first sign-in tour has been seen. */
   tour: "tour:done",
+  /** The one-time message about the Prompt Kitchen has been seen. */
+  kitchenNews: "news:kitchen",
   /** Set once a note is typed with the on-screen keyboard. */
   bk: "bk:notes",
   /** Set once someone says hi to Carlos. */

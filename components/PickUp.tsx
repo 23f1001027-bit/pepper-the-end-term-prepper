@@ -3,8 +3,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { archived } from "@/lib/dates";
 import { readJSON, writeJSON } from "@/lib/browser";
-import { describePlace, latestActivity, placeKey, type Place } from "@/lib/place";
+import { describePlace, latestActivity, movedPlace, placeKey, type Place } from "@/lib/place";
 import { K } from "@/lib/progress";
+import { newsDue } from "./KitchenNews";
 import { usePepper } from "./PepperProvider";
 
 const VISIT = "pepper-visit"; // whose visit this tab belongs to, once the question has been answered
@@ -81,7 +82,7 @@ export function PickUp() {
   const asking = useRef<string | null>(null);
   const cameFrom = useRef<string | null>(null);
   const off = archived || path === "/signin" || path.startsWith("/admin");
-  const ready = !off && (guest || (signedIn && loaded && !!user?.name && !!progress[K.tour]));
+  const ready = !off && (guest || (signedIn && loaded && !!user?.name && !!progress[K.tour] && !newsDue(progress, path)));
   const who = ready ? placeKey(user?.email) : null;
 
   const finish = (w: string) => { setOffer(null); setVisit(w); setSettled(w); };
@@ -99,8 +100,9 @@ export function PickUp() {
     alone(who).then((yes) => {
       if (gone) return;
       if (!yes) return finish(who);
-      const here = readJSON<Place>(localStorage, who);
-      const saved = here && typeof here.path === "string" && typeof here.y === "number" && describePlace(here) ? here : null;
+      const kept = readJSON<Place>(localStorage, who);
+      const here = kept && typeof kept.path === "string" && typeof kept.y === "number" ? movedPlace(kept) : null;
+      const saved = here && describePlace(here) ? here : null;
       // Answers that waited on this device are dated when they're sent, which can be right now: those don't count.
       const other = signedIn ? latestActivity(progress, notes, opened.current - 10 * 60_000) : null;
       const best = other && (!saved || other.at > saved.at + HOUR) ? other : saved;

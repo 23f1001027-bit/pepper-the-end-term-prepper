@@ -7,16 +7,16 @@ import { MINIS } from "@/content/endterm";
 import { MINI_MINUTES, PAST_PAPER } from "@/content/endterm/meta";
 import { TASKS, TASK_ORDER } from "@/content/endterm/tasks";
 
-export const metadata = { title: "Written answers" };
+export const metadata = { title: "Prompt Kitchen" };
 
 export default function WrittenHome() {
   const minis = MINIS.map((p) => ({ slug: p.slug, n: p.n, title: p.title, blurb: p.blurb, color: p.color, cases: p.written.map((q) => TASKS[q.kind].label), marks: 0, writtenMarks: p.written.reduce((s, q) => s + q.marks, 0) }));
   return (
     <div className="wrap et-hub">
       <header className="et-hub-head">
-        <h1 className="serif">Written answers</h1>
-        <p className="muted">The last paper didn’t only have MCQs. It also asked students to write prompts, checks and short decisions. Learn how in seven short lessons, then try the mini papers.</p>
-        <div className="et-go"><Link href="/written/lessons" className="btn yellow">Start the lessons →</Link><a href="#minis" className="btn ghost">Mini papers</a></div>
+        <h1 className="serif">Prompt Kitchen</h1>
+        <p className="muted">The place to practise subjective questions. The last paper asked students to write prompts, checks and short decisions, not only pick options. Learn how in seven short lessons, then try the mini papers.</p>
+        <div className="et-go"><Link href="/prompt-kitchen/lessons" className="btn yellow">Start the lessons →</Link><a href="#minis" className="btn ghost">Mini papers</a></div>
       </header>
       <WrittenDisclaimer />
       <SaveNudge what="answers" />

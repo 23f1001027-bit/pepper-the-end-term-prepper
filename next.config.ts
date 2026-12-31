@@ -4,7 +4,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     // GA questions used to live under each week.
-    return [{ source: "/w/:slug/ga/:qid", destination: "/reflections/:slug/:qid", permanent: true }];
+    return [
+      { source: "/w/:slug/ga/:qid", destination: "/reflections/:slug/:qid", permanent: true },
+      // The Prompt Kitchen's first address.
+      { source: "/written/:path*", destination: "/prompt-kitchen/:path*", permanent: true },
+    ];
   },
   async headers() {
     return [

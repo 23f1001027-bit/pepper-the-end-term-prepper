@@ -17,7 +17,7 @@ export default function About() {
         <p className="lead">
           Pepper is a study room for the IITM BS <em>Tools in Data Science</em> course (Sep 2026 term), built to help me
           prep for the end-term on <strong>{ET_LABEL}</strong>. Vision, brand, design and concept by Ana, a TDS student; site code, explainers and practice questions by Claude, an AI.
-          Each week gets an explainer and a practice paper, every GA, project and ROE question gets a place to reflect, and there are four full end-term practice papers. For the written questions, there are short lessons and three mini papers too.
+          Each week gets an explainer and a practice paper, every GA, project and ROE question gets a place to reflect, and there are four full end-term practice papers. For the written questions, the <Link href="/prompt-kitchen">Prompt Kitchen</Link> has short lessons and three mini papers.
         </p>
         <p>
           The idea is simple: in the exam hall there is no ChatGPT. So here there isn’t either. Read, think, poke the interactive diagrams, write notes in your own

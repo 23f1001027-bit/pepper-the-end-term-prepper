@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { AIDisclaimer } from "@/components/endterm/Disclaimer";
 import { PaperCards } from "@/components/endterm/PaperCards";
 import { SaveNudge } from "@/components/SaveNudge";
+import { KitchenCard } from "@/components/written/KitchenCard";
 import { MINUTES, PAPERS, questionsOf } from "@/content/endterm";
 import { PAST_PAPER } from "@/content/endterm/meta";
 
@@ -16,7 +17,7 @@ export default function EndTermHome() {
         <p className="muted">Four full papers across Weeks 0 to 8. The fourth is built around the GAs and projects. Each has 30 MCQs and MSQs and 9 written questions. Sit it all at once, or one part at a time.</p>
       </header>
       <AIDisclaimer />
-      <p className="muted">Never written a prompt under exam rules? Start with the <Link href="/written">written answers lessons and mini papers</Link>.</p>
+      <KitchenCard>Each paper has nine written questions. Learn how to answer them first, then warm up on a mini paper.</KitchenCard>
       <SaveNudge what="answers" />
       <PaperCards papers={papers} />
       <section className="et-format">

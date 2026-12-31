@@ -1,3 +1,4 @@
+import { KitchenCard } from "@/components/written/KitchenCard";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SHELF, CONTENT, shelfItem } from "@/content/registry";
@@ -174,6 +175,7 @@ export default async function WeekHub({ params }: { params: Promise<{ slug: stri
             <div className="paper-sheet"><span /><span /><span /><span /><span /><b>A</b><b>B</b><b className="on">C</b><b>D</b></div>
           </div>
         </Link>
+        {slug === "ga3" && <KitchenCard>This week is about prompts, and the exam may ask you to write one. Practise that here.</KitchenCard>}
       </section>
       )}
 

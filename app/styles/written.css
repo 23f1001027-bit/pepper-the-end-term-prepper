@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Written answers: questions, answer box, feedback, lessons
+   Prompt Kitchen and written answers: questions, answer box, feedback, lessons
    ========================================================================== */
 .wr-blocks > * { margin: 0 0 12px; } .wr-blocks > :last-child { margin-bottom: 0; }
 .wr-blocks p, .wr-blocks li { line-height: 1.55; overflow-wrap: anywhere; }
@@ -73,7 +73,7 @@
 .ai-warn.soft .ai-warn-tag { background: var(--yellow); color: var(--on-accent); }
 .ai-warn ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: .93rem; line-height: 1.5; }
 
-p:has(> a[href="/written"]) { margin-top: 12px; } .wr-table + p { margin-top: 12px; }
+p:has(> a[href="/prompt-kitchen"]) { margin-top: 12px; } .wr-table + p { margin-top: 12px; }
 
 /* ---------- the section's front page ---------- */
 .et-hub > section { margin-top: 40px; scroll-margin-top: calc(var(--bar) + 20px); } .et-hub > section > h2 { font-size: 1.7rem; margin: 0 0 12px; }
@@ -127,3 +127,14 @@ p:has(> a[href="/written"]) { margin-top: 12px; } .wr-table + p { margin-top: 12
   .wl-sort li { grid-template-columns: minmax(0, 1fr); }
   .wr-input { min-height: 180px; }
 }
+
+/* ---------- signposts to the Prompt Kitchen ---------- */
+.kitchen-card { display: flex; align-items: center; gap: 16px; margin: 22px 0; padding: 16px 20px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--yellow); }
+.kitchen-card p { flex: 1; margin: 0; }
+.kitchen-card p span { display: block; color: var(--ink-2); font-size: .92rem; }
+.kitchen-icon { font-size: 1.9rem; line-height: 1; }
+.step-go { display: inline-block; margin-top: 10px; font-weight: 600; }
+.news-modal h2 { margin-top: 12px; }
+.news-modal ul { margin: 12px 0; padding-left: 1.2em; }
+.news-modal li { margin: 6px 0; }
+@media (max-width: 720px) { .kitchen-card { flex-wrap: wrap; } .kitchen-card .btn { width: 100%; justify-content: center; } }

@@ -56,7 +56,8 @@
 
 /* ---------- Top bar: More menu ---------- */
 .nav-more { position: relative; }
-.nav-more-btn { white-space: nowrap; background: none; border: 0; cursor: pointer; font-family: var(--f-sub); font-weight: 700; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 8px 7px; border-radius: 6px; }
+.nav-group { display: none; }
+.nav-more-btn { white-space: nowrap; background: none; border: 0; cursor: pointer; font-family: var(--f-sub); font-weight: 700; font-size: .76rem; letter-spacing: .05em; text-transform: uppercase; padding: 8px 10px; border-radius: 6px; }
 .nav-more-btn:hover, .nav-more.open .nav-more-btn { background: var(--paper-2); }
 .nav-more-btn[data-current] { background: var(--yellow); color: #161513; }
 .nav-more-list { display: none; position: absolute; top: calc(100% + 8px); left: 0; min-width: 220px; padding: 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; box-shadow: 4px 4px 0 var(--hard); }
@@ -77,10 +78,13 @@
 .tour-card p { margin: 0 0 14px; font-size: .96rem; line-height: 1.5; }
 .tour-nav { justify-content: flex-end; }
 
-@media (max-width: 1180px) {
+@media (max-width: 960px) {
+  .nav-group { display: block; padding: 8px 12px 2px; font-size: .74rem; color: var(--ink-2); }
   .nav { max-height: calc(100dvh - 60px); overflow-y: auto; }
   .nav .nav-icon { display: inline-block; }
   .nav-more-btn { display: none; }
+  .nav-more { order: 1; } /* the plain links first, then the two groups */
+  body:has(.nav.open) .pickup { display: none; }
   .nav-more-list, .nav-more.open .nav-more-list { display: grid; position: static; min-width: 0; padding: 6px 0 0; margin-top: 6px; border: 0; border-top: 1.5px dashed var(--line-2); border-radius: 0; box-shadow: none; }
   .nav-more-list a, .nav-more-list button { padding: 12px; font-size: .8rem; }
 }

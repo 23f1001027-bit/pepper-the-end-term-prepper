@@ -10,16 +10,16 @@ const START = "pepper:tour";
 export const startTour = () => window.dispatchEvent(new Event(START));
 
 /** target = the [data-tour] element to light up. menu = which part of the top menu has to be open for it to be visible. */
-type Step = { target?: string; menu?: "main" | "more"; title: string; body: React.ReactNode };
+type Step = { target?: string; menu?: "main" | "practice" | "more"; title: string; body: React.ReactNode };
 const steps = (signedIn: boolean): Step[] => [
   { target: "shelf", title: "This is the shelf", body: <>Every week is a case. Tap one to pull it out, or use ← → on a keyboard, then press <b>Play</b>. Go on, it works right now.</> },
   { target: "reflections", menu: "main", title: "Reflections", body: <>Every GA, project and ROE question lives here. Open one and write down what it taught you.</> },
-  { target: "endterm", menu: "main", title: "End-term practice", body: <>Four scenario papers, each with MCQs, MSQs and written questions. Sit all of it or one part, in practice mode or against the clock.</> },
-  { target: "written", menu: "main", title: "Written answers", body: <>Learn to write prompts and short answers: seven small lessons, then three mini papers. You get feedback as you go, and can <b>send a question and your answer to your own AI</b>, or copy them, for more. Marks here are only a rough guide, not how your exam will be marked.</> },
+  { target: "endterm", menu: "practice", title: "End-term practice", body: <>Four scenario papers, each with MCQs, MSQs and written questions. Sit all of it or one part, in practice mode or against the clock.</> },
+  { target: "written", menu: "practice", title: "Prompt Kitchen", body: <>Practise the subjective questions: writing prompts and short answers. There are seven small lessons, then three mini papers. You get feedback as you go, and can <b>send a question and your answer to your own AI</b>, or copy them, for more. Marks here are only a rough guide, not how your exam will be marked.</> },
+  { target: "keyboard", menu: "practice", title: "Broken keyboard", body: <>Exam-centre keyboards can be dodgy. Practise typing with only the on-screen one.</> },
   { target: "notes", menu: "main", title: "Your notes", body: <>{archived ? "Notes from every page end up here, ready to print as a PDF." : <>Notes from every page end up here, ready to print as a PDF. They’re kept on your device as you type, then <b>saved to your account about every 30 minutes</b> (up to an hour when it’s busy). Ana set it up this way because Pepper runs on a free plan with limited compute hours. In a hurry? Press <b>save now</b>.</>}</> },
-  ...(signedIn ? [{ target: "community", menu: "main", title: "Community tips", body: <>Tips classmates chose to share. Give the useful ones a thumbs up. Only signed-in students can see this page.</> } as Step] : []),
-  { target: "keyboard", menu: "main", title: "Broken keyboard", body: <>Exam-centre keyboards can be dodgy. Practise typing with only the on-screen one.</> },
-  { target: "achievements", menu: "main", title: "Achievements", body: <>Everything you can unlock, and how close you are.</> },
+  ...(signedIn ? [{ target: "community", menu: "more", title: "Community tips", body: <>Tips classmates chose to share. Give the useful ones a thumbs up. Only signed-in students can see this page.</> } as Step] : []),
+  { target: "achievements", menu: "more", title: "Achievements", body: <>Everything you can unlock, and how close you are.</> },
   { target: "more", menu: "more", title: "The extras", body: <>Send me an idea, report a problem, or replay this tour whenever you like.</> },
   signedIn
     ? { target: "me", title: "That’s you", body: <>{archived ? "The profile of a made-up student. While Pepper was running, everyone had their own." : "Download your notes or delete your account here. Everything you do is saved from now on."}</> }
@@ -59,6 +59,8 @@ export function Tour() {
     setI(null);
     window.dispatchEvent(new CustomEvent(TOUR_MENU, { detail: null }));
     if (!progress[K.tour]) setProgress(K.tour, { done: true });
+    // The tour covers the Prompt Kitchen, so new students don't need the message about it.
+    if (!progress[K.kitchenNews]) setProgress(K.kitchenNews, { done: true });
   }, [progress, setProgress]);
 
   // Wandering off to another page ends it.

@@ -17,12 +17,15 @@ export function placeKey(email?: string) {
   return `pepper-place:${h.toString(36)}`;
 }
 
+/** The Prompt Kitchen used to live at /written. */
+export const movedPlace = (p: Place): Place => ({ ...p, path: p.path.replace(/^\/written(?=\/|$)/, "/prompt-kitchen") });
+
 /** What to call a page someone can be sent back to. Null for the rest: home, lists, settings. */
 export function describePlace({ path, id }: Pick<Place, "path" | "id">): { title: string; where: string } | null {
   const [a, b, c, d] = path.split("/").slice(1);
   if (a === "end-term" && /^[\w-]+$/.test(b ?? "")) return { title: `End-term paper ${b.replace(/\D/g, "") || b}`, where: "End-term practice" };
-  if (a === "written" && b === "lessons") return { title: "The lessons", where: "Written answers" };
-  if (a === "written" && /^mini-\d$/.test(b ?? "")) return { title: `Mini paper ${b.slice(5)}`, where: "Written answers" };
+  if (a === "prompt-kitchen" && b === "lessons") return { title: "The lessons", where: "Prompt Kitchen" };
+  if (a === "prompt-kitchen" && /^mini-\d$/.test(b ?? "")) return { title: `Mini paper ${b.slice(5)}`, where: "Prompt Kitchen" };
   const item = SHELF.find((s) => s.slug === b);
   if (!item || !OUTLINE[b]) return null;
   const week = describeScope(b).week;
@@ -56,8 +59,8 @@ export function latestActivity(progress: ProgressMap, notes: NoteMap, before: nu
     else if (kind === "pq") { const i = OUTLINE[a]?.pq.findIndex((q) => q.id === b) ?? -1; if (i >= 0) add(p.updatedAt, `/w/${a}/practice/${i + 1}`); }
     else if (kind === "ga") add(p.updatedAt, `/reflections/${a}/${b}`);
     else if (kind === "et") add(p.updatedAt, `/end-term/${a}`);
-    else if (kind === "wp") add(p.updatedAt, `/written/${a}`);
-    else if (kind === "wl") add(p.updatedAt, "/written/lessons");
+    else if (kind === "wp") add(p.updatedAt, `/prompt-kitchen/${a}`);
+    else if (kind === "wl") add(p.updatedAt, "/prompt-kitchen/lessons");
   }
   const top = spots.sort((x, y) => y.at - x.at)[0];
   if (!top) return null;

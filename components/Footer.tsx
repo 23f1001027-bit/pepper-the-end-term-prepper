@@ -25,7 +25,7 @@ export function Footer() {
             <li><Link href="/shelf">The shelf</Link></li>
             <li><Link href="/reflections">Reflections</Link></li>
             <li><Link href="/end-term">End-term practice</Link></li>
-            <li><Link href="/written">Written answers</Link></li>
+            <li><Link href="/prompt-kitchen">Prompt Kitchen</Link></li>
             <li><Link href="/notes">My notes</Link></li>
             {signedIn && <li><Link href="/community">Community tips</Link></li>}
             <li><Link href="/how-to-use">How you should use this site</Link></li>

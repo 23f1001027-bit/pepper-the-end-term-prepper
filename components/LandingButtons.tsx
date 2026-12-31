@@ -21,6 +21,7 @@ export function LandingButtons() {
         {/* onNavigate skips new-tab clicks, so the curtain only closes when this page is about to change. */}
         <Link href="/shelf" className="land-btn main" onNavigate={go}>Go to shelf <span aria-hidden>→</span></Link>
         {!signedIn && <Link href="/signin?next=/shelf" className="land-btn needs-signin">Sign in</Link>}
+        <Link href="/prompt-kitchen" className="land-btn kitchen"><span aria-hidden>♨&#xFE0E;</span> Prompt Kitchen</Link>
         <Link href="/keyboard" className="land-btn keys"><span aria-hidden>⌨&#xFE0E;</span> Broken keyboard mode</Link>
       </div>
       <p className="land-hint">
