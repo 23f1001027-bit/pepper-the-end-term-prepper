@@ -1,11 +1,27 @@
 "use client";
 import { NoteView } from "@/components/NoteView";
 import Link from "@/components/Link";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePepper } from "../PepperProvider";
 import { describeScope } from "@/lib/scopes";
 import { noteText } from "@/lib/richnote";
 import { DownloadNotes, DownloadPdf } from "../DownloadNotes";
+
+const GAP = 22;
+/** Each card is as tall as its own note, and the next one goes wherever there's room first. */
+function Pinboard({ count, children }: { count: number; children: React.ReactNode }) {
+  const grid = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const cards = [...(grid.current?.children ?? [])] as HTMLElement[];
+    // The grid's rows are 1px high, so a card takes as many as it has pixels.
+    const fit = (c: HTMLElement) => { c.style.gridRowEnd = `span ${c.offsetHeight + GAP}`; };
+    cards.forEach(fit);
+    const seen = new ResizeObserver((l) => l.forEach((e) => fit(e.target as HTMLElement)));
+    cards.forEach((c) => seen.observe(c));
+    return () => seen.disconnect();
+  }, [children]);
+  return <div ref={grid} className="notes-grid" style={{ ["--n" as string]: count }}>{children}</div>;
+}
 
 export function MyNotes() {
   const { notes, loaded, deleteNote, saveNote } = usePepper();
@@ -52,7 +68,7 @@ export function MyNotes() {
       {groups.map(([week, list]) => (
         <section key={week} className="notes-group">
           <h2 className="boxed-title">{week}</h2>
-          <div className="notes-grid">
+          <Pinboard count={list.length}>
             {list.map((n, i) => (
               <article key={n.scope} className={`note-card ${n.isPublic ? "public" : ""}`} style={{ ["--r" as string]: `${((i * 53) % 5 - 2) * 0.4}deg` }}>
                 <span className="tape tc" />
@@ -76,7 +92,7 @@ export function MyNotes() {
                 </footer>
               </article>
             ))}
-          </div>
+          </Pinboard>
         </section>
       ))}
       <PdfPanel />
