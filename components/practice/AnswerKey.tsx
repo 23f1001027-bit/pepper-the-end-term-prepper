@@ -7,6 +7,7 @@ import type { PracticeQuestion, Source } from "@/content/types";
 import { Sources } from "../Sources";
 import { SaveNudge } from "../SaveNudge";
 import { earned, scorePaper, tidy, verdict, type Verdict } from "@/lib/scoring";
+import { FixLinks, GROUPS, PickTag, picked } from "./Picked";
 import { PaperControls, usePaper } from "./PaperControls";
 import { SECTION_LABEL, TYPE_LABEL } from "./paper";
 
@@ -53,6 +54,50 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
     sections.set(t, e);
   }
 
+  const row = (q: PracticeQuestion, i: number) => {
+          const a = answers[q.id];
+          const v = verdict(q, a);
+          return (
+            <li key={q.id} id={q.id} className={`ans ${submitted ? v : ""}`}>
+              <div className="ans-head">
+                <span className="pixel">Q{String(i + 1).padStart(2, "0")}</span>
+                <span className={`tag section-${q.section}`}>{SECTION_LABEL[q.section]}</span>
+                <span className={`tag type-${q.type}`}>{TYPE_LABEL[q.type].short}</span>
+                <span className="tag outline">{q.marks} mk</span>
+                {submitted && <span className={`tag ${V[v].cls}`} style={{ marginLeft: "auto" }}>{V[v].label}{v === "partial" && ` · ${earned(q, a)}/${q.marks}`}</span>}
+              </div>
+              <div className="ans-stem"><RichP items={q.stem} /></div>
+              <ul className="ans-opts">
+                {q.options.map((o) => {
+                  const right = q.answer.includes(o.id);
+                  const mine = q.type === "mcq" ? a === o.id : Array.isArray(a) && (a as string[]).includes(o.id);
+                  const st = picked(right, mine, submitted && v !== "unanswered");
+                  return (
+                    <li key={o.id} className={st ? `pk pk-${st}` : ""}>
+                      <span className="opt-mark">{o.id}</span>
+                      <span><Rich text={o.text} /></span>
+                      <span className="ans-flags"><PickTag state={st} /></span>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="ans-why">
+                <div className="eyebrow">Why</div>
+                <RichP items={q.explanation} />
+                <Sources items={sources[q.id] ?? []} />
+                {q.relatedGA?.length ? (
+                  <p className="faint" style={{ fontSize: ".85rem" }}>
+                    Reflect on: {q.relatedGA.map((g, gi) => (
+                      <span key={g}>{gi ? ", " : ""}<Link href={`/reflections/${slug}/${g}`}>{gaTitles[g] ?? g}</Link></span>
+                    ))}
+                  </p>
+                ) : null}
+              </div>
+            </li>
+          );
+  };
+
   return (
     <div className="answers">
       <SaveNudge what="answers" />
@@ -73,6 +118,7 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
             <div><span className="pixel">{s.unanswered}</span><span>skipped</span></div>
           </div>
           {extra.length > 0 && <p className="callout yellow" style={{ gridColumn: "1 / -1" }}><strong>{extra.length === 1 ? "One question" : `${extra.length} questions`} from the GA</strong> {extra.length === 1 ? "isn’t" : "aren’t"} part of this score yet. Answer {extra.length === 1 ? "it" : "them"} whenever you like, then add {extra.length === 1 ? "it" : "them"}.</p>}
+          <div style={{ gridColumn: "1 / -1" }}><FixLinks items={qs.map((q, i) => ({ id: q.id, n: i + 1, v: verdict(q, answers[q.id]) })).filter((x) => x.v === "wrong" || x.v === "partial").map((x) => ({ ...x, partial: x.v === "partial" }))} /></div>
           <div className="topic-bars">
             {[...sections.entries()].map(([t, e]) => (
               <div key={t} className="topic-bar">
@@ -98,50 +144,15 @@ export function AnswerKey({ slug, questions: all, sources, gaTitles }: { slug: s
         a terminal, a textbook. Found a mistake? Leave a public note on that GA question so classmates see it.
       </div>
 
-      <ol className="anslist">
-        {qs.map((q, i) => {
-          const a = answers[q.id];
-          const v = verdict(q, a);
-          return (
-            <li key={q.id} id={q.id} className={`ans ${submitted ? v : ""}`}>
-              <div className="ans-head">
-                <span className="pixel">Q{String(i + 1).padStart(2, "0")}</span>
-                <span className={`tag section-${q.section}`}>{SECTION_LABEL[q.section]}</span>
-                <span className={`tag type-${q.type}`}>{TYPE_LABEL[q.type].short}</span>
-                <span className="tag outline">{q.marks} mk</span>
-                {submitted && <span className={`tag ${V[v].cls}`} style={{ marginLeft: "auto" }}>{V[v].label}{v === "partial" && ` · ${earned(q, a)}/${q.marks}`}</span>}
-              </div>
-              <div className="ans-stem"><RichP items={q.stem} /></div>
-              <ul className="ans-opts">
-                {q.options.map((o) => {
-                  const right = q.answer.includes(o.id);
-                  const mine = q.type === "mcq" ? a === o.id : Array.isArray(a) && (a as string[]).includes(o.id);
-                  return (
-                    <li key={o.id} className={`${right ? "right" : ""} ${mine ? "mine" : ""}`}>
-                      <span className="opt-mark">{o.id}</span>
-                      <span><Rich text={o.text} /></span>
-                      <span className="ans-flags mono">{right ? "✓ answer" : ""}{mine ? (right ? " · yours" : "✗ yours") : ""}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="ans-why">
-                <div className="eyebrow">Why</div>
-                <RichP items={q.explanation} />
-                <Sources items={sources[q.id] ?? []} />
-                {q.relatedGA?.length ? (
-                  <p className="faint" style={{ fontSize: ".85rem" }}>
-                    Reflect on: {q.relatedGA.map((g, gi) => (
-                      <span key={g}>{gi ? ", " : ""}<Link href={`/reflections/${slug}/${g}`}>{gaTitles[g] ?? g}</Link></span>
-                    ))}
-                  </p>
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {submitted ? GROUPS.map((g) => {
+        const mine = qs.map((q, i) => ({ q, i })).filter(({ q }) => g.has.includes(verdict(q, answers[q.id])));
+        return mine.length > 0 && (
+          <section key={g.id} className={`ansgroup ${g.id}`}>
+            <h2 className="display">{g.title} <span className="faint">{mine.length}</span></h2>
+            <ol className="anslist">{mine.map(({ q, i }) => row(q, i))}</ol>
+          </section>
+        );
+      }) : <ol className="anslist">{qs.map(row)}</ol>}
     </div>
   );
 }

@@ -410,10 +410,30 @@ textarea.input { resize: vertical; line-height: 1.55; min-height: 120px; }
 .ans-stem { font-size: .98rem; }
 .ans-opts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
 .ans-opts li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--line); font-size: .93rem; }
-.ans-opts li.right { background: color-mix(in srgb, var(--green) 16%, var(--paper)); border-color: var(--green); }
-.ans-opts li.mine:not(.right) { background: color-mix(in srgb, var(--red) 12%, var(--paper)); border-color: var(--red); }
 .ans-opts .opt-mark { width: 24px; height: 24px; font-size: .7rem; }
-.ans-flags { font-size: .66rem; white-space: nowrap; color: var(--ink-2); padding-top: 4px; }
+@media (max-width: 560px) { .ans-opts li { grid-template-columns: 28px minmax(0, 1fr); } .ans-flags { grid-column: 2; } .ans-flags:empty { display: none; } }
+
+/* ---------- options once the answers are out: got it, missed it, wrong pick ---------- */
+.pk { --k: transparent; }
+.pk.pk-hit, .pk.pk-key, .pk-tag.pk-hit, .pk-tag.pk-key { --k: #1fa463; }
+.pk.pk-missed, .pk-tag.pk-missed { --k: var(--yellow); }
+.pk.pk-bad, .pk-tag.pk-bad { --k: var(--red); }
+li.pk:is(.pk-hit, .pk-bad, .pk-missed, .pk-key), .xm-opt-wrap.pk .xm-opt { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--paper)); }
+li.pk.pk-missed, .xm-opt-wrap.pk.pk-missed .xm-opt { border-style: dashed; }
+li.pk.pk-key, .xm-opt-wrap.pk.pk-key .xm-opt { background: var(--paper); }
+.xm-opt-wrap.pk .xm-why { border-color: var(--k); }
+.pk-tag { display: inline-block; padding: 1px 10px; border: 1.5px solid var(--k); border-radius: 999px; font-family: var(--f-body); font-size: .78rem; font-weight: 700; line-height: 1.55; letter-spacing: 0; white-space: nowrap; }
+.pk-tag.pk-hit { background: #157a48; border-color: #157a48; color: #fff; }
+.pk-tag.pk-missed { background: var(--yellow); color: #161513; }
+.pk-tag.pk-bad { background: #c5333a; border-color: #c5333a; color: #fff; }
+.et-opts .pk-tag, .wr-opts .pk-tag { margin-left: 8px; } .xm-why .pk-tag { margin-right: 8px; }
+
+.fixlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0; }
+.fixlinks strong { margin-right: 4px; }
+.fixlinks a { padding: 5px 12px; border-radius: 999px; font-size: .86rem; font-weight: 700; text-decoration: none; background: #c5333a; color: #fff; }
+.fixlinks a.partial { background: var(--yellow); color: #161513; }
+.ansgroup { margin: 0 0 40px; }
+.ansgroup > :is(h2, h3) { font-size: 1.5rem; margin: 26px 0 14px; }
 .ans-subj { display: grid; gap: 12px; margin-bottom: 12px; }
 .ans-why { background: var(--cream); border-radius: 10px; padding: 12px 14px 2px; }
 .ans-why p { margin: 6px 0 10px; font-size: .95rem; }

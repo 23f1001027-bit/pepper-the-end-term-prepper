@@ -11,6 +11,7 @@ import { writtenMarks } from "@/lib/feedback";
 import { earned as earnedFor, scorePaper, tidy, verdict } from "@/lib/scoring";
 import { TASKS } from "@/content/endterm/tasks";
 import type { ETItem, ETPaper, ETQuestion } from "@/content/endterm/types";
+import { FixLinks, GROUPS, PickTag, picked } from "../practice/Picked";
 import { AskAI } from "../written/AskAI";
 import { Blocks } from "../written/Blocks";
 import { Feedback } from "../written/Feedback";
@@ -80,6 +81,36 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
   const wBest = writtenBest(value) ?? 0;
   const best = qs.length && value.best && value.best.score > s.autoScore ? value.best : null;
 
+  const row = ({ q, i, v }: (typeof shown)[number]) => {
+          const kase = paper.cases.find((c) => c.questions.includes(q))!, mine = list(cur.a[q.id]);
+          return (
+            <li key={q.id} id={q.id} className={`et-ans ${v}`}>
+              <div className="et-ans-head">
+                <strong>Q{i + 1}</strong><span className={`et-verdict ${v}`}>{VERDICT[v]}</span>
+                <span className="faint">{q.type.toUpperCase()} · {got[i]}/{q.marks} · {q.topic}{cur.mark.includes(q.id) ? " · ★ marked" : ""}{cur.t[q.id] ? ` · ${mmss(cur.t[q.id])}` : ""}</span>
+              </div>
+              <details className="et-setup"><summary>The situation: {kase.title}</summary><RichP items={kase.setup} /></details>
+              <RichP items={q.stem} />
+              {q.code && <pre className="xm-code"><code>{q.code}</code></pre>}
+              <p className="et-key">Correct: <b>{q.answer.join(", ")}</b> · You: <b>{mine.join(", ") || "—"}</b></p>
+              <ul className="et-opts">
+                {q.options.map((o) => {
+                  const right = q.answer.includes(o.id), on = mine.includes(o.id), st = picked(right, on, mine.length > 0);
+                  return (
+                    <li key={o.id} className={st ? `pk pk-${st}` : ""}>
+                      <b>{o.id}</b>
+                      <div><p><Rich text={o.text} /><PickTag state={st} /></p><p className="et-why"><strong>{right ? "Correct." : "Not this."}</strong> <Rich text={o.why} /></p></div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="et-take"><strong>Remember</strong> <Rich text={q.takeaway} /></p>
+              <Sources items={q.sources} />
+              <p className="et-again"><Link href={`/w/${q.week}/learn#${q.concept}`}>Revise “{conceptTitle(q.week, q.concept)}” in Week {num(q.week)} →</Link></p>
+            </li>
+          );
+  };
+
   return (
     <div className="wrap et-results">
       <nav className="crumbs" aria-label="Breadcrumb"><Link href={home}>{homeName}</Link><span className="sep">/</span><span>{name} · result</span></nav>
@@ -106,6 +137,10 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
           {cur.mode === "exam" && <div><dt>Left the tab</dt><dd>{cur.away}×</dd></div>}
         </dl>
       </section>
+      <FixLinks onJump={() => setFilter("all")} items={[
+        ...qs.flatMap((q, i) => (vs[i] === "wrong" || vs[i] === "partial" ? [{ id: q.id, n: i + 1, partial: vs[i] === "partial" }] : [])),
+        ...wr.flatMap((q, i) => (answers.read(q.id).t.trim() && wMarks[i] !== null && wMarks[i]! < q.marks ? [{ id: q.id, n: qs.length + i + 1, partial: wMarks[i]! > 0 }] : [])),
+      ]} />
       {best && <p className="faint">Your best {wr.length ? "MCQ and MSQ score" : "so far"}: {best.score}/{s.autoMax} ({best.mode === "exam" ? "timed" : "practice"}).</p>}
       {wr.length > 0 && wBest > wGot && <p className="faint">Your best {qs.length ? "written score" : "so far"}: {wBest}/{wMax}.</p>}
       <SaveNudge what="answers" />
@@ -145,37 +180,15 @@ export function Results({ paper, qs: all, cur, value, remark, home, homeName, na
           {FILTERS.map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} disabled={!n(id)} onClick={() => setFilter(id)}>{label} <span>{n(id)}</span></button>)}
         </div>
       </div>
-      <ol className="et-answers">
-        {shown.map(({ q, i, v }) => {
-          const kase = paper.cases.find((c) => c.questions.includes(q))!, mine = list(cur.a[q.id]);
-          return (
-            <li key={q.id} id={q.id} className={`et-ans ${v}`}>
-              <div className="et-ans-head">
-                <strong>Q{i + 1}</strong><span className={`et-verdict ${v}`}>{VERDICT[v]}</span>
-                <span className="faint">{q.type.toUpperCase()} · {got[i]}/{q.marks} · {q.topic}{cur.mark.includes(q.id) ? " · ★ marked" : ""}{cur.t[q.id] ? ` · ${mmss(cur.t[q.id])}` : ""}</span>
-              </div>
-              <details className="et-setup"><summary>The situation: {kase.title}</summary><RichP items={kase.setup} /></details>
-              <RichP items={q.stem} />
-              {q.code && <pre className="xm-code"><code>{q.code}</code></pre>}
-              <p className="et-key">Correct: <b>{q.answer.join(", ")}</b> · You: <b>{mine.join(", ") || "—"}</b></p>
-              <ul className="et-opts">
-                {q.options.map((o) => {
-                  const right = q.answer.includes(o.id), on = mine.includes(o.id);
-                  return (
-                    <li key={o.id} className={`${right ? "right" : ""} ${on && !right ? "wrong" : ""}`}>
-                      <b>{o.id}</b>
-                      <div><p><Rich text={o.text} />{on && <span className="et-you">your pick</span>}</p><p className="et-why"><strong>{right ? "Correct." : "Not this."}</strong> <Rich text={o.why} /></p></div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="et-take"><strong>Remember</strong> <Rich text={q.takeaway} /></p>
-              <Sources items={q.sources} />
-              <p className="et-again"><Link href={`/w/${q.week}/learn#${q.concept}`}>Revise “{conceptTitle(q.week, q.concept)}” in Week {num(q.week)} →</Link></p>
-            </li>
-          );
-        })}
-      </ol>
+      {filter === "all" ? GROUPS.map((g) => {
+        const l = shown.filter((x) => g.has.includes(x.v));
+        return l.length > 0 && (
+          <section key={g.id} className={`ansgroup ${g.id}`}>
+            <h3 className="serif">{g.title} <span className="faint">{l.length}</span></h3>
+            <ol className="et-answers">{l.map(row)}</ol>
+          </section>
+        );
+      }) : <ol className="et-answers">{shown.map(row)}</ol>}
       </>}
 
       {wr.length > 0 && (

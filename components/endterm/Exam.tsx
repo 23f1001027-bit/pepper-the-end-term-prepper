@@ -14,6 +14,7 @@ import { MINUTES } from "@/content/endterm/meta";
 import { TASKS } from "@/content/endterm/tasks";
 import type { ETItem, ETPaper } from "@/content/endterm/types";
 import { AnswerBox } from "../written/AnswerBox";
+import { PickTag, picked } from "../practice/Picked";
 import { AskAI } from "../written/AskAI";
 import { Blocks } from "../written/Blocks";
 import { Feedback } from "../written/Feedback";
@@ -232,13 +233,13 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
                 <p className="xm-hint">{q.type === "mcq" ? "Select one option" : "Select every correct option. Partial marks if you miss some, zero if you pick a wrong one."}</p>
                 <div className="xm-opts" role={q.type === "mcq" ? "radiogroup" : "group"} aria-label="Options">
                   {cq.options.map((o) => {
-                    const on = pick.includes(o.id), right = cq.answer.includes(o.id);
+                    const on = pick.includes(o.id), right = cq.answer.includes(o.id), st = revealed ? picked(right, on, pick.length > 0) : "";
                     return (
-                      <div key={o.id} className={`xm-opt-wrap ${revealed ? (right ? "right" : on ? "wrong" : "") : ""}`}>
+                      <div key={o.id} className={`xm-opt-wrap ${st && `pk pk-${st}`}`}>
                         <button type="button" role={q.type === "mcq" ? "radio" : "checkbox"} aria-checked={on} disabled={revealed} className={`xm-opt ${on ? "on" : ""}`} onClick={() => choose(o.id)}>
                           <span className={`xm-dot ${q.type}`} aria-hidden /><b>{o.id}.</b><span><Rich text={o.text} /></span>
                         </button>
-                        {revealed && <p className="xm-why"><strong>{right ? "✓ Correct." : "✗ Not this."}</strong> <Rich text={o.why} /></p>}
+                        {revealed && <p className="xm-why"><PickTag state={st} /><strong>{right ? "✓ Correct." : "✗ Not this."}</strong> <Rich text={o.why} /></p>}
                       </div>
                     );
                   })}

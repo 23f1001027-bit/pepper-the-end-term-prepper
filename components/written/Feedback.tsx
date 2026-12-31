@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Rich } from "../Rich";
 import { Sources } from "../Sources";
 import type { ETWritten } from "@/content/endterm/types";
+import { PickTag, picked } from "../practice/Picked";
 import { checkReply, fillPrompt, lettersIn, lettersMarks, review, type Note } from "@/lib/feedback";
 import { SendToAI } from "./AskAI";
 import { Blocks } from "./Blocks";
@@ -54,7 +55,7 @@ export function Feedback({ q, text, own, onOwn }: { q: ETWritten; text: string; 
       <div className={`wr-fb ${ok ? "right" : ""}`}>
         <p className="wr-fb-top" role="status"><strong>{ok ? `Right! +${q.marks}` : `${got ? `Partly right: +${got} of ${q.marks}. ` : ""}The answer is ${q.answer.join(", ")}.`}</strong>{!ok && mine.length > 0 && <> {left.length > 0 && `You left out ${left.join(", ")}. `}{off.length > 0 && `${off.join(", ")} ${off.length > 1 ? "don’t" : "doesn’t"} belong. `}</>} <span className="faint">{q.kind === "trace" ? "Each right letter earns a share, and a wrong one cancels a right one." : "Each right letter earns a share, but one wrong letter means zero."}</span></p>
         <ul className="wr-opts">
-          {q.options!.map((o) => { const y = q.answer!.includes(o.id); return <li key={o.id} className={y ? "right" : ""}><b>{o.id}</b><div><p><Rich text={o.text} /></p><p className="wr-why"><strong>{y ? "✓ Holds up." : "✗ Doesn’t."}</strong> <Rich text={o.why} /></p></div></li>; })}
+          {q.options!.map((o) => { const y = q.answer!.includes(o.id); const st = picked(y, mine.includes(o.id), mine.length > 0); return <li key={o.id} className={st ? `pk pk-${st}` : ""}><b>{o.id}</b><div><p><Rich text={o.text} /><PickTag state={st} /></p><p className="wr-why"><strong>{y ? "✓ Holds up." : "✗ Doesn’t."}</strong> <Rich text={o.why} /></p></div></li>; })}
         </ul>
         <p className="et-take"><strong>Remember</strong> <Rich text={q.takeaway} /></p>
         <Sources items={q.sources} />
