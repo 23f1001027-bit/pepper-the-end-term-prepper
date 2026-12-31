@@ -8,7 +8,7 @@ const src = (at: string) => { const [w, c] = at.split("/"); return SOURCES[w][c]
  * Built around the ideas that the GAs, projects and ROE add to each week.
  * Written by Claude, an AI, for practice. Not official and not checked by the course team.
  */
-export const paper4: ETPaper = {
+export const paper4: Omit<ETPaper, "written"> = {
   slug: "paper-4", n: 4, title: "The College Fest", color: "mint",
   blurb: "Posters, tickets, a treasurer's agent, a photo booth and one very long night. Built on the ideas behind the GAs and projects.",
   cases: [

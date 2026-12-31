@@ -7,6 +7,7 @@ import "./styles/cards.css";
 import "./styles/visuals.css";
 import "./styles/desk.css";
 import "./styles/endterm.css";
+import "./styles/written.css";
 import "./styles/landing.css";
 import "./styles/motion.css";
 import "./styles/mobile.css";

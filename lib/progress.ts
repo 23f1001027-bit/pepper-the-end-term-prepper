@@ -12,6 +12,12 @@ export const K = {
   paper: (w: string) => `paper:${w}`,
   /** One end-term practice attempt (answers, timer, result) per paper. */
   et: (paper: string) => `et:${paper}`,
+  /** One attempt at a mini paper of written questions. */
+  mini: (paper: string) => `wp:${paper}`,
+  /** A written answer: t = the text, m = the marks someone gave themselves. */
+  wa: (q: string) => `wa:${q}`,
+  /** A lesson about written answers, marked as "got it". */
+  lesson: (id: string) => `wl:${id}`,
   etRough: (paper: string) => `rough:${paper}`,
   /** The first sign-in tour has been seen. */
   tour: "tour:done",
@@ -44,6 +50,12 @@ export function computeXP(progress: ProgressMap, notes: NoteMap) {
     else if (k.startsWith("pq:") && hasAnswer(val.answer)) xp += 5;
     else if (k.startsWith("paper:") && val.submittedAt) xp += 50 + 5 * (val.correctCount ?? 0);
     else if (k.startsWith("et:") && val.best) xp += 100 + 5 * (val.best.correctCount ?? 0);
+  }
+  // Finished written work. These never go away again, so nobody's level drops.
+  for (const [k, v] of Object.entries(progress)) {
+    if (k.startsWith("et:") && v.value?.wdone) xp += 60;
+    else if (k.startsWith("wp:") && v.value?.wdone) xp += 50;
+    else if (k.startsWith("wl:") && v.value?.done) xp += 10;
   }
   for (const n of Object.values(notes)) xp += n.isPublic ? 25 : 15;
   return xp;

@@ -16,6 +16,7 @@ const MAIN: Item[] = [
   { href: "/shelf", label: "Shelf", icon: "▦" },
   { href: "/reflections", label: "Reflections", icon: "❏", tour: "reflections" },
   { href: "/end-term", label: "End-term practice", icon: "✦", tour: "endterm" },
+  { href: "/written", label: "Written answers", icon: "¶", tour: "written" },
   { href: "/notes", label: "My notes", icon: "✎", tour: "notes" },
   { href: "/community", label: "Community", icon: "☺", members: true, tour: "community" },
   { href: "/keyboard", label: "Broken keyboard", icon: "⌨", tour: "keyboard" },

@@ -5,7 +5,10 @@
  */
 import { CONTENT, SHELF, conceptSources, sourcesFor } from "../content/registry";
 import { SOURCES } from "../content/sources";
-import { PAPERS, questionsOf } from "../content/endterm";
+import { MINIS, PAPERS, questionsOf } from "../content/endterm";
+import { TASK_ORDER } from "../content/endterm/tasks";
+import { checkReply, review, wordsIn } from "../lib/feedback";
+import type { Block } from "../content/endterm/types";
 import { isFresh } from "./gen-outline";
 
 const errors: string[] = [];
@@ -90,6 +93,31 @@ for (const p of PAPERS) {
     if (q.type === "mcq" ? q.answer.length !== 1 || q.options.length !== 4 : !q.answer.length || q.answer.length === q.options.length || q.options.length !== 5) err(p.slug, `${q.id} has a bad number of options or answers`);
     if (q.options.some((o) => !o.why.trim() || !o.text.trim())) err(p.slug, `${q.id} has an option without text or a reason`);
     if (!q.sources.length || q.sources.some((x) => !x || !/^https:\/\//.test(x.url))) err(p.slug, `${q.id} needs a valid source`);
+  }
+}
+
+// Written questions: the full papers mirror the real one, and every model answer has to pass Pepper's own feedback.
+const asText = (b: Block): string => (typeof b === "string" ? b : "code" in b ? b.code : "list" in b ? b.list.map((x, i) => `${i + 1}. ${x}`).join("\n") : "");
+for (const p of [...PAPERS, ...MINIS]) {
+  if (PAPERS.includes(p) && p.written.map((q) => q.kind).join() !== TASK_ORDER.join()) err(p.slug, "written questions aren't the nine kinds, in order");
+  for (const q of p.written) {
+    if (etIds.has(q.id)) err(p.slug, `duplicate id ${q.id}`);
+    etIds.add(q.id);
+    if (!CONTENT[q.week]?.concepts.some((c) => c.id === q.concept)) err(p.slug, `${q.id} points at unknown idea ${q.week}/${q.concept}`);
+    if (!q.sources?.length || q.sources.some((x) => !x || !/^https:\/\//.test(x.url))) err(p.slug, `${q.id} needs a valid source`);
+    if (q.answer) {
+      if (q.options!.length !== 8 || q.answer.length !== 4 || q.options!.some((o) => !o.why.trim())) err(p.slug, `${q.id} needs 8 options with reasons, 4 of them right`);
+      continue;
+    }
+    if (q.points!.reduce((s, x) => s + x.m, 0) !== q.marks) err(p.slug, `${q.id}: the points don't add up to ${q.marks}`);
+    const model = q.model!.map(asText).join("\n").replace(/\*\*/g, ""), fb = review(q, model);
+    if (wordsIn(model) > q.words) err(p.slug, `${q.id}: the model answer is over the word limit`);
+    for (const n of fb.notes) if (n.ok === "fix") err(p.slug, `${q.id}: feedback on its own model answer says "${n.text}"`);
+    fb.marks.forEach((m, i) => { if (m !== null && m < q.points![i].m) err(p.slug, `${q.id}: its model answer loses marks on point ${i + 1}`); });
+    for (const c of q.check?.prompt?.cases ?? []) {
+      const pr = q.check!.prompt!, ideal = Object.fromEntries(pr.keys.map((k) => [k, k === pr.quote ? "" : c.expect[k]?.[0]]));
+      if (!checkReply(q, c, JSON.stringify(ideal)).right) err(p.slug, `${q.id}: an ideal reply to "${c.input.slice(0, 30)}" fails its own test`);
+    }
   }
 }
 

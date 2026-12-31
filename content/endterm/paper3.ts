@@ -3,7 +3,7 @@ import { mcq, msq } from "./make";
 import type { ETPaper } from "./types";
 
 /** Written by Claude, an AI, for practice. Not official and not checked by the course team. */
-export const paper3: ETPaper = {
+export const paper3: Omit<ETPaper, "written"> = {
   slug: "paper-3", n: 3, title: "The Last Bus", color: "rose",
   blurb: "A blank bus map, voice notes, a policy bot with old answers and a crew of researchers.",
   cases: [

@@ -8,9 +8,18 @@ import { SaveNudge } from "../SaveNudge";
 import { Sources } from "../Sources";
 import { useBrokenKeyboard } from "../practice/BrokenKeyboard";
 import { hasAnswer } from "@/lib/progress";
+import { lettersRight } from "@/lib/feedback";
 import { verdict } from "@/lib/scoring";
-import type { ETPaper, ETQuestion } from "@/content/endterm/types";
-import { CELL_LABEL, cellState, mmss, secondsLeft, type Attempt, type CellState, type useAttempt } from "./attempt";
+import { MINUTES } from "@/content/endterm/meta";
+import { TASKS } from "@/content/endterm/tasks";
+import type { ETItem, ETPaper } from "@/content/endterm/types";
+import { AnswerBox } from "../written/AnswerBox";
+import { AskAI } from "../written/AskAI";
+import { Blocks } from "../written/Blocks";
+import { Feedback } from "../written/Feedback";
+import { useAnswers } from "../written/useAnswer";
+import { CELL_LABEL, cellState, isWritten, mmss, secondsLeft, type Attempt, type CellState, type useAttempt } from "./attempt";
+import { WrittenDisclaimer } from "./Disclaimer";
 import { Rules } from "./Rules";
 import { Calculator, RoughSheet } from "./Tools";
 
@@ -20,15 +29,18 @@ const toPick = (v: unknown): Pick => (Array.isArray(v) ? v : typeof v === "strin
 const same = (a: Pick, b: Pick) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 const STATES: CellState[] = ["unseen", "blank", "answered", "marked", "both"];
 
-export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ETQuestion[]; cur: Attempt } & Pick2) {
+export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; qs: ETItem[]; cur: Attempt; home: string } & Pick2) {
   const { user, guest, online, every, toast } = usePepper();
   const bk = useBrokenKeyboard();
   const exam = cur.mode === "exam";
   const i = Math.min(cur.at, qs.length - 1);
   const q = qs[i];
-  const kase = paper.cases.find((c) => c.questions.includes(q))!;
-  const caseNo = paper.cases.indexOf(kase) + 1;
-  const saved = toPick(cur.a[q.id]);
+  const wq = isWritten(q) ? q : null, cq = isWritten(q) ? null : q;
+  const kase = cq && paper.cases.find((c) => c.questions.includes(cq))!;
+  const caseNo = kase ? paper.cases.indexOf(kase) + 1 : 0;
+  const answers = useAnswers();
+  const mine = wq ? answers.read(wq.id) : null;
+  const saved = cq ? toPick(cur.a[q.id]) : [];
   const [pick, setPick] = useState<Pick>(saved);
   const [tool, setTool] = useState<null | "rough" | "calc">(null);
   const [dialog, setDialog] = useState<null | "rules" | "submit" | "leave">(null);
@@ -37,9 +49,20 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
   const pane = useRef<HTMLDivElement>(null);
   const since = useRef(Date.now());
   const revealed = cur.checked.includes(q.id);
+  /** Hands over whatever is still being typed, and returns it. */
+  const flush = useRef<() => string>(() => "");
+  const [looked, setLooked] = useState(mine?.t ?? ""); // the version of a written answer that the comments are about
+  const fbTop = useRef<HTMLDivElement>(null);
+  const keep = (text: string) => {
+    if (!wq) return;
+    answers.write(wq.id, { ...answers.read(wq.id), t: text });
+    // The attempt itself only notes that there is an answer.
+    patch((c) => { const a = { ...c.a }; if (text.trim()) a[wq.id] = "w"; else delete a[wq.id]; return { a }; });
+  };
+  const typed = () => { const t = wq ? flush.current() : ""; return { t, fresh: wq ? { [wq.id]: { ...answers.read(wq.id), t } } : undefined }; };
   const dirty = !same(pick, saved);
 
-  useEffect(() => { setPick(saved); pane.current?.scrollTo(0, 0); }, [q.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPick(saved); setLooked(mine?.t ?? ""); pane.current?.scrollTo(0, 0); }, [q.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Time on the current question since we last looked (a forgotten tab counts for ten minutes at most). */
   const spent = useCallback((c: Attempt) => {
@@ -51,10 +74,12 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
 
   const goTo = (n: number, extra: (c: Attempt) => Partial<Attempt> = () => ({})) => {
     const to = Math.max(0, Math.min(qs.length - 1, n));
+    typed();
     patch((c) => ({ ...extra(c), t: spent(c), at: to, seen: c.seen.includes(qs[to].id) ? c.seen : [...c.seen, qs[to].id] }));
     setPalette(false);
   };
   const store = (c: Attempt): Partial<Attempt> => {
+    if (!cq) return {};
     const a = { ...c.a };
     if (pick.length) a[q.id] = q.type === "mcq" ? pick[0] : [...pick].sort();
     else delete a[q.id];
@@ -71,7 +96,7 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
     if (last) toast("Marked. That was the last question.");
   };
   const choose = (id: string) => {
-    if (revealed) return;
+    if (revealed || !cq) return;
     const next = q.type === "mcq" ? (pick[0] === id ? [] : [id]) : pick.includes(id) ? pick.filter((x) => x !== id) : [...pick, id];
     setPick(next);
     // Practice keeps every click. The exam only keeps what you save, like the real portal.
@@ -81,21 +106,29 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
     setPick([]);
     patch((c) => { const a = { ...c.a }; delete a[q.id]; return { a, mark: c.mark.filter((x) => x !== q.id) }; });
   };
-  const check = () => patch((c) => ({ ...store(c), checked: [...c.checked, q.id] }));
+  const check = () => {
+    const { t } = typed();
+    patch((c) => ({ ...store(c), checked: c.checked.includes(q.id) ? c.checked : [...c.checked, q.id] }));
+    if (!wq) return;
+    setLooked(t);
+    setTimeout(() => fbTop.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
   const leaveFullscreen = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
-  const finish = () => { const t = spent(cur); leaveFullscreen(); submit({ ...store(cur), t }); };
+  const finish = () => { const { fresh } = typed(); const t = spent(cur); leaveFullscreen(); submit({ ...store(cur), t }, fresh); };
 
   // ---- clock ----
   const submitRef = useRef(submit);
   submitRef.current = submit;
   const curRef = useRef(cur);
   curRef.current = cur;
+  const typedRef = useRef(typed);
+  typedRef.current = typed;
   useEffect(() => {
     if (!exam) return;
     const tick = () => {
       const s = secondsLeft(curRef.current);
       setLeft(s);
-      if (s <= 0) { leaveFullscreen(); submitRef.current({ timeUp: true, t: spent(curRef.current) }); }
+      if (s <= 0) { leaveFullscreen(); const { fresh } = typedRef.current(); submitRef.current({ timeUp: true, t: spent(curRef.current) }, fresh); }
     };
     tick();
     const t = setInterval(tick, 500);
@@ -129,7 +162,7 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
     if (e.key === "Escape") { setTool(null); setPalette(false); return; }
     if (bk.on || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("textarea,input,select")) return;
     const k = e.key.toUpperCase();
-    if (k.length === 1 && q.options.some((o) => o.id === k)) choose(k);
+    if (k.length === 1 && cq?.options.some((o) => o.id === k)) choose(k);
     else if (e.key === "ArrowRight") saveNext();
     else if (e.key === "ArrowLeft") { if (i) jump(i - 1); }
     else if (k === "M") markNext();
@@ -145,7 +178,17 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
   const fullscreen = () => (document.fullscreenElement ? leaveFullscreen() : document.documentElement.requestFullscreen?.().catch(() => toast("Full screen isn’t available here")));
   const states = qs.map((x) => cellState(cur, x.id));
   const count = (s: CellState) => states.filter((x) => x === s).length;
-  const v = revealed ? verdict(q, cur.a[q.id]) : null;
+  const v = revealed && cq ? verdict(cq, cur.a[q.id]) : null;
+  const locked = revealed && !!(cq || wq?.answer); // open answers can always be improved
+  const firstWritten = qs.findIndex(isWritten);
+  const cell = (x: ETItem, n: number) => {
+    const res = cur.checked.includes(x.id) ? (isWritten(x) ? (x.answer && answers.read(x.id).t ? (lettersRight(x, answers.read(x.id).t) ? "correct" : "wrong") : null) : verdict(x, cur.a[x.id])) : null;
+    return (
+      <button key={x.id} type="button" className={`cell ${states[n]} ${n === i ? "cur" : ""}`} aria-current={n === i || undefined} aria-label={`Question ${n + 1}, ${CELL_LABEL[states[n]].toLowerCase()}`} onClick={() => jump(n)}>
+        {n + 1}{res && <em aria-hidden>{res === "correct" ? "✓" : "✗"}</em>}
+      </button>
+    );
+  };
 
   return (
     <div className={`xm ${exam ? "is-exam" : "is-practice"}`}>
@@ -172,39 +215,52 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
         <section className="xm-main">
           <div className="xm-qbar">
             <h1>Question {i + 1}<small>/{qs.length}</small></h1>
-            <span className="xm-type">{q.type === "mcq" ? "Multiple choice · one correct" : "Multiple select · one or more correct"}</span>
+            <span className="xm-type">{wq ? `Written · ${TASKS[wq.kind].label.toLowerCase()} · up to ${wq.words} words` : q.type === "mcq" ? "Multiple choice · one correct" : "Multiple select · one or more correct"}</span>
             <span className="xm-marks"><b>+{q.marks}</b><b className="zero">−0</b></span>
             <button type="button" className="xm-palbtn" onClick={() => setPalette(true)}>▦ Palette</button>
           </div>
 
           <div className="xm-pane" ref={pane}>
             <div className="xm-col">
-              <details className="xm-case" open key={kase.id}>
-                <summary><span>Situation {caseNo} of {paper.cases.length}</span><strong>{kase.title}</strong></summary>
-                <RichP items={kase.setup} />
-              </details>
-              <div className="xm-stem"><RichP items={q.stem} /></div>
-              {q.code && <pre className="xm-code"><code>{q.code}</code></pre>}
-              <p className="xm-hint">{q.type === "mcq" ? "Select one option" : "Select every correct option. Marks only for the exact set."}</p>
-              <div className="xm-opts" role={q.type === "mcq" ? "radiogroup" : "group"} aria-label="Options">
-                {q.options.map((o) => {
-                  const on = pick.includes(o.id), right = q.answer.includes(o.id);
-                  return (
-                    <div key={o.id} className={`xm-opt-wrap ${revealed ? (right ? "right" : on ? "wrong" : "") : ""}`}>
-                      <button type="button" role={q.type === "mcq" ? "radio" : "checkbox"} aria-checked={on} disabled={revealed} className={`xm-opt ${on ? "on" : ""}`} onClick={() => choose(o.id)}>
-                        <span className={`xm-dot ${q.type}`} aria-hidden /><b>{o.id}.</b><span><Rich text={o.text} /></span>
-                      </button>
-                      {revealed && <p className="xm-why"><strong>{right ? "✓ Correct." : "✗ Not this."}</strong> <Rich text={o.why} /></p>}
-                    </div>
-                  );
-                })}
-              </div>
-              {revealed && (
-                <div className={`xm-reveal ${v}`} role="status">
-                  <strong>{v === "correct" ? `Right! +${q.marks}` : v === "wrong" ? `Not quite. The answer is ${q.answer.join(", ")}.` : `The answer is ${q.answer.join(", ")}.`}</strong>
-                  <p><Rich text={q.takeaway} /></p>
-                  <Sources items={q.sources} />
+              {cq && <>
+                <details className="xm-case" open key={kase!.id}>
+                  <summary><span>Situation {caseNo} of {paper.cases.length}</span><strong>{kase!.title}</strong></summary>
+                  <RichP items={kase!.setup} />
+                </details>
+                <div className="xm-stem"><RichP items={cq.stem} /></div>
+                {cq.code && <pre className="xm-code"><code>{cq.code}</code></pre>}
+                <p className="xm-hint">{q.type === "mcq" ? "Select one option" : "Select every correct option. Marks only for the exact set."}</p>
+                <div className="xm-opts" role={q.type === "mcq" ? "radiogroup" : "group"} aria-label="Options">
+                  {cq.options.map((o) => {
+                    const on = pick.includes(o.id), right = cq.answer.includes(o.id);
+                    return (
+                      <div key={o.id} className={`xm-opt-wrap ${revealed ? (right ? "right" : on ? "wrong" : "") : ""}`}>
+                        <button type="button" role={q.type === "mcq" ? "radio" : "checkbox"} aria-checked={on} disabled={revealed} className={`xm-opt ${on ? "on" : ""}`} onClick={() => choose(o.id)}>
+                          <span className={`xm-dot ${q.type}`} aria-hidden /><b>{o.id}.</b><span><Rich text={o.text} /></span>
+                        </button>
+                        {revealed && <p className="xm-why"><strong>{right ? "✓ Correct." : "✗ Not this."}</strong> <Rich text={o.why} /></p>}
+                      </div>
+                    );
+                  })}
                 </div>
+                {revealed && (
+                  <div className={`xm-reveal ${v}`} role="status">
+                    <strong>{v === "correct" ? `Right! +${q.marks}` : v === "wrong" ? `Not quite. The answer is ${cq.answer.join(", ")}.` : `The answer is ${cq.answer.join(", ")}.`}</strong>
+                    <p><Rich text={q.takeaway} /></p>
+                    <Sources items={q.sources} />
+                  </div>
+                )}
+              </>}
+              {wq && (
+                <>
+                  <Blocks items={wq.setup} />
+                  <div className="wr-task"><strong>Your task</strong><Blocks items={wq.task} /></div>
+                  {wq.options && !revealed && <ul className="wr-opts">{wq.options.map((o) => <li key={o.id}><b>{o.id}</b><div><p><Rich text={o.text} /></p></div></li>)}</ul>}
+                  {locked ? <div className="wr-given"><strong>Your answer</strong><p>{mine!.t || "Nothing yet."}</p></div> : <AnswerBox key={wq.id} initial={mine!.t} words={wq.words} onSave={keep} flush={flush} />}
+                  {!exam && <AskAI q={wq} revealed={revealed} text={() => (locked ? mine!.t : flush.current())} />}
+                  {!exam && !revealed && <WrittenDisclaimer short />}
+                  {revealed && <div ref={fbTop} className="wr-fb-wrap"><Feedback q={wq} text={locked ? mine!.t : looked} own={mine!.m} onOwn={(m) => answers.write(wq.id, { ...answers.read(wq.id), t: flush.current() || mine!.t, m })} /></div>}
+                </>
               )}
             </div>
           </div>
@@ -214,8 +270,8 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
 
           <footer className="xm-foot">
             <button type="button" className="xm-b mark" onClick={markNext}><span className="w">Mark for review & next</span><span className="n">Mark & next</span></button>
-            {!revealed && <button type="button" className="xm-b" onClick={clear} disabled={!pick.length && !saved.length}><span className="w">Clear response</span><span className="n">Clear</span></button>}
-            {!exam && !revealed && <button type="button" className="xm-b check" onClick={check}>{pick.length ? "Check answer" : "Show answer"}</button>}
+            {!revealed && cq && <button type="button" className="xm-b" onClick={clear} disabled={!pick.length && !saved.length}><span className="w">Clear response</span><span className="n">Clear</span></button>}
+            {!exam && !locked && <button type="button" className="xm-b check" onClick={check}>{wq ? (revealed ? "Check it again" : wq.answer ? "Check answer" : "Get feedback") : pick.length ? "Check answer" : "Show answer"}</button>}
             <span className="spacer" />
             <button type="button" className="xm-b" onClick={() => jump(i - 1)} disabled={!i}><span className="w">Previous</span><span className="n">Prev</span></button>
             <button type="button" className="xm-b save" onClick={saveNext}>{last ? "Save & finish" : "Save & next"}</button>
@@ -233,16 +289,8 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
           </div>
           <div className="xm-grid-wrap">
             <p className="faint">Choose a question</p>
-            <div className="xm-grid">
-              {qs.map((x, n) => {
-                const res = cur.checked.includes(x.id) ? verdict(x, cur.a[x.id]) : null;
-                return (
-                  <button key={x.id} type="button" className={`cell ${states[n]} ${n === i ? "cur" : ""}`} aria-current={n === i || undefined} aria-label={`Question ${n + 1}, ${CELL_LABEL[states[n]].toLowerCase()}`} onClick={() => jump(n)}>
-                    {n + 1}{res && <em aria-hidden>{res === "correct" ? "✓" : "✗"}</em>}
-                  </button>
-                );
-              })}
-            </div>
+            <div className="xm-grid">{qs.map((x, n) => (isWritten(x) ? null : cell(x, n)))}</div>
+            {firstWritten >= 0 && <>{firstWritten > 0 && <p className="faint xm-grid-part">Written answers</p>}<div className="xm-grid">{qs.map((x, n) => (isWritten(x) ? cell(x, n) : null))}</div></>}
             <SaveNudge what="answers" compact />
           </div>
           <div className="xm-submit">
@@ -255,7 +303,7 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
         {dialog && (
           <div className="modal-backdrop" role="presentation" onClick={() => setDialog(null)}>
             <div className="modal xm-dialog" role="dialog" aria-modal="true" aria-label={{ rules: "Instructions", submit: "Submit", leave: "Leave" }[dialog]} onClick={(e) => e.stopPropagation()}>
-              {dialog === "rules" && <><h2 className="serif">Instructions</h2><Rules mode={cur.mode} /><div className="row end"><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Back to the paper</button></div></>}
+              {dialog === "rules" && <><h2 className="serif">Instructions</h2><Rules mode={cur.mode} qs={qs} minutes={Math.round((cur.limit ?? MINUTES * 60) / 60)} /><div className="row end"><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Back to the paper</button></div></>}
               {dialog === "submit" && (
                 <>
                   <h2 className="serif">{exam ? "Submit the exam?" : "Finish this paper?"}</h2>
@@ -265,7 +313,7 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
                     <li><b>{count("marked") + count("both")}</b> marked for review</li>
                     {exam && <li><b>{mmss(left)}</b> left</li>}
                   </ul>
-                  <p className="muted">You can’t change answers after this. You’ll see your score, the correct answers and the reason for each option.</p>
+                  <p className="muted">You can’t change answers after this. {firstWritten > 0 ? "You’ll see your score, the reasons, and feedback on your written answers." : firstWritten === 0 ? "You’ll see feedback on each answer, and mark the open ones yourself." : "You’ll see your score, the correct answers and the reason for each option."}</p>
                   <div className="row end"><button type="button" className="btn ghost" onClick={() => setDialog(null)}>Keep going</button><button type="button" className="btn yellow" autoFocus onClick={finish}>{exam ? "Submit" : "Finish"}</button></div>
                 </>
               )}
@@ -273,7 +321,7 @@ export function Exam({ paper, qs, cur, patch, submit }: { paper: ETPaper; qs: ET
                 <>
                   <h2 className="serif">{exam ? "Leave the exam?" : "Take a break?"}</h2>
                   <p>{exam ? "The clock keeps running while you’re away. If it runs out, the paper is submitted for you." : "Your place in the paper is kept."}{guest && <> <strong>You’re not signed in, so refreshing or closing the tab wipes this attempt.</strong></>}</p>
-                  <div className="row end"><Link className="btn ghost" href="/end-term" onClick={leaveFullscreen}>{exam ? "Leave" : "Go to all papers"}</Link><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Stay</button></div>
+                  <div className="row end"><Link className="btn ghost" href={home} onClick={leaveFullscreen}>{exam ? "Leave" : "Go to all papers"}</Link><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Stay</button></div>
                 </>
               )}
             </div>

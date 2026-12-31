@@ -3,7 +3,7 @@ import { mcq, msq } from "./make";
 import type { ETPaper } from "./types";
 
 /** Written by Claude, an AI, for practice. Not official and not checked by the course team. */
-export const paper2: ETPaper = {
+export const paper2: Omit<ETPaper, "written"> = {
   slug: "paper-2", n: 2, title: "The Night Shift", color: "sky",
   blurb: "A demo gone wrong, a canteen kiosk, agents left alone overnight and a clinic portal.",
   cases: [

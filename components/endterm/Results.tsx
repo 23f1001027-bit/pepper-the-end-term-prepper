@@ -7,10 +7,16 @@ import { SaveNudge } from "../SaveNudge";
 import { Sources } from "../Sources";
 import { OUTLINE } from "@/content/outline.gen";
 import { shelfItem } from "@/content/shelf";
+import { writtenMarks } from "@/lib/feedback";
 import { scorePaper, verdict } from "@/lib/scoring";
-import type { ETPaper, ETQuestion } from "@/content/endterm/types";
-import { mmss, type Attempt, type PaperValue } from "./attempt";
-import { AIDisclaimer } from "./Disclaimer";
+import { TASKS } from "@/content/endterm/tasks";
+import type { ETItem, ETPaper, ETQuestion } from "@/content/endterm/types";
+import { AskAI } from "../written/AskAI";
+import { Blocks } from "../written/Blocks";
+import { Feedback } from "../written/Feedback";
+import { useAnswers } from "../written/useAnswer";
+import { isChoice, isWritten, marksOf, mmss, writtenBest, type Attempt, type PaperValue, type WrittenValue } from "./attempt";
+import { AIDisclaimer, WrittenDisclaimer } from "./Disclaimer";
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []);
 const FILTERS = [["all", "All"], ["wrong", "Wrong"], ["unanswered", "Skipped"], ["marked", "Marked"], ["correct", "Correct"]] as const;
@@ -28,14 +34,21 @@ function Bar({ label, got, max, href }: { label: string; got: number; max: numbe
   );
 }
 
-export function Results({ paper, qs, cur, value, onRetake }: { paper: ETPaper; qs: ETQuestion[]; cur: Attempt; value: PaperValue; onRetake: () => void }) {
+export function Results({ paper, qs: all, cur, value, remark, home, homeName, name, onRetake }: {
+  paper: ETPaper; qs: ETItem[]; cur: Attempt; value: PaperValue; remark: (fresh: Record<string, WrittenValue>) => void; home: string; homeName: string; name: string; onRetake: () => void;
+}) {
+  // The MCQs and MSQs come first, so their numbers here match the paper's.
+  const qs = useMemo(() => all.filter(isChoice), [all]), wr = useMemo(() => all.filter(isWritten), [all]);
+  const answers = useAnswers();
   const { guest } = usePepper();
   const [filter, setFilter] = useState<Filter>("all");
   const [sure, setSure] = useState(false);
   useEffect(() => { if (!location.hash) window.scrollTo({ top: 0, behavior: "instant" }); }, []);
   const s = useMemo(() => scorePaper(qs, cur.a), [qs, cur.a]);
   const vs = useMemo(() => qs.map((q) => verdict(q, cur.a[q.id])), [qs, cur.a]);
-  const max = s.autoMax, pct = Math.round((s.autoScore / max) * 100);
+  const wMarks = wr.map((q) => { const v = answers.read(q.id); return writtenMarks(q, v.t, v.m); }), toMark = wMarks.filter((m) => m === null).length;
+  const wGot = cur.w ?? 0, wMax = marksOf(wr);
+  const max = s.autoMax + wMax, score = s.autoScore + wGot, pct = Math.round((score / max) * 100);
   const earned = (keep: (q: ETQuestion) => boolean) => ({
     got: qs.reduce((x, q, i) => x + (keep(q) && vs[i] === "correct" ? q.marks : 0), 0),
     max: qs.reduce((x, q) => x + (keep(q) ? q.marks : 0), 0),
@@ -57,37 +70,46 @@ export function Results({ paper, qs, cur, value, onRetake }: { paper: ETPaper; q
     });
     return [...m.values()].sort((a, b) => b.lost - a.lost).slice(0, 6);
   }, [qs, vs]);
-  const slow = qs.map((q, i) => ({ i, s: cur.t[q.id] ?? 0 })).sort((a, b) => b.s - a.s).slice(0, 3).filter((x) => x.s >= 5);
+  const slow = all.map((q, i) => ({ i, s: cur.t[q.id] ?? 0 })).sort((a, b) => b.s - a.s).slice(0, 3).filter((x) => x.s >= 5);
   const num = (w: string) => shelfItem(w)?.spineNumber;
   const conceptTitle = (w: string, c: string) => OUTLINE[w]?.concepts.find((x) => x.id === c)?.title ?? c;
   const shown = qs.map((q, i) => ({ q, i, v: vs[i] })).filter(({ q, v }) => filter === "all" || (filter === "marked" ? cur.mark.includes(q.id) : v === filter));
   const n = (f: Filter) => (f === "all" ? qs.length : f === "marked" ? cur.mark.length : vs.filter((x) => x === f).length);
-  const line = pct >= 85 ? "Spicier than the paper." : pct >= 65 ? "That’s a solid run." : pct >= 40 ? "Good base. The list below shows where the marks are hiding." : "Now you know exactly what to look at. That’s what practice is for.";
-  const best = value.best && value.best.score > s.autoScore ? value.best : null;
+  const line = toMark ? `${toMark} written answer${toMark > 1 ? "s are" : " is"} waiting for your marks, further down.` : pct >= 85 ? "Spicier than the paper." : pct >= 65 ? "That’s a solid run." : pct >= 40 ? "Good base. The rest of this page shows where the marks are hiding." : "Now you know exactly what to look at. That’s what practice is for.";
+  const wBest = writtenBest(value) ?? 0;
+  const best = qs.length && value.best && value.best.score > s.autoScore ? value.best : null;
 
   return (
     <div className="wrap et-results">
-      <nav className="crumbs" aria-label="Breadcrumb"><Link href="/end-term">End-term practice</Link><span className="sep">/</span><span>Paper {paper.n} · result</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link href={home}>{homeName}</Link><span className="sep">/</span><span>{name} · result</span></nav>
       {cur.timeUp && <p className="et-timeup">⏱ Time ran out, so the paper submitted itself with the answers you had saved.</p>}
 
       <section className="et-score">
         <div className="et-score-main">
           <span className="eyebrow">{paper.title} · {cur.mode === "exam" ? "timed exam" : "practice mode"}</span>
-          <h1 className="serif"><span>{s.autoScore}</span><small> / {max} marks</small></h1>
+          <h1 className="serif"><span>{score}</span><small> / {max} marks</small></h1>
           <p>{line}</p>
         </div>
         <dl>
           <div><dt>Score</dt><dd>{pct}%</dd></div>
-          <div className="ok"><dt>Correct</dt><dd>{s.correctCount}</dd></div>
-          <div className="no"><dt>Wrong</dt><dd>{s.wrongCount}</dd></div>
-          <div><dt>Skipped</dt><dd>{s.unanswered}</dd></div>
+          {qs.length > 0 && <>
+            <div className="ok"><dt>Correct</dt><dd>{s.correctCount}</dd></div>
+            <div className="no"><dt>Wrong</dt><dd>{s.wrongCount}</dd></div>
+            <div><dt>Skipped</dt><dd>{s.unanswered}</dd></div>
+          </>}
+          {qs.length > 0 && wr.length > 0 && <div><dt>MCQ and MSQ</dt><dd>{s.autoScore}/{s.autoMax}</dd></div>}
+          {wr.length > 0 && <div><dt>Written</dt><dd>{wGot}/{wMax}</dd></div>}
+          {wr.length > 0 && <div><dt>Still to mark</dt><dd>{toMark}</dd></div>}
           <div><dt>{cur.mode === "exam" ? "Time used" : "Time spent"}</dt><dd>{mmss(cur.used ?? 0)}</dd></div>
           {cur.mode === "exam" && <div><dt>Left the tab</dt><dd>{cur.away}×</dd></div>}
         </dl>
       </section>
-      {best && <p className="faint">Your best so far: {best.score}/{max} ({best.mode === "exam" ? "timed" : "practice"}).</p>}
+      {best && <p className="faint">Your best {wr.length ? "MCQ and MSQ score" : "so far"}: {best.score}/{s.autoMax} ({best.mode === "exam" ? "timed" : "practice"}).</p>}
+      {wr.length > 0 && wBest > wGot && <p className="faint">Your best {qs.length ? "written score" : "so far"}: {wBest}/{wMax}.</p>}
       <SaveNudge what="answers" />
+      {qs.length > 0 && wr.length > 0 && <p><a href="#written">Go to your written answers ↓</a></p>}
 
+      {qs.length > 0 && <>
       <div className="et-break">
         <section>
           <h2 className="serif">By week</h2>
@@ -110,7 +132,7 @@ export function Results({ paper, qs, cur, value, onRetake }: { paper: ETPaper; q
               ))}
             </ul>
           ) : <p>Nothing. Full marks!</p>}
-          {slow.length > 0 && <><h2 className="serif">Took the longest</h2><p className="et-slow">{slow.map((x) => <a key={x.i} href={`#${qs[x.i].id}`} onClick={() => setFilter("all")}>Q{x.i + 1} <span className="mono">{mmss(x.s)}</span></a>)}</p></>}
+          {slow.length > 0 && <><h2 className="serif">Took the longest</h2><p className="et-slow">{slow.map((x) => <a key={x.i} href={`#${all[x.i].id}`} onClick={() => setFilter("all")}>Q{x.i + 1} <span className="mono">{mmss(x.s)}</span></a>)}</p></>}
         </section>
       </div>
 
@@ -152,12 +174,38 @@ export function Results({ paper, qs, cur, value, onRetake }: { paper: ETPaper; q
           );
         })}
       </ol>
+      </>}
+
+      {wr.length > 0 && (
+        <section id="written" className="et-written">
+          <h2 className="serif">Your written answers</h2>
+          <WrittenDisclaimer />
+          <ol className="et-answers">
+            {wr.map((q, n) => {
+              const v = answers.read(q.id), m = wMarks[n], own = m ?? (v.m ?? []).reduce<number>((x, y) => x + (y ?? 0), 0);
+              return (
+                <li key={q.id} id={q.id} className="et-ans">
+                  <div className="et-ans-head">
+                    <strong>Q{qs.length + n + 1}</strong><span className={`et-verdict ${m === null ? "" : m === q.marks ? "correct" : m === 0 ? "wrong" : ""}`}>{!v.t.trim() ? "– Skipped" : m === null ? "Yours to mark" : `${own}/${q.marks}`}</span>
+                    <span className="faint">{TASKS[q.kind].label} · {q.marks} marks · {q.topic}{cur.mark.includes(q.id) ? " · ★ marked" : ""}{cur.t[q.id] ? ` · ${mmss(cur.t[q.id])}` : ""}</span>
+                  </div>
+                  <details className="et-setup"><summary>The question</summary><Blocks items={q.setup} /><div className="wr-task"><strong>The task</strong><Blocks items={q.task} /></div></details>
+                  <div className="wr-given"><strong>Your answer</strong><p>{v.t.trim() || "Nothing."}</p></div>
+                  {v.t.trim() && <AskAI q={q} text={() => v.t} />}
+                  <Feedback q={q} text={v.t} own={v.m} onOwn={(own) => { const next = { ...v, m: own }; answers.write(q.id, next); remark({ [q.id]: next }); }} />
+                  <p className="et-again"><Link href={`/w/${q.week}/learn#${q.concept}`}>Revise “{conceptTitle(q.week, q.concept)}” in Week {num(q.week)} →</Link></p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       <div className="et-go">
         {sure ? (
-          <><span>Start again? {guest ? "This result will be gone." : "Your best score is kept; these answers are cleared."}</span><button type="button" className="btn yellow" onClick={onRetake}>Yes, start again</button><button type="button" className="btn ghost" onClick={() => setSure(false)}>Cancel</button></>
+          <><span>Start again? {guest ? "This result will be gone." : wr.length ? "Your best score is kept. These answers are cleared, and so is everything you wrote." : "Your best score is kept; these answers are cleared."}</span><button type="button" className="btn yellow" onClick={onRetake}>Yes, start again</button><button type="button" className="btn ghost" onClick={() => setSure(false)}>Cancel</button></>
         ) : (
-          <><Link href="/end-term" className="btn yellow">All papers</Link><button type="button" className="btn ghost" onClick={() => setSure(true)}>Take it again</button></>
+          <><Link href={home} className="btn yellow">All papers</Link><button type="button" className="btn ghost" onClick={() => setSure(true)}>Take it again</button></>
         )}
       </div>
     </div>

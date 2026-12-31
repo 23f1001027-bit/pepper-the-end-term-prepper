@@ -64,7 +64,7 @@ export default function ShelfPage() {
           <span className="pyq-text">
             <span className="tag red">REAL PAPER</span>
             <strong className="pyq-title">Try the previous term&apos;s end-term paper</strong>
-            <span className="muted pyq-sub">The real thing, on btechi.in ↗ · an external site, not part of Pepper</span>
+            <span className="muted pyq-sub">The real thing, on quizpractice.space ↗ · an external site, not part of Pepper</span>
           </span>
           <span className="pyq-go" aria-hidden>→</span>
         </a>
@@ -86,7 +86,8 @@ export default function ShelfPage() {
             { n: "01", t: "Learn it from zero", d: "Short, plain-words explainers with pictures and one tiny quiz each. Must-knows first; the rest is optional.", c: "yellow" },
             { n: "02", t: "Sit a practice paper", d: "A gentle warm-up, then a few exam-style MCQs and MSQs. Short explanations at the end, with sources.", c: "blue" },
             { n: "03", t: "Reflect on the GA", d: "Every question has its own page in Reflections, with a space to write what you took from it.", c: "pink" },
-            { n: "04", t: "Leave a note", d: "Jot what you learnt next to anything. It autosaves as you type. Keep it private, or share it as a tip for classmates.", c: "green" },
+            { n: "04", t: "Practise writing", d: "Short lessons on prompts and written answers, then mini papers with feedback. Find them under Written answers.", c: "yellow" },
+            { n: "05", t: "Leave a note", d: "Jot what you learnt next to anything. It autosaves as you type. Keep it private, or share it as a tip for classmates.", c: "green" },
           ].map((s, i) => (
             <div key={s.n} className={`step card rise d${i + 1}`}>
               <span className={`tag ${s.c}`}>STEP {s.n}</span>
