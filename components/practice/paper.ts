@@ -11,8 +11,8 @@ export const SECTION_LABEL: Record<PracticeQuestion["section"], string> = {
   ga: "From the GA",
 };
 
-/** Roughly the last end-term's pace: 90 minutes for 39 marks. */
-export const minutesFor = (marks: number) => Math.max(5, Math.round((marks * 90) / 39 / 5) * 5);
+/** The end-term's pace: 90 minutes for 80 marks. */
+export const minutesFor = (marks: number) => Math.max(5, Math.round((marks * 90) / 80 / 5) * 5);
 
 export type PaperState = { startedAt?: string; submittedAt?: string; autoScore?: number; autoMax?: number; correctCount?: number;
   /** Best share of marks so far (0 to 1), so answering questions added later can't undo it. */

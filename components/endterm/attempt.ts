@@ -4,7 +4,7 @@ import { usePepper } from "../PepperProvider";
 import { K, hasAnswer } from "@/lib/progress";
 import { writtenMarks } from "@/lib/feedback";
 import { scorePaper, tidy } from "@/lib/scoring";
-import { MINUTES, WRITTEN_MINUTES } from "@/content/endterm/meta";
+import { MINUTES, PART_MINUTES } from "@/content/endterm/meta";
 import type { ETItem, ETPaper, ETQuestion, ETWritten } from "@/content/endterm/types";
 
 export type Mode = "practice" | "exam";
@@ -13,7 +13,7 @@ export type Part = "mcq" | "written" | "all";
 export type Attempt = {
   mode: Mode;
   part?: Part;
-  /** Time limit in seconds, if it isn't the MCQ part's. */
+  /** Time limit in seconds, if it isn't 90 minutes. */
   limit?: number;
   /** Scored with partial marks. Results from before that are brought up to date (lib/rescore.ts). */
   partial?: boolean;
@@ -43,10 +43,11 @@ export const writtenBest = (v: PaperValue) => (v.wdone ? Math.max(v.wbest ?? 0, 
 export const isWritten = (q: ETItem): q is ETWritten => q.type === "text";
 export const isChoice = (q: ETItem): q is ETQuestion => q.type !== "text";
 export const itemsOfPart = (p: ETPaper, part: Part): ETItem[] => [...(part === "written" ? [] : p.cases.flatMap((c) => c.questions)), ...(part === "mcq" ? [] : p.written)];
-export const minutesOf = (part: Part) => (part === "written" ? 0 : MINUTES) + (part === "mcq" ? 0 : WRITTEN_MINUTES);
+export const minutesOf = (part: Part) => (part === "all" ? MINUTES : PART_MINUTES);
 export const marksOf = (qs: ETItem[]) => qs.reduce((s, q) => s + q.marks, 0);
 
-const LIMIT_S = MINUTES * 60;
+/** What an attempt without a saved limit means. Older ones rely on it, so it stays at 90 minutes whatever MINUTES becomes. */
+export const LIMIT_S = 90 * 60;
 const limitOf = (cur: Attempt) => cur.limit ?? LIMIT_S;
 export const secondsLeft = (cur: Attempt, now = Date.now()) => Math.max(0, limitOf(cur) - Math.floor((now - Date.parse(cur.startedAt)) / 1000));
 export const mmss = (s: number) => {

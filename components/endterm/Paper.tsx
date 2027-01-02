@@ -13,7 +13,6 @@ import { Exam } from "./Exam";
 import { Results } from "./Results";
 import { Rules } from "./Rules";
 
-const howLong = (m: number) => (m % 60 === 0 && m > 60 ? `${m / 60} hours` : `${m} minutes`);
 const PARTS: { id: Part; title: string }[] = [{ id: "all", title: "The whole paper" }, { id: "mcq", title: "Only MCQs and MSQs" }, { id: "written", title: "Only the written part" }];
 
 /** A full end-term paper, or (mini) a short one with only written questions. */
@@ -34,7 +33,7 @@ export function EndTermPaper({ paper, mini = false }: { paper: ETPaper; mini?: b
   const minutes = mini ? MINI_MINUTES : minutesOf(part);
   const modes: { id: Mode; title: string; sub: string; points: string[] }[] = [
     { id: "practice", title: "Practice mode", sub: "no clock", points: [part === "written" ? "Get feedback as you go" : "Check each answer as you go", part === "written" ? "Improve your answer and check again" : "See the reasons right away", "Stop and come back any time"] },
-    { id: "exam", title: "Timed exam", sub: howLong(minutes), points: ["Like the real portal", part === "written" ? "Feedback at the end" : "Answers and reasons at the end", "Submits itself at zero"] },
+    { id: "exam", title: "Timed exam", sub: `${minutes} minutes`, points: ["Like the real portal", part === "written" ? "Feedback at the end" : "Answers and reasons at the end", "Submits itself at zero"] },
   ];
   const count = (t: "mcq" | "msq") => qs.filter((q) => q.type === t).length;
   const written = qs.length - qs.filter(isChoice).length;

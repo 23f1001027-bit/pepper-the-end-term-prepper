@@ -10,7 +10,6 @@ import { useBrokenKeyboard } from "../practice/BrokenKeyboard";
 import { hasAnswer } from "@/lib/progress";
 import { lettersMarks } from "@/lib/feedback";
 import { earned, verdict } from "@/lib/scoring";
-import { MINUTES } from "@/content/endterm/meta";
 import { TASKS } from "@/content/endterm/tasks";
 import type { ETItem, ETPaper } from "@/content/endterm/types";
 import { AnswerBox } from "../written/AnswerBox";
@@ -19,7 +18,7 @@ import { AskAI } from "../written/AskAI";
 import { Blocks } from "../written/Blocks";
 import { Feedback } from "../written/Feedback";
 import { useAnswers } from "../written/useAnswer";
-import { CELL_LABEL, cellState, isWritten, mmss, secondsLeft, type Attempt, type CellState, type useAttempt } from "./attempt";
+import { LIMIT_S, CELL_LABEL, cellState, isWritten, mmss, secondsLeft, type Attempt, type CellState, type useAttempt } from "./attempt";
 import { WrittenDisclaimer } from "./Disclaimer";
 import { Rules } from "./Rules";
 import { Calculator, RoughSheet } from "./Tools";
@@ -304,7 +303,7 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
         {dialog && (
           <div className="modal-backdrop" role="presentation" onClick={() => setDialog(null)}>
             <div className="modal xm-dialog" role="dialog" aria-modal="true" aria-label={{ rules: "Instructions", submit: "Submit", leave: "Leave" }[dialog]} onClick={(e) => e.stopPropagation()}>
-              {dialog === "rules" && <><h2 className="serif">Instructions</h2><Rules mode={cur.mode} qs={qs} minutes={Math.round((cur.limit ?? MINUTES * 60) / 60)} /><div className="row end"><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Back to the paper</button></div></>}
+              {dialog === "rules" && <><h2 className="serif">Instructions</h2><Rules mode={cur.mode} qs={qs} minutes={Math.round((cur.limit ?? LIMIT_S) / 60)} /><div className="row end"><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Back to the paper</button></div></>}
               {dialog === "submit" && (
                 <>
                   <h2 className="serif">{exam ? "Submit the exam?" : "Finish this paper?"}</h2>
