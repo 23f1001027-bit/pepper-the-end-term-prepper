@@ -21,6 +21,7 @@ import { useAnswers } from "../written/useAnswer";
 import { LIMIT_S, CELL_LABEL, cellState, isWritten, mmss, secondsLeft, type Attempt, type CellState, type useAttempt } from "./attempt";
 import { WrittenDisclaimer } from "./Disclaimer";
 import { Rules } from "./Rules";
+import { SwitchMode } from "./SwitchMode";
 import { Calculator, RoughSheet } from "./Tools";
 
 type Api = ReturnType<typeof useAttempt>;
@@ -29,7 +30,7 @@ const toPick = (v: unknown): Pick => (Array.isArray(v) ? v : typeof v === "strin
 const same = (a: Pick, b: Pick) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
 const STATES: CellState[] = ["unseen", "blank", "answered", "marked", "both"];
 
-export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; qs: ETItem[]; cur: Attempt; home: string } & Pick2) {
+export function Exam({ paper, qs, cur, patch, submit, restart, minutes, home }: { paper: ETPaper; qs: ETItem[]; cur: Attempt; home: string; minutes: number } & Pick2) {
   const { user, guest, online, every, toast } = usePepper();
   const bk = useBrokenKeyboard();
   const exam = cur.mode === "exam";
@@ -43,7 +44,7 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
   const saved = cq ? toPick(cur.a[q.id]) : [];
   const [pick, setPick] = useState<Pick>(saved);
   const [tool, setTool] = useState<null | "rough" | "calc">(null);
-  const [dialog, setDialog] = useState<null | "rules" | "submit" | "leave">(null);
+  const [dialog, setDialog] = useState<null | "rules" | "submit" | "leave" | "switch">(null);
   const [palette, setPalette] = useState(false);
   const [left, setLeft] = useState(() => secondsLeft(cur));
   const pane = useRef<HTMLDivElement>(null);
@@ -116,6 +117,14 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
   const leaveFullscreen = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   const finish = () => { const { fresh } = typed(); const t = spent(cur); leaveFullscreen(); submit({ ...store(cur), t }, fresh); };
 
+  const over = useRef(false); // started over: nothing from this attempt may reach the new one
+  const change = (mode: Attempt["mode"]) => {
+    typed(); // leaves the answer box with nothing to hand over later
+    over.current = true;
+    restart(mode, minutes);
+    toast(mode === "exam" ? `Timed mode, from the start. You have ${minutes} minutes.` : "Practice mode, from the start.", mode === "exam" ? "⏱" : "✓");
+  };
+
   // ---- clock ----
   const submitRef = useRef(submit);
   submitRef.current = submit;
@@ -153,7 +162,7 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
     el.style.overflow = "hidden";
     return () => { el.style.overflow = was; };
   }, []);
-  useEffect(() => () => { patch((c) => ({ t: spent(c) })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (!over.current) patch((c) => ({ t: spent(c) })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- keyboard shortcuts, unless the keyboard is "broken" ----
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -294,6 +303,7 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
             <SaveNudge what="answers" compact />
           </div>
           <div className="xm-submit">
+            <button type="button" className="btn ghost sm" onClick={() => setDialog("switch")}>⇄ Switch mode or restart</button>
             <button type="button" className="btn yellow" onClick={() => setDialog("submit")}>{exam ? "Submit exam" : "Finish & see results"}</button>
             <button type="button" className="linklike" onClick={() => setDialog("leave")}>{exam ? "Leave the exam" : "Take a break"}</button>
           </div>
@@ -302,8 +312,9 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
 
         {dialog && (
           <div className="modal-backdrop" role="presentation" onClick={() => setDialog(null)}>
-            <div className="modal xm-dialog" role="dialog" aria-modal="true" aria-label={{ rules: "Instructions", submit: "Submit", leave: "Leave" }[dialog]} onClick={(e) => e.stopPropagation()}>
+            <div className="modal xm-dialog" role="dialog" aria-modal="true" aria-label={{ rules: "Instructions", submit: "Submit", leave: "Leave", switch: "Switch mode or restart" }[dialog]} onClick={(e) => e.stopPropagation()}>
               {dialog === "rules" && <><h2 className="serif">Instructions</h2><Rules mode={cur.mode} qs={qs} minutes={Math.round((cur.limit ?? LIMIT_S) / 60)} /><div className="row end"><button type="button" className="btn yellow" autoFocus onClick={() => setDialog(null)}>Back to the paper</button></div></>}
+              {dialog === "switch" && <SwitchMode cur={cur} minutes={minutes} answered={qs.filter((x) => hasAnswer(cur.a[x.id])).length} onPick={change} onClose={() => setDialog(null)} />}
               {dialog === "submit" && (
                 <>
                   <h2 className="serif">{exam ? "Submit the exam?" : "Finish this paper?"}</h2>
@@ -331,4 +342,4 @@ export function Exam({ paper, qs, cur, patch, submit, home }: { paper: ETPaper; 
     </div>
   );
 }
-type Pick2 = { patch: Api["patch"]; submit: Api["submit"] };
+type Pick2 = { patch: Api["patch"]; submit: Api["submit"]; restart: Api["restart"] };

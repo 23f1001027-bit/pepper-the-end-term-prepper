@@ -142,6 +142,13 @@
 .xm-submit { flex: none; display: grid; gap: 8px; justify-items: center; padding: 13px 16px; border-top: 1px solid var(--line-2); }
 .xm-submit .btn { width: 100%; justify-content: center; }
 .xm-submit .linklike { font-size: .88rem; min-height: 30px; }
+.xm-switch { display: grid; gap: 8px; }
+.xm-switch label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--line-2); border-radius: 12px; cursor: pointer; }
+.xm-switch label.on { border-color: var(--ink); background: var(--paper-2); }
+.xm-switch label:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.xm-switch input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--ink); }
+.xm-switch strong, .xm-switch small { display: block; } .xm-switch small { font-size: .88rem; line-height: 1.45; color: var(--ink-2); }
+.xm-switch-warn { margin: 12px 0 0; font-size: .92rem; }
 .xm-shade { display: none; }
 .xm-dialog h2 { font-size: 1.6rem; margin: 0 0 12px; }
 .xm-dialog .row.end { justify-content: flex-end; margin-top: 18px; }

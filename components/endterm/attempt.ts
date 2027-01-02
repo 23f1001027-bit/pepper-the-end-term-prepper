@@ -91,6 +91,15 @@ export function useAttempt(key: string, qs: ETItem[]) {
     put({ ...latest.current, cur: { mode, part, ...(minutes * 60 === LIMIT_S ? {} : { limit: minutes * 60 }), startedAt: new Date().toISOString(), at: 0, a: {}, seen: [items[0].id], mark: [], checked: [], t: {}, away: 0 } });
   }, [put]);
 
+  /** Starts a running attempt over, in either mode. Everything in it goes; results of finished attempts are never touched. */
+  const restart = useCallback((mode: Mode, minutes: number) => {
+    const c = latest.current.cur;
+    if (!c || c.submittedAt) return;
+    const keys = qs.filter(isWritten).map((q) => K.wa(q.id));
+    if (keys.length) clearProgress({ keys });
+    start(mode, qs, c.part ?? "mcq", minutes);
+  }, [start, clearProgress, qs]);
+
   const submit = useCallback((extra: Partial<Attempt> = {}, fresh?: Record<string, WrittenValue>) => {
     const v = latest.current;
     if (!v.cur || v.cur.submittedAt) return;
@@ -123,6 +132,6 @@ export function useAttempt(key: string, qs: ETItem[]) {
     const keys = qs.filter(isWritten).map((q) => K.wa(q.id));
     if (keys.length) clearProgress({ keys });
   }, [put, clearProgress, qs]);
-  return { value, cur: value.cur ?? null, start, patch, submit, remark, reset };
+  return { value, cur: value.cur ?? null, start, patch, restart, submit, remark, reset };
 }
 export type WrittenValue = { t: string; m?: (number | null)[] };

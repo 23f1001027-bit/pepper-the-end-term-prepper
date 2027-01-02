@@ -23,14 +23,14 @@ export function EndTermPaper({ paper, mini = false }: { paper: ETPaper; mini?: b
   const [picked, setPart] = useState<Part>("all");
   const part: Part = mini ? "written" : sitting ? sitting.part ?? "mcq" : picked;
   const qs = useMemo(() => itemsOfPart(paper, part), [paper, part]);
-  const { value, cur, start, patch, submit, remark, reset } = useAttempt(key, qs);
+  const { value, cur, start, patch, restart, submit, remark, reset } = useAttempt(key, qs);
   const [mode, setMode] = useState<Mode>("practice");
   const home = mini ? "/prompt-kitchen" : "/end-term", homeName = mini ? "Prompt Kitchen" : "End-term practice", name = `${mini ? "Mini paper" : "Paper"} ${paper.n}`;
 
-  if (loaded && cur && !cur.submittedAt) return <Exam paper={paper} qs={qs} cur={cur} patch={patch} submit={submit} home={home} />;
+  const minutes = mini ? MINI_MINUTES : minutesOf(part);
+  if (loaded && cur && !cur.submittedAt) return <Exam key={cur.startedAt} minutes={minutes} restart={restart} paper={paper} qs={qs} cur={cur} patch={patch} submit={submit} home={home} />;
   if (loaded && cur) return <Results paper={paper} qs={qs} cur={cur} value={value} remark={remark} home={home} homeName={homeName} name={name} onRetake={() => { reset(); window.scrollTo({ top: 0, behavior: "instant" }); }} />;
 
-  const minutes = mini ? MINI_MINUTES : minutesOf(part);
   const modes: { id: Mode; title: string; sub: string; points: string[] }[] = [
     { id: "practice", title: "Practice mode", sub: "no clock", points: [part === "written" ? "Get feedback as you go" : "Check each answer as you go", part === "written" ? "Improve your answer and check again" : "See the reasons right away", "Stop and come back any time"] },
     { id: "exam", title: "Timed exam", sub: `${minutes} minutes`, points: ["Like the real portal", part === "written" ? "Feedback at the end" : "Answers and reasons at the end", "Submits itself at zero"] },
